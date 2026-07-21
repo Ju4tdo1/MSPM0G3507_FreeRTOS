@@ -1,8 +1,10 @@
-./objects/empty.o: ..\empty.c FreeRTOS\include\FreeRTOS.h \
-  ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
-  FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
+./objects/empty.o: ..\empty.c ..\..\MSPM0G3507_FreeRTOS\empty.h \
+  FreeRTOS\include\FreeRTOS.h ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h \
+  FreeRTOS\include\projdefs.h FreeRTOS\include\portable.h \
+  FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
-  FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
+  FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\semphr.h \
+  FreeRTOS\include\queue.h FreeRTOS\include\task.h \
   FreeRTOS\include\list.h ..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
@@ -77,4 +79,5 @@
   USER\Module\Board_Device\board_led.h \
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
   USER\Module\Board_Driver\UART0_Debug.h \
-  USER\Module\Board_Driver\tim_delay.h
+  USER\Module\Board_Driver\tim_delay.h USER\Module\Board_Device\Jy62.h \
+  USER\Module\Board_Driver\UART1_JY62.h

@@ -1,6 +1,6 @@
 #include "UART0_Debug.h"
 
-debug_uart_t debug_uart0;
+uart_t debug_uart0;
 
 // 初始化调试串口
 void debug_uart_init(void)

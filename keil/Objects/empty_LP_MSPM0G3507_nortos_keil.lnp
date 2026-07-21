@@ -5,6 +5,8 @@
 ".\objects\tim_delay.o"
 ".\objects\uart0_debug.o"
 ".\objects\board_led.o"
+".\objects\jy62.o"
+".\objects\uart1_jy62.o"
 ".\objects\croutine.o"
 ".\objects\event_groups.o"
 ".\objects\list.o"

@@ -10,7 +10,7 @@
 typedef struct {
 	char receive_buffer[REVEIVE_BUFFER_MAX];
 	int receive_data_length;
-} debug_uart_t;
+} uart_t;
 
 
 void debug_uart_init(void);

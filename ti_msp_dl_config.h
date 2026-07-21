@@ -111,6 +111,22 @@ extern "C" {
 #define UART_DEBUG_BAUD_RATE                                            (115200)
 #define UART_DEBUG_IBRD_40_MHZ_115200_BAUD                                  (21)
 #define UART_DEBUG_FBRD_40_MHZ_115200_BAUD                                  (45)
+/* Defines for UART_JYIMU */
+#define UART_JYIMU_INST                                                    UART1
+#define UART_JYIMU_INST_FREQUENCY                                       40000000
+#define UART_JYIMU_INST_IRQHandler                              UART1_IRQHandler
+#define UART_JYIMU_INST_INT_IRQN                                  UART1_INT_IRQn
+#define GPIO_UART_JYIMU_RX_PORT                                            GPIOA
+#define GPIO_UART_JYIMU_TX_PORT                                            GPIOA
+#define GPIO_UART_JYIMU_RX_PIN                                    DL_GPIO_PIN_18
+#define GPIO_UART_JYIMU_TX_PIN                                    DL_GPIO_PIN_17
+#define GPIO_UART_JYIMU_IOMUX_RX                                 (IOMUX_PINCM40)
+#define GPIO_UART_JYIMU_IOMUX_TX                                 (IOMUX_PINCM39)
+#define GPIO_UART_JYIMU_IOMUX_RX_FUNC                  IOMUX_PINCM40_PF_UART1_RX
+#define GPIO_UART_JYIMU_IOMUX_TX_FUNC                  IOMUX_PINCM39_PF_UART1_TX
+#define UART_JYIMU_BAUD_RATE                                            (115200)
+#define UART_JYIMU_IBRD_40_MHZ_115200_BAUD                                  (21)
+#define UART_JYIMU_FBRD_40_MHZ_115200_BAUD                                  (45)
 
 
 
@@ -138,6 +154,7 @@ void SYSCFG_DL_SYSCTL_init(void);
 void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
+void SYSCFG_DL_UART_JYIMU_init(void);
 
 
 bool SYSCFG_DL_saveConfiguration(void);

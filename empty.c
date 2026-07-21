@@ -30,7 +30,7 @@
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 /* Standard includes. */
-#include <stdio.h>
+#include <empty.h>
 
 /* Kernel includes. */
 #include "FreeRTOS.h"
@@ -39,32 +39,81 @@
 /* TI includes */
 #include "ti_msp_dl_config.h"
 
+/* FreeRTOS 内核核心头文件 */
+#include "FreeRTOS.h"
+#include "semphr.h"   /* 信号量相关头文件（本示例未直接使用，为通用包含） */
+#include "task.h"     /* 任务管理核心 API 头文件 */
+
 #include "board_led.h"
 #include "UART0_Debug.h"
 #include "tim_delay.h"
+#include "Jy62.h"
+#include "UART1_JY62.h"
+
 
 /* 定义任务栈大小和优先级 */
 #define LED_TASK_STACK_SIZE      128
 #define PRINT_TASK_STACK_SIZE    256
+#define JY62_TASK_STACK_SIZE     256
 #define LED_TASK_PRIORITY        1
 #define PRINT_TASK_PRIORITY      1
+#define JY62_TASK_PRIORITY       1
+
 
 /* 静态任务控制块和栈空间 */
 static StaticTask_t led_task_tcb;
 static StackType_t led_task_stack[LED_TASK_STACK_SIZE];
 static StaticTask_t print_task_tcb;
 static StackType_t print_task_stack[PRINT_TASK_STACK_SIZE];
+static StaticTask_t JY62_task_tcb;
+static StackType_t JY62_task_stack[JY62_TASK_STACK_SIZE];
+
+/* 创建队列 */
+QueueHandle_t JY62_queue = NULL;
 
 /* 任务函数原型 */
 static void vLedBlinkTask(void *pvParameters);
 static void vPrintTask(void *pvParameters);
+static void vJy62Task(void *pvParameters);
 
+static void JY62_QueueReceiveTask(void *pvParameters);
+static void JY62_QueueSendTask(void *pvParameters);
 
 int main(void)
 {
     SYSCFG_DL_init();
-	debug_uart_init();
-    
+		debug_uart_init();
+		JY62_uart_init();
+	
+    /* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
+	JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
+		
+    /* JY62任务 */
+		/* UART1
+			 TX --- A18
+			 RX --- A17*/
+    if (JY62_queue != NULL) {
+        /* 创建队列接收任务 */
+        xTaskCreate(                   //JY62处理来自串口的数据
+            JY62_QueueReceiveTask,          /* 任务函数入口：任务实际执行的代码主体 */
+            "Rx",                         /* 任务名称：仅用于调试追踪，内核调度不使用*/
+            128,     /* 任务栈大小：使用系统配置的最小栈值 */
+            NULL, /* 传递给任务函数的入口参数 */
+            5,     /* 任务优先级 */
+            NULL                          /* 任务句柄输出：不需要操作任务则传 NULL */
+        );
+
+        /* 创建队列发送任务，参数含义与接收任务一致 */
+        xTaskCreate(
+            JY62_QueueSendTask,       //JY62将处理好的数据发送给需要的地方
+            "TX",
+            128,
+            NULL,
+            5,
+            NULL
+        );
+		}
+		
     /* 创建静态任务 - LED闪烁任务 */
     xTaskCreateStatic(
         vLedBlinkTask,              /* 任务函数 */
@@ -87,6 +136,9 @@ int main(void)
         &print_task_tcb             /* 任务控制块 */
     );
     
+		
+		
+		
     /* 启动调度器 */
     vTaskStartScheduler();
 }
@@ -122,15 +174,40 @@ static void vPrintTask(void *pvParameters)
     {
 
 
-		 printf("DJmotor_task_dt \n");
+//		 printf("DJmotor_task_dt \n");
+		 printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);
+		 printf("\n");
+		 printf("ax:%.2f ay:%.2f az:%.2f\r\n", g_imu_accel.ax, g_imu_accel.ay, g_imu_accel.az);
         /* 延时1000ms */
-        vTaskDelay(pdMS_TO_TICKS(500));
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}
+
+/* JY62任务实现 */
+static void JY62_QueueReceiveTask(void *pvParameters)
+{
+	/* 无限循环 */
+    for (;;)
+    {
+				uart_t JY62_uart1_COPY;
+				xQueueReceive(JY62_queue, &JY62_uart1_COPY, portMAX_DELAY);
+				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);    
+					vTaskDelay(pdMS_TO_TICKS(50));
     }
 }
 
 
 
-
+static void JY62_QueueSendTask(void *pvParameters)
+{
+	
+	 /* 无限循环 */
+    for (;;)
+    {
+				
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}
 
 
 
