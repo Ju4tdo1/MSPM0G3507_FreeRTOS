@@ -6,7 +6,7 @@ unsigned char Digtal;
 unsigned short Anolog[8]={0};
 //unsigned short white[8]={1800,1800,1800,1800,1800,1800,1800,1800};
 //unsigned short black[8]={300,300,300,300,300,300,300,300};
-unsigned short white[8]={850,850,850,850,850,850,850,850};
+unsigned short white[8]={850,850,850,850,850,850,850,850};         //黑白阈值参数需要根据实际优化
 unsigned short black[8]={600,600,600,600,600,600,600,600};
 unsigned short Normal[8];
 unsigned char rx_buff[256]={0};

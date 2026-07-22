@@ -47,8 +47,7 @@ void JY62_deal(uart_t *JY62_uart1, imu_angle_t *g_imu_angle, imu_accel_temp_t *g
         case 0x51:
 				{
             /*
-             * 加速度帧。
-             * 下面换算范围需要根据你的JY62协议确认。
+             * 加速度帧
              */
 						short ax = (short)((short)(JY62_uart1->receive_buffer[3] << 8) | JY62_uart1->receive_buffer[2]);
 						short ay = (short)((short)(JY62_uart1->receive_buffer[5] << 8) | JY62_uart1->receive_buffer[4]);
@@ -80,8 +79,7 @@ void JY62_deal(uart_t *JY62_uart1, imu_angle_t *g_imu_angle, imu_accel_temp_t *g
         case 0x51:
 				{
             /*
-             * 加速度帧。
-             * 下面换算范围需要根据你的JY62协议确认。
+             * 加速度帧
              */
 						short ax = (short)((short)(JY62_uart1->receive_buffer[14] << 8) | JY62_uart1->receive_buffer[13]);
 						short ay = (short)((short)(JY62_uart1->receive_buffer[16] << 8) | JY62_uart1->receive_buffer[15]);
@@ -113,8 +111,7 @@ void JY62_deal(uart_t *JY62_uart1, imu_angle_t *g_imu_angle, imu_accel_temp_t *g
         case 0x51:
 				{
             /*
-             * 加速度帧。
-             * 下面换算范围需要根据你的JY62协议确认。
+             * 加速度帧
              */
 						short ax = (short)((short)(JY62_uart1->receive_buffer[25] << 8) | JY62_uart1->receive_buffer[24]);
 						short ay = (short)((short)(JY62_uart1->receive_buffer[27] << 8) | JY62_uart1->receive_buffer[26]);

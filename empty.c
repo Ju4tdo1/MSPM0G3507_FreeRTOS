@@ -93,7 +93,7 @@ int main(void)
 		GANV_Init();
 	
     /* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
-	JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
+		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
 		
     /* JY62任务 */
 		/* UART1
@@ -110,7 +110,7 @@ int main(void)
             NULL                          /* 任务句柄输出：不需要操作任务则传 NULL */
         );
 
-        /* 创建队列发送任务，参数含义与接收任务一致 */
+        /* 创建队列发送任务*/
         xTaskCreate(
             JY62_QueueSendTask,       //JY62将处理好的数据发送给需要的地方
             "TX",
@@ -144,6 +144,11 @@ int main(void)
     );
     
 		/* 创建静态任务 - GANV任务 */
+		/* GPIO
+			 AD0 --- B00
+			 AD1 --- B01
+			 AD3 --- B02
+			 OUT --- A26*/
     xTaskCreateStatic(
         vGANVTask,                 /* 任务函数 */
         "GANVTask",                /* 任务名称 */
@@ -189,13 +194,10 @@ static void vPrintTask(void *pvParameters)
     for (;;)
     {
 
-
-//		 printf("DJmotor_task_dt \n");
 		 printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);
-		 printf("\n");
+//		 printf("%.2f,%.2f,%.2f\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);  //vofa+格式
 		 printf("ax:%.2f ay:%.2f az:%.2f\r\n", g_imu_accel.ax, g_imu_accel.ay, g_imu_accel.az);
-        /* 延时1000ms */
-        vTaskDelay(pdMS_TO_TICKS(300));
+        vTaskDelay(pdMS_TO_TICKS(200));
     }
 }
 
@@ -208,11 +210,11 @@ static void JY62_QueueReceiveTask(void *pvParameters)
 				uart_t JY62_uart1_COPY;
 				xQueueReceive(JY62_queue, &JY62_uart1_COPY, portMAX_DELAY);
 				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);    
-					vTaskDelay(pdMS_TO_TICKS(50));
+				vTaskDelay(pdMS_TO_TICKS(50));     
     }
 }
 
-static void JY62_QueueSendTask(void *pvParameters)
+static void JY62_QueueSendTask(void *pvParameters)    //感觉好像用不到
 {
 	
 	 /* 无限循环 */
@@ -250,7 +252,7 @@ static void vGANVTask(void *pvParameters)
 				debug_uart_send_string((char *)rx_buff);
 				memset(rx_buff,0,256);
 				}
-        vTaskDelay(pdMS_TO_TICKS(50));
+        vTaskDelay(pdMS_TO_TICKS(50));    //延时时间不要太长
     }
 }
 
