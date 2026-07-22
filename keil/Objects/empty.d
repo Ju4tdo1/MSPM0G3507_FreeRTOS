@@ -80,4 +80,6 @@
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
   USER\Module\Board_Driver\UART0_Debug.h \
   USER\Module\Board_Driver\tim_delay.h USER\Module\Board_Device\Jy62.h \
-  USER\Module\Board_Driver\UART1_JY62.h
+  USER\Module\Board_Driver\UART1_JY62.h \
+  USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
+  USER\Module\Board_Driver\ADC.h

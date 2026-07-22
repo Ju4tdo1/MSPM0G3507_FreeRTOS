@@ -482,6 +482,26 @@
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Driver\UART1_JY62.h</FilePath>
             </File>
+            <File>
+              <FileName>ADC.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\ADC.c</FilePath>
+            </File>
+            <File>
+              <FileName>ADC.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\ADC.h</FilePath>
+            </File>
+            <File>
+              <FileName>No_Mcu_Ganv_Grayscale_Sensor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor.c</FilePath>
+            </File>
+            <File>
+              <FileName>No_Mcu_Ganv_Grayscale_Sensor_Config.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

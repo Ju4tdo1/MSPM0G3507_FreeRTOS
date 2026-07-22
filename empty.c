@@ -49,15 +49,18 @@
 #include "tim_delay.h"
 #include "Jy62.h"
 #include "UART1_JY62.h"
+#include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
 
 
 /* 定义任务栈大小和优先级 */
 #define LED_TASK_STACK_SIZE      128
 #define PRINT_TASK_STACK_SIZE    256
 #define JY62_TASK_STACK_SIZE     256
+#define GANV_TASK_STACK_SIZE     256
 #define LED_TASK_PRIORITY        1
 #define PRINT_TASK_PRIORITY      1
 #define JY62_TASK_PRIORITY       1
+#define GANV_TASK_PRIORITY       1
 
 
 /* 静态任务控制块和栈空间 */
@@ -66,7 +69,9 @@ static StackType_t led_task_stack[LED_TASK_STACK_SIZE];
 static StaticTask_t print_task_tcb;
 static StackType_t print_task_stack[PRINT_TASK_STACK_SIZE];
 static StaticTask_t JY62_task_tcb;
-static StackType_t JY62_task_stack[JY62_TASK_STACK_SIZE];
+static StackType_t JY62_task_stack[GANV_TASK_STACK_SIZE];
+static StaticTask_t GANV_task_tcb;
+static StackType_t GANV_task_stack[GANV_TASK_STACK_SIZE];
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
@@ -75,6 +80,7 @@ QueueHandle_t JY62_queue = NULL;
 static void vLedBlinkTask(void *pvParameters);
 static void vPrintTask(void *pvParameters);
 static void vJy62Task(void *pvParameters);
+static void vGANVTask(void *pvParameters);
 
 static void JY62_QueueReceiveTask(void *pvParameters);
 static void JY62_QueueSendTask(void *pvParameters);
@@ -84,6 +90,7 @@ int main(void)
     SYSCFG_DL_init();
 		debug_uart_init();
 		JY62_uart_init();
+		GANV_Init();
 	
     /* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
 	JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
@@ -136,7 +143,16 @@ int main(void)
         &print_task_tcb             /* 任务控制块 */
     );
     
-		
+		/* 创建静态任务 - GANV任务 */
+    xTaskCreateStatic(
+        vGANVTask,                 /* 任务函数 */
+        "GANVTask",                /* 任务名称 */
+        GANV_TASK_STACK_SIZE,      /* 栈深度 */
+        NULL,                       /* 参数 */
+        GANV_TASK_PRIORITY,        /* 优先级 */
+        GANV_task_stack,           /* 栈内存 */
+        &GANV_task_tcb             /* 任务控制块 */
+    );
 		
 		
     /* 启动调度器 */
@@ -179,7 +195,7 @@ static void vPrintTask(void *pvParameters)
 		 printf("\n");
 		 printf("ax:%.2f ay:%.2f az:%.2f\r\n", g_imu_accel.ax, g_imu_accel.ay, g_imu_accel.az);
         /* 延时1000ms */
-        vTaskDelay(pdMS_TO_TICKS(100));
+        vTaskDelay(pdMS_TO_TICKS(300));
     }
 }
 
@@ -196,8 +212,6 @@ static void JY62_QueueReceiveTask(void *pvParameters)
     }
 }
 
-
-
 static void JY62_QueueSendTask(void *pvParameters)
 {
 	
@@ -209,8 +223,36 @@ static void JY62_QueueSendTask(void *pvParameters)
     }
 }
 
-
-
+/* GANV任务实现 */
+static void vGANVTask(void *pvParameters)
+{
+	/* 无限循环 */
+    for (;;)
+    {
+				//无时基传感器常规任务，包含模拟量，数字量，归一化量
+				No_Mcu_Ganv_Sensor_Task_Without_tick(&sensor);
+				//获取传感器数字量结果(只有当有黑白值传入进去了之后才会有这个值！！)
+				Digtal=Get_Digtal_For_User(&sensor);
+				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
+				debug_uart_send_string((char *)rx_buff);
+				memset(rx_buff,0,256);
+			
+//				//获取传感器模拟量结果(有黑白值初始化后返回1 没有返回 0)
+//				if(Get_Anolog_Value(&sensor,Anolog)){
+//				sprintf((char *)rx_buff,"Anolog %d-%d-%d-%d-%d-%d-%d-%d\r\n",Anolog[0],Anolog[1],Anolog[2],Anolog[3],Anolog[4],Anolog[5],Anolog[6],Anolog[7]);
+//				debug_uart_send_string((char *)rx_buff);
+//				memset(rx_buff,0,256);
+//				}
+				
+				//获取传感器归一化结果(只有当有黑白值传入进去了之后才会有这个值！！有黑白值初始化后返回1 没有返回 0)
+				if(Get_Normalize_For_User(&sensor,Normal)){
+				sprintf((char *)rx_buff,"Normalize %d-%d-%d-%d-%d-%d-%d-%d\r\n",Normal[0],Normal[1],Normal[2],Normal[3],Normal[4],Normal[5],Normal[6],Normal[7]);
+				debug_uart_send_string((char *)rx_buff);
+				memset(rx_buff,0,256);
+				}
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+}
 
 
 

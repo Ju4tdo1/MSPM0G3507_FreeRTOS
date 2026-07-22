@@ -7,6 +7,8 @@
 ".\objects\board_led.o"
 ".\objects\jy62.o"
 ".\objects\uart1_jy62.o"
+".\objects\adc.o"
+".\objects\no_mcu_ganv_grayscale_sensor.o"
 ".\objects\croutine.o"
 ".\objects\event_groups.o"
 ".\objects\list.o"

@@ -132,6 +132,23 @@ extern "C" {
 
 
 
+/* Defines for ADC_VOLTAGE */
+#define ADC_VOLTAGE_INST                                                    ADC0
+#define ADC_VOLTAGE_INST_IRQHandler                              ADC0_IRQHandler
+#define ADC_VOLTAGE_INST_INT_IRQN                                (ADC0_INT_IRQn)
+#define ADC_VOLTAGE_ADCMEM_ADC_CH0                            DL_ADC12_MEM_IDX_0
+#define ADC_VOLTAGE_ADCMEM_ADC_CH0_REF           DL_ADC12_REFERENCE_VOLTAGE_VDDA
+#define ADC_VOLTAGE_ADCMEM_ADC_CH0_REF_VOLTAGE_V                                     3.3
+#define GPIO_ADC_VOLTAGE_C0_PORT                                           GPIOA
+#define GPIO_ADC_VOLTAGE_C0_PIN                                   DL_GPIO_PIN_27
+
+
+
+/* Defines for DMA_CH0 */
+#define DMA_CH0_CHAN_ID                                                      (0)
+#define ADC_VOLTAGE_INST_DMA_TRIGGER                  (DMA_ADC0_EVT_GEN_BD_TRIG)
+
+
 /* Port definition for Pin Group KEY */
 #define KEY_PORT                                                         (GPIOB)
 
@@ -144,6 +161,18 @@ extern "C" {
 /* Defines for B22: GPIOB.22 with pinCMx 50 on package pin 21 */
 #define LED_B22_PIN                                             (DL_GPIO_PIN_22)
 #define LED_B22_IOMUX                                            (IOMUX_PINCM50)
+/* Port definition for Pin Group Gray_Address */
+#define Gray_Address_PORT                                                (GPIOB)
+
+/* Defines for PIN_0: GPIOB.0 with pinCMx 12 on package pin 47 */
+#define Gray_Address_PIN_0_PIN                                   (DL_GPIO_PIN_0)
+#define Gray_Address_PIN_0_IOMUX                                 (IOMUX_PINCM12)
+/* Defines for PIN_1: GPIOB.1 with pinCMx 13 on package pin 48 */
+#define Gray_Address_PIN_1_PIN                                   (DL_GPIO_PIN_1)
+#define Gray_Address_PIN_1_IOMUX                                 (IOMUX_PINCM13)
+/* Defines for PIN_2: GPIOB.2 with pinCMx 15 on package pin 50 */
+#define Gray_Address_PIN_2_PIN                                   (DL_GPIO_PIN_2)
+#define Gray_Address_PIN_2_IOMUX                                 (IOMUX_PINCM15)
 
 /* clang-format on */
 
@@ -155,6 +184,8 @@ void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
 void SYSCFG_DL_UART_JYIMU_init(void);
+void SYSCFG_DL_ADC_VOLTAGE_init(void);
+void SYSCFG_DL_DMA_init(void);
 
 
 bool SYSCFG_DL_saveConfiguration(void);
