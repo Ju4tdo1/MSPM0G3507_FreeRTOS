@@ -17,8 +17,19 @@
 #include "task.h"     /* 任务管理核心 API 头文件 */
 
 
+typedef struct
+{
+    int16_t Speed;
+		bool stop;
+		float angle;
+
+} ZDT_Control_define;
+
+extern ZDT_Control_define ZDT_Control;
+
 #define Cmd_delay 		vTaskDelay(pdMS_TO_TICKS(3))
 
+void ZDT(ZDT_Control_define *ZDT_Control);
 void Forward(int16_t Speed);//速度环的前进
 void Separate_Forward(int16_t L_Speed,int16_t R_Speed);
 void Forward_pos(int32_t step);//位置环的前进

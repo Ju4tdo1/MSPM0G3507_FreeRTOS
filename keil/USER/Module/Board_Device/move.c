@@ -2,6 +2,30 @@
 
 //命令之间要延时
 
+ZDT_Control_define ZDT_Control = {0};
+
+
+void ZDT(ZDT_Control_define *ZDT_Control)
+{
+		if(ZDT_Control->Speed)   //传入速度控制参数
+		{
+			Forward(ZDT_Control->Speed);
+		}
+		else if(ZDT_Control->angle)  //传入角度控制参数
+		{
+			turn_angle(ZDT_Control->angle);
+		}
+		else if(ZDT_Control->stop)   //控制停转
+		{
+			Stop();
+		}
+		
+		//复位
+		ZDT_Control->angle = 0;
+		ZDT_Control->Speed = 0;
+		ZDT_Control->stop = 0;
+}
+
 
 void Forward(int16_t Speed)
 {

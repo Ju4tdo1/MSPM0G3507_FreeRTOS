@@ -60,10 +60,12 @@
 #define PRINT_TASK_STACK_SIZE    256
 #define JY62_TASK_STACK_SIZE     256
 #define GANV_TASK_STACK_SIZE     256
+#define ZDT_TASK_STACK_SIZE      256
 #define LED_TASK_PRIORITY        1
 #define PRINT_TASK_PRIORITY      1
 #define JY62_TASK_PRIORITY       1
 #define GANV_TASK_PRIORITY       1
+#define ZDT_TASK_PRIORITY       1
 
 
 /* 静态任务控制块和栈空间 */
@@ -74,16 +76,20 @@ static StackType_t print_task_stack[PRINT_TASK_STACK_SIZE];
 static StaticTask_t JY62_task_tcb;
 static StackType_t JY62_task_stack[GANV_TASK_STACK_SIZE];
 static StaticTask_t GANV_task_tcb;
-static StackType_t GANV_task_stack[GANV_TASK_STACK_SIZE];
+static StackType_t GANV_task_stack[ZDT_TASK_STACK_SIZE];
+static StaticTask_t ZDT_task_tcb;
+static StackType_t ZDT_task_stack[ZDT_TASK_STACK_SIZE];
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
+QueueHandle_t ZDT_queue = NULL;
 
 /* 任务函数原型 */
 static void vLedBlinkTask(void *pvParameters);
 static void vPrintTask(void *pvParameters);
 static void vJy62Task(void *pvParameters);
 static void vGANVTask(void *pvParameters);
+static void vZDTTask(void *pvParameters);
 
 static void JY62_QueueReceiveTask(void *pvParameters);
 static void JY62_QueueSendTask(void *pvParameters);
@@ -97,7 +103,8 @@ int main(void)
 	
     /* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
 		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
-		
+		ZDT_queue = xQueueCreate(3, sizeof(ZDT_Control_define));
+	
     /* JY62任务 */
 		/* UART1
 			 TX --- A18
@@ -162,6 +169,20 @@ int main(void)
         &GANV_task_tcb             /* 任务控制块 */
     );
 		
+		/* 创建静态任务 - ZDT任务 */
+		/* UART2
+			 RX --- A22
+			 TX --- A21*/
+    xTaskCreateStatic(
+        vZDTTask,                 /* 任务函数 */
+        "ZDTTask",                /* 任务名称 */
+        ZDT_TASK_STACK_SIZE,      /* 栈深度 */
+        NULL,                       /* 参数 */
+        ZDT_TASK_PRIORITY,        /* 优先级 */
+        ZDT_task_stack,           /* 栈内存 */
+        &ZDT_task_tcb             /* 任务控制块 */
+    );
+		
 		
     /* 启动调度器 */
     vTaskStartScheduler();
@@ -207,10 +228,11 @@ static void vPrintTask(void *pvParameters)
 /* JY62任务实现 */
 static void JY62_QueueReceiveTask(void *pvParameters)
 {
+		uart_t JY62_uart1_COPY;
+	
 	/* 无限循环 */
     for (;;)
     {
-				uart_t JY62_uart1_COPY;
 				xQueueReceive(JY62_queue, &JY62_uart1_COPY, portMAX_DELAY);
 				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);    
 				vTaskDelay(pdMS_TO_TICKS(50));     
@@ -259,7 +281,21 @@ static void vGANVTask(void *pvParameters)
     }
 }
 
-
+static void vZDTTask(void *pvParameters)
+{
+		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
+		
+//		ZDT_Control.Speed = 5;
+//		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+		
+	/* 无限循环 */
+    for (;;)
+    {
+				xQueueReceive(ZDT_queue, &ZDT_Control_Copy, portMAX_DELAY);  
+				ZDT(&ZDT_Control_Copy);
+				vTaskDelay(pdMS_TO_TICKS(10));     
+    }
+}
 
 
 // 不要修改下面函数
