@@ -3,45 +3,29 @@
 
 uint8_t pid_uartRxBuffer[UART_RX_MAX_LEN];
 
-volatile uint16_t pid_uartRxLength = 0;
+volatile uint16_t pid_uartRxLength = 0U;
 volatile bool pid_uartFrameReady   = false;
 volatile bool pid_uartRxOverflow   = false;
 
+/* ISR 当前写到数组的哪个位置 */
+static volatile uint16_t pid_uartWriteIndex = 0U;
 
-void UART_DMA_Init(void)
+
+void UART_RX_Init(void)
 {
-    NVIC_ClearPendingIRQ(UART_DEBUG_INST_INT_IRQN);
-    NVIC_EnableIRQ(UART_DEBUG_INST_INT_IRQN);
-
-    NVIC_ClearPendingIRQ(DMA_INT_IRQn);
-    NVIC_EnableIRQ(DMA_INT_IRQn);
-
-    UART_DMA_RxRestart();
-}
-
-
-
-void UART_DMA_RxRestart(void)
-{
-    DL_DMA_disableChannel(DMA, DMA_Rec_CHAN_ID);
-
-    /* 清除上一次 DMA 完成标志 */
-    DL_DMA_clearInterruptStatus(DMA,DL_DMA_INTERRUPT_CHANNEL0);
-
-    /* UART RXDATA 是固定源地址 */
-    DL_DMA_setSrcAddr(DMA,DMA_Rec_CHAN_ID,(uint32_t)&UART_DEBUG_INST->RXDATA);
-
-    /* 每一帧都从数组开头重新写入 */
-    DL_DMA_setDestAddr(DMA,DMA_Rec_CHAN_ID,(uint32_t)&pid_uartRxBuffer[0]);
-
-    /* 最多接收 128 字节 */
-    DL_DMA_setTransferSize(DMA,DMA_Rec_CHAN_ID,UART_RX_MAX_LEN);
-
-    pid_uartRxLength  = 0;
+    pid_uartWriteIndex = 0U;
+    pid_uartRxLength   = 0U;
     pid_uartFrameReady = false;
     pid_uartRxOverflow = false;
 
-    DL_DMA_enableChannel(DMA, DMA_Rec_CHAN_ID);
+    /* 清除可能残留在 FIFO 中的数据 */
+    while (!DL_UART_Main_isRXFIFOEmpty(UART_DEBUG_INST))
+    {
+        (void)DL_UART_Main_receiveData(UART_DEBUG_INST);
+    }
+
+    NVIC_ClearPendingIRQ(UART_DEBUG_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_DEBUG_INST_INT_IRQN);
 }
 
 
@@ -49,31 +33,46 @@ void UART_DEBUG_INST_IRQHandler(void)
 {
     switch (DL_UART_Main_getPendingInterrupt(UART_DEBUG_INST))
     {
-        case DL_UART_MAIN_IIDX_RX_TIMEOUT_ERROR:
+        case DL_UART_MAIN_IIDX_RX:
         {
-            /* 停止 DMA，固定当前接收结果 */
-            DL_DMA_disableChannel(DMA, DMA_Rec_CHAN_ID);
-
-            uint16_t remaining =DL_DMA_getTransferSize(DMA, DMA_Rec_CHAN_ID);
-
-            uint16_t length =UART_RX_MAX_LEN - remaining;
-
             /*
-             * FIFO 阈值是半满。
-             * 最后可能还有一个字节没有触发 DMA，
-             * 因此超时后手动读完 FIFO。
+             * 一次中断时 FIFO 里可能不止一个字节，
+             * 所以必须循环读取到 FIFO 为空。
              */
-            while ((!DL_UART_Main_isRXFIFOEmpty(UART_DEBUG_INST)) &&
-                   (length < UART_RX_MAX_LEN))
+            while (!DL_UART_Main_isRXFIFOEmpty(UART_DEBUG_INST))
             {
-                pid_uartRxBuffer[length++] =(uint8_t)DL_UART_Main_receiveData(UART_DEBUG_INST);
-            }
+                uint8_t rxData =
+                    (uint8_t)DL_UART_Main_receiveData(
+                        UART_DEBUG_INST);
 
-            pid_uartRxLength = length;
+                /*
+                 * 上一帧还没被任务处理。
+                 * 单缓冲方案暂时丢弃后续数据，避免覆盖。
+                 */
+                if (pid_uartFrameReady)
+                {
+                    continue;
+                }
 
-            if (length > 0U)
-            {
-                pid_uartFrameReady = true;
+                if (pid_uartWriteIndex < UART_RX_MAX_LEN)
+                {
+                    pid_uartRxBuffer[pid_uartWriteIndex++] = rxData;
+                }
+                else
+                {
+                    /* 当前帧太长，丢弃 */
+                    pid_uartWriteIndex = 0U;
+                    pid_uartRxOverflow = true;
+                    continue;
+                }
+
+                /* ! 表示完整一帧结束 */
+                if (rxData == '!')
+                {
+                    pid_uartRxLength   = pid_uartWriteIndex;
+                    pid_uartWriteIndex = 0U;
+                    pid_uartFrameReady = true;
+                }
             }
 
             break;
@@ -81,16 +80,16 @@ void UART_DEBUG_INST_IRQHandler(void)
 
         case DL_UART_MAIN_IIDX_OVERRUN_ERROR:
         {
+            /* UART FIFO 已溢出，当前帧不完整 */
+            pid_uartWriteIndex = 0U;
+            pid_uartRxLength   = 0U;
             pid_uartRxOverflow = true;
 
-            /* 清空 FIFO */
             while (!DL_UART_Main_isRXFIFOEmpty(UART_DEBUG_INST))
             {
                 (void)DL_UART_Main_receiveData(UART_DEBUG_INST);
             }
 
-            DL_DMA_disableChannel(DMA, DMA_Rec_CHAN_ID);
-            pid_uartFrameReady = true;
             break;
         }
 
@@ -100,17 +99,20 @@ void UART_DEBUG_INST_IRQHandler(void)
 }
 
 
+
 void UART_DataProcess(const uint8_t *data,uint16_t length)
 {
-	if (pid_uartFrameReady)
-	{
-		printf("receive");
+//		printf("receive");
 		if((length < 1)||(data == NULL))
 		{
 			pid_uartRxOverflow = false;
 			return;
 		}
 			
+		if (data[length - 1] != '!')
+    {
+        return;
+    }
 		/* 解析一帧数据 */
 		int startIdx =-1;
 		int endIdx =-1;		//定义有效数据的起始索引和结束索引
@@ -177,28 +179,35 @@ void UART_DataProcess(const uint8_t *data,uint16_t length)
 				
 				}
 		
-				pid_uartFrameReady = false;
-		}
+
 }
 
 
-void DMA_IRQHandler(void)
+void Rec_data(void)
 {
-    switch (DL_DMA_getPendingInterrupt(DMA))
-    {
-        case DL_DMA_EVENT_IIDX_DMACH0:
-        {
-            DL_DMA_disableChannel(DMA, DMA_Rec_CHAN_ID);
+	if (pid_uartFrameReady)
+	{
+			uint16_t frameLength = pid_uartRxLength;
+			bool overflow = pid_uartRxOverflow;
 
-            pid_uartRxLength   = UART_RX_MAX_LEN;
-            pid_uartFrameReady = true;
-            break;
-        }
+			/*
+			 * 当前帧已经完整，缓冲区不会再被 ISR 修改，
+			 * 因为 ISR 看到 frameReady 后会暂时丢弃新字节。
+			 */
+			if (!overflow)
+			{
+					UART_DataProcess(
+							pid_uartRxBuffer,
+							frameLength);
+			}
 
-        default:
-            break;
-    }
+			pid_uartRxOverflow = false;
+			pid_uartFrameReady = false;
+	}
+
 }
+
+
 
 int fputc(int ch, FILE *stream)
 {

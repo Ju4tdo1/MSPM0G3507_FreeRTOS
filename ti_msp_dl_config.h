@@ -152,11 +152,6 @@ extern "C" {
 
 
 
-/* Defines for DMA_Rec */
-#define DMA_Rec_CHAN_ID                                                      (0)
-#define UART_DEBUG_INST_DMA_TRIGGER                          (DMA_UART0_RX_TRIG)
-
-
 /* Port definition for Pin Group KEY */
 #define KEY_PORT                                                         (GPIOB)
 
@@ -225,7 +220,6 @@ void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
 void SYSCFG_DL_Gyro_init(void);
-void SYSCFG_DL_DMA_init(void);
 
 
 bool SYSCFG_DL_saveConfiguration(void);

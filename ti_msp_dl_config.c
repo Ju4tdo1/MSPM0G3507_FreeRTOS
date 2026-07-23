@@ -58,7 +58,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_TIM_delay_ms_init();
     SYSCFG_DL_UART_DEBUG_init();
     SYSCFG_DL_Gyro_init();
-    SYSCFG_DL_DMA_init();
     /* Ensure backup structures have no valid state */
 	gmotor_PWMBackup.backupRdy 	= false;
 	gTIM_delay_usBackup.backupRdy 	= false;
@@ -100,7 +99,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_UART_Main_reset(UART_DEBUG_INST);
     DL_UART_Main_reset(Gyro_INST);
 
-
     DL_GPIO_enablePower(GPIOA);
     DL_GPIO_enablePower(GPIOB);
     DL_TimerA_enablePower(motor_PWM_INST);
@@ -108,7 +106,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerG_enablePower(TIM_delay_ms_INST);
     DL_UART_Main_enablePower(UART_DEBUG_INST);
     DL_UART_Main_enablePower(Gyro_INST);
-
     delay_cycles(POWER_STARTUP_DELAY);
 }
 
@@ -223,8 +220,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_SYSCTL_init(void)
     DL_SYSCTL_setMCLKSource(SYSOSC, HSCLK, DL_SYSCTL_HSCLK_SOURCE_SYSPLL);
     /* INT_GROUP1 Priority */
     NVIC_SetPriority(GPIOA_INT_IRQn, 0);
-    /* DMA Group Priority */
-    NVIC_SetPriority(DMA_INT_IRQn, 2);
 
 }
 
@@ -387,18 +382,14 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_DEBUG_init(void)
     /* Configure Interrupts */
     DL_UART_Main_enableInterrupt(UART_DEBUG_INST,
                                  DL_UART_MAIN_INTERRUPT_OVERRUN_ERROR |
-                                 DL_UART_MAIN_INTERRUPT_RX_TIMEOUT_ERROR);
+                                 DL_UART_MAIN_INTERRUPT_RX);
     /* Setting the Interrupt Priority */
     NVIC_SetPriority(UART_DEBUG_INST_INT_IRQN, 3);
 
-    /* Configure DMA Receive Event */
-    DL_UART_Main_enableDMAReceiveEvent(UART_DEBUG_INST, DL_UART_DMA_INTERRUPT_RX);
     /* Configure FIFOs */
     DL_UART_Main_enableFIFOs(UART_DEBUG_INST);
-    DL_UART_Main_setRXFIFOThreshold(UART_DEBUG_INST, DL_UART_RX_FIFO_LEVEL_1_2_FULL);
+    DL_UART_Main_setRXFIFOThreshold(UART_DEBUG_INST, DL_UART_RX_FIFO_LEVEL_ONE_ENTRY);
     DL_UART_Main_setTXFIFOThreshold(UART_DEBUG_INST, DL_UART_TX_FIFO_LEVEL_3_4_EMPTY);
-
-    DL_UART_Main_setRXInterruptTimeout(UART_DEBUG_INST, 8);
 
     DL_UART_Main_enable(UART_DEBUG_INST);
 }
@@ -433,27 +424,4 @@ SYSCONFIG_WEAK void SYSCFG_DL_Gyro_init(void)
 
     DL_UART_Main_enable(Gyro_INST);
 }
-
-static const DL_DMA_Config gDMA_RecConfig = {
-    .transferMode   = DL_DMA_SINGLE_TRANSFER_MODE,
-    .extendedMode   = DL_DMA_NORMAL_MODE,
-    .destIncrement  = DL_DMA_ADDR_INCREMENT,
-    .srcIncrement   = DL_DMA_ADDR_UNCHANGED,
-    .destWidth      = DL_DMA_WIDTH_BYTE,
-    .srcWidth       = DL_DMA_WIDTH_BYTE,
-    .trigger        = UART_DEBUG_INST_DMA_TRIGGER,
-    .triggerType    = DL_DMA_TRIGGER_TYPE_EXTERNAL,
-};
-
-SYSCONFIG_WEAK void SYSCFG_DL_DMA_Rec_init(void)
-{
-    DL_DMA_clearInterruptStatus(DMA, DL_DMA_INTERRUPT_CHANNEL0);
-    DL_DMA_enableInterrupt(DMA, DL_DMA_INTERRUPT_CHANNEL0);
-    DL_DMA_setTransferSize(DMA, DMA_Rec_CHAN_ID, 128);
-    DL_DMA_initChannel(DMA, DMA_Rec_CHAN_ID , (DL_DMA_Config *) &gDMA_RecConfig);
-}
-SYSCONFIG_WEAK void SYSCFG_DL_DMA_init(void){
-    SYSCFG_DL_DMA_Rec_init();
-}
-
 

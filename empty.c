@@ -102,8 +102,9 @@ static void vLedBlinkTask(void *pvParameters)
     (void) pvParameters;
     encoder_init();
 		pid_init();
-	UART_DMA_Init();
-    /* 无限循环 */
+		UART_RX_Init();
+	
+	/* 无限循环 */
     for (;;)
     {
         /* 延时500ms */
@@ -126,7 +127,7 @@ static void vPrintTask(void *pvParameters)
     /* 无限循环 */
     for (;;)
     {
-			UART_DataProcess(pid_uartRxBuffer,pid_uartRxLength);
+				Rec_data();
         encoder_speed_timer++;
 				encoder_count_timer++;
         if(encoder_count_timer>=2){
