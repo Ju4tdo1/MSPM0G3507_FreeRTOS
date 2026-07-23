@@ -57,6 +57,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_TIM_delay_ms_init();
     SYSCFG_DL_UART_DEBUG_init();
     SYSCFG_DL_UART_JYIMU_init();
+    SYSCFG_DL_UART_MOTOR_init();
     SYSCFG_DL_ADC_VOLTAGE_init();
     SYSCFG_DL_DMA_init();
     /* Ensure backup structures have no valid state */
@@ -98,6 +99,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerA_reset(TIM_delay_ms_INST);
     DL_UART_Main_reset(UART_DEBUG_INST);
     DL_UART_Main_reset(UART_JYIMU_INST);
+    DL_UART_Main_reset(UART_MOTOR_INST);
     DL_ADC12_reset(ADC_VOLTAGE_INST);
 
 
@@ -107,6 +109,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerA_enablePower(TIM_delay_ms_INST);
     DL_UART_Main_enablePower(UART_DEBUG_INST);
     DL_UART_Main_enablePower(UART_JYIMU_INST);
+    DL_UART_Main_enablePower(UART_MOTOR_INST);
     DL_ADC12_enablePower(ADC_VOLTAGE_INST);
 
     delay_cycles(POWER_STARTUP_DELAY);
@@ -126,6 +129,10 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
         GPIO_UART_JYIMU_IOMUX_TX, GPIO_UART_JYIMU_IOMUX_TX_FUNC);
     DL_GPIO_initPeripheralInputFunction(
         GPIO_UART_JYIMU_IOMUX_RX, GPIO_UART_JYIMU_IOMUX_RX_FUNC);
+    DL_GPIO_initPeripheralOutputFunction(
+        GPIO_UART_MOTOR_IOMUX_TX, GPIO_UART_MOTOR_IOMUX_TX_FUNC);
+    DL_GPIO_initPeripheralInputFunction(
+        GPIO_UART_MOTOR_IOMUX_RX, GPIO_UART_MOTOR_IOMUX_RX_FUNC);
 
     DL_GPIO_initDigitalInputFeatures(KEY_B21_IOMUX,
 		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_UP,
@@ -335,6 +342,38 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_JYIMU_init(void)
 
 
     DL_UART_Main_enable(UART_JYIMU_INST);
+}
+
+static const DL_UART_Main_ClockConfig gUART_MOTORClockConfig = {
+    .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
+    .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1
+};
+
+static const DL_UART_Main_Config gUART_MOTORConfig = {
+    .mode        = DL_UART_MAIN_MODE_NORMAL,
+    .direction   = DL_UART_MAIN_DIRECTION_TX_RX,
+    .flowControl = DL_UART_MAIN_FLOW_CONTROL_NONE,
+    .parity      = DL_UART_MAIN_PARITY_NONE,
+    .wordLength  = DL_UART_MAIN_WORD_LENGTH_8_BITS,
+    .stopBits    = DL_UART_MAIN_STOP_BITS_ONE
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_UART_MOTOR_init(void)
+{
+    DL_UART_Main_setClockConfig(UART_MOTOR_INST, (DL_UART_Main_ClockConfig *) &gUART_MOTORClockConfig);
+
+    DL_UART_Main_init(UART_MOTOR_INST, (DL_UART_Main_Config *) &gUART_MOTORConfig);
+    /*
+     * Configure baud rate by setting oversampling and baud rate divisors.
+     *  Target baud rate: 9600
+     *  Actual baud rate: 9599.81
+     */
+    DL_UART_Main_setOversampling(UART_MOTOR_INST, DL_UART_OVERSAMPLING_RATE_16X);
+    DL_UART_Main_setBaudRateDivisor(UART_MOTOR_INST, UART_MOTOR_IBRD_40_MHZ_9600_BAUD, UART_MOTOR_FBRD_40_MHZ_9600_BAUD);
+
+
+
+    DL_UART_Main_enable(UART_MOTOR_INST);
 }
 
 /* ADC_VOLTAGE Initialization */

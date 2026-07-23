@@ -41,7 +41,7 @@
 
 /* FreeRTOS 内核核心头文件 */
 #include "FreeRTOS.h"
-#include "semphr.h"   /* 信号量相关头文件（本示例未直接使用，为通用包含） */
+#include "semphr.h"   /* 信号量相关头文件 */
 #include "task.h"     /* 任务管理核心 API 头文件 */
 
 #include "board_led.h"
@@ -50,6 +50,9 @@
 #include "Jy62.h"
 #include "UART1_JY62.h"
 #include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
+#include "Emm_V5.h"
+#include "move.h"
+#include "uart_motor.h"
 
 
 /* 定义任务栈大小和优先级 */

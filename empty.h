@@ -3,7 +3,7 @@
 
 /* FreeRTOS 内核核心头文件 */
 #include "FreeRTOS.h"
-#include "semphr.h"   /* 信号量相关头文件（本示例未直接使用，为通用包含） */
+#include "semphr.h"   /* 信号量相关头文件 */
 #include "task.h"     /* 任务管理核心 API 头文件 */
 
 #include <stdio.h>

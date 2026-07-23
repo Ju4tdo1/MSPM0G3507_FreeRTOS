@@ -93,7 +93,7 @@ void UART1_IRQHandler(void)
                 }
             }
 
-            portYIELD_FROM_ISR(higher_priority_task_woken);
+            portYIELD_FROM_ISR(higher_priority_task_woken);  //在中断退出之前，检查是否有更高优先级任务被唤醒.如果有，触发一次上下文切换，中断返回后直接运行高优先级任务，而不是回到被打断的任务
             break;
         }
 
