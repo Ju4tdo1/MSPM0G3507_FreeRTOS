@@ -9,6 +9,7 @@
 ".\objects\uart1_jy62.o"
 ".\objects\adc.o"
 ".\objects\no_mcu_ganv_grayscale_sensor.o"
+".\objects\uart3_zigbee.o"
 ".\objects\croutine.o"
 ".\objects\event_groups.o"
 ".\objects\list.o"

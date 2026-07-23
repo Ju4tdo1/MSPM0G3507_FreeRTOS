@@ -10,6 +10,7 @@
 
 
 extern QueueHandle_t JY62_queue;
+extern QueueHandle_t Zigbee_queue;
 
 
 #endif

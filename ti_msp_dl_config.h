@@ -127,6 +127,22 @@ extern "C" {
 #define UART_JYIMU_BAUD_RATE                                            (115200)
 #define UART_JYIMU_IBRD_40_MHZ_115200_BAUD                                  (21)
 #define UART_JYIMU_FBRD_40_MHZ_115200_BAUD                                  (45)
+/* Defines for UART_zigbee */
+#define UART_zigbee_INST                                                   UART3
+#define UART_zigbee_INST_FREQUENCY                                      80000000
+#define UART_zigbee_INST_IRQHandler                             UART3_IRQHandler
+#define UART_zigbee_INST_INT_IRQN                                 UART3_INT_IRQn
+#define GPIO_UART_zigbee_RX_PORT                                           GPIOA
+#define GPIO_UART_zigbee_TX_PORT                                           GPIOA
+#define GPIO_UART_zigbee_RX_PIN                                   DL_GPIO_PIN_13
+#define GPIO_UART_zigbee_TX_PIN                                   DL_GPIO_PIN_14
+#define GPIO_UART_zigbee_IOMUX_RX                                (IOMUX_PINCM35)
+#define GPIO_UART_zigbee_IOMUX_TX                                (IOMUX_PINCM36)
+#define GPIO_UART_zigbee_IOMUX_RX_FUNC                 IOMUX_PINCM35_PF_UART3_RX
+#define GPIO_UART_zigbee_IOMUX_TX_FUNC                 IOMUX_PINCM36_PF_UART3_TX
+#define UART_zigbee_BAUD_RATE                                           (115200)
+#define UART_zigbee_IBRD_80_MHZ_115200_BAUD                                 (43)
+#define UART_zigbee_FBRD_80_MHZ_115200_BAUD                                 (26)
 
 
 
@@ -184,6 +200,7 @@ void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
 void SYSCFG_DL_UART_JYIMU_init(void);
+void SYSCFG_DL_UART_zigbee_init(void);
 void SYSCFG_DL_ADC_VOLTAGE_init(void);
 void SYSCFG_DL_DMA_init(void);
 

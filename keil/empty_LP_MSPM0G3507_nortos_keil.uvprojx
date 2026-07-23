@@ -502,6 +502,16 @@
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h</FilePath>
             </File>
+            <File>
+              <FileName>UART3_Zigbee.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\UART3_Zigbee.c</FilePath>
+            </File>
+            <File>
+              <FileName>UART3_Zigbee.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\UART3_Zigbee.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

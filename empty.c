@@ -50,6 +50,7 @@
 #include "Jy62.h"
 #include "UART1_JY62.h"
 #include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
+#include "UART3_Zigbee.h"
 
 
 /* 定义任务栈大小和优先级 */
@@ -57,10 +58,12 @@
 #define PRINT_TASK_STACK_SIZE    256
 #define JY62_TASK_STACK_SIZE     256
 #define GANV_TASK_STACK_SIZE     256
+#define Zigbee_TASK_STACK_SIZE   128
 #define LED_TASK_PRIORITY        1
 #define PRINT_TASK_PRIORITY      1
 #define JY62_TASK_PRIORITY       1
 #define GANV_TASK_PRIORITY       1
+#define Zigbee_TASK_PRIORITY     1
 
 
 /* 静态任务控制块和栈空间 */
@@ -72,9 +75,14 @@ static StaticTask_t JY62_task_tcb;
 static StackType_t JY62_task_stack[GANV_TASK_STACK_SIZE];
 static StaticTask_t GANV_task_tcb;
 static StackType_t GANV_task_stack[GANV_TASK_STACK_SIZE];
+static StaticTask_t Zigbee_task_tcb;
+static StackType_t Zigbee_task_stack[Zigbee_TASK_STACK_SIZE];
+
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
+QueueHandle_t Zigbee_queue = NULL;
+
 
 /* 任务函数原型 */
 static void vLedBlinkTask(void *pvParameters);
@@ -85,15 +93,20 @@ static void vGANVTask(void *pvParameters);
 static void JY62_QueueReceiveTask(void *pvParameters);
 static void JY62_QueueSendTask(void *pvParameters);
 
+static void Zigbee_QueueReceiveTask(void *pvParameters);
+
 int main(void)
 {
     SYSCFG_DL_init();
 		debug_uart_init();
 		JY62_uart_init();
 		GANV_Init();
+		Zigbee_uart_init();
 	
     /* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
 		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
+		/* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
+		Zigbee_queue = xQueueCreate(1, sizeof(Zigbee_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
 		
     /* JY62任务 */
 		/* UART1
@@ -103,7 +116,7 @@ int main(void)
         /* 创建队列接收任务 */
         xTaskCreate(                   //JY62处理来自串口的数据
             JY62_QueueReceiveTask,          /* 任务函数入口：任务实际执行的代码主体 */
-            "Rx",                         /* 任务名称：仅用于调试追踪，内核调度不使用*/
+            "JY62_Rx",                         /* 任务名称：仅用于调试追踪，内核调度不使用*/
             128,     /* 任务栈大小：使用系统配置的最小栈值 */
             NULL, /* 传递给任务函数的入口参数 */
             5,     /* 任务优先级 */
@@ -113,12 +126,31 @@ int main(void)
         /* 创建队列发送任务*/
         xTaskCreate(
             JY62_QueueSendTask,       //JY62将处理好的数据发送给需要的地方
-            "TX",
+            "JY62_TX",
             128,
             NULL,
             5,
             NULL
         );
+		}
+		
+		/* Zigbee任务 */
+		/* UART3
+			 TX --- A14
+			 RX --- A13*/
+    if (Zigbee_queue != NULL) {
+        /* 创建队列接收任务 */
+        xTaskCreate(                   //JY62处理来自串口的数据
+            Zigbee_QueueReceiveTask,          /* 任务函数入口：任务实际执行的代码主体 */
+            "Zigbee_Rx",                         /* 任务名称：仅用于调试追踪，内核调度不使用*/
+            128,     /* 任务栈大小：使用系统配置的最小栈值 */
+            NULL, /* 传递给任务函数的入口参数 */
+            5,     /* 任务优先级 */
+            NULL                          /* 任务句柄输出：不需要操作任务则传 NULL */
+        );
+
+        /* 创建队列发送任务*/
+        
 		}
 		
     /* 创建静态任务 - LED闪烁任务 */
@@ -207,7 +239,7 @@ static void JY62_QueueReceiveTask(void *pvParameters)
 	/* 无限循环 */
     for (;;)
     {
-				uart_t JY62_uart1_COPY;
+				JY62_package JY62_uart1_COPY;
 				xQueueReceive(JY62_queue, &JY62_uart1_COPY, portMAX_DELAY);
 				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);    
 				vTaskDelay(pdMS_TO_TICKS(50));     
@@ -256,7 +288,18 @@ static void vGANVTask(void *pvParameters)
     }
 }
 
-
+/* Zigbee任务实现 */
+static void Zigbee_QueueReceiveTask(void *pvParameters)
+{
+	/* 无限循环 */
+    for (;;)
+    {
+				Zigbee_package Zigbee_uart3_COPY;
+				xQueueReceive(Zigbee_queue, &Zigbee_uart3_COPY, portMAX_DELAY);
+				uart3_send_string("Zigbee receive\r\n");
+				vTaskDelay(pdMS_TO_TICKS(50));     
+    }
+}
 
 
 // 不要修改下面函数

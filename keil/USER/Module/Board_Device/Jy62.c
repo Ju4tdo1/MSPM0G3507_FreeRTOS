@@ -40,7 +40,7 @@ void imu_parse_accel_temp(const volatile unsigned char *buff) {
 }
 
 //开始处理Jy62数据
-void JY62_deal(uart_t *JY62_uart1, imu_angle_t *g_imu_angle, imu_accel_temp_t *g_imu_accel)
+void JY62_deal(JY62_package *JY62_uart1, imu_angle_t *g_imu_angle, imu_accel_temp_t *g_imu_accel)
 {
 	 switch (JY62_uart1->receive_buffer[1])
     {
