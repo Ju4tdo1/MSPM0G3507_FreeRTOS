@@ -3,7 +3,8 @@
   FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
-  FreeRTOS\include\list.h ..\ti_msp_dl_config.h \
+  FreeRTOS\include\list.h FreeRTOS\include\semphr.h \
+  FreeRTOS\include\queue.h ..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \
@@ -90,4 +91,8 @@
   ..\keil\USER\Module\Board_Driver\motor.h \
   ..\keil\USER\Module\Board_Driver\encoder.h \
   ..\keil\USER\Module\Board_Driver\Rec_usart.h USER\Math\pid.h \
-  ..\keil\USER\Module\Board_Driver\speed_ctrl.h
+  ..\keil\USER\Module\Board_Driver\speed_ctrl.h \
+  USER\Module\Board_Device\Jy62.h USER\Module\Board_Driver\UART1_JY62.h \
+  ..\..\MSPM0G3507_FreeRTOS\empty.h \
+  USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
+  USER\Module\Board_Driver\ADC.h

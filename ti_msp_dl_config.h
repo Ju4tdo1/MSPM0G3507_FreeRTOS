@@ -132,24 +132,57 @@ extern "C" {
 #define UART_DEBUG_IBRD_10_MHZ_115200_BAUD                                   (5)
 #define UART_DEBUG_FBRD_10_MHZ_115200_BAUD                                  (27)
 /* Defines for Gyro */
-#define Gyro_INST                                                          UART1
+#define Gyro_INST                                                          UART2
 #define Gyro_INST_FREQUENCY                                             40000000
-#define Gyro_INST_IRQHandler                                    UART1_IRQHandler
-#define Gyro_INST_INT_IRQN                                        UART1_INT_IRQn
+#define Gyro_INST_IRQHandler                                    UART2_IRQHandler
+#define Gyro_INST_INT_IRQN                                        UART2_INT_IRQn
 #define GPIO_Gyro_RX_PORT                                                  GPIOA
 #define GPIO_Gyro_TX_PORT                                                  GPIOA
-#define GPIO_Gyro_RX_PIN                                          DL_GPIO_PIN_18
-#define GPIO_Gyro_TX_PIN                                          DL_GPIO_PIN_17
-#define GPIO_Gyro_IOMUX_RX                                       (IOMUX_PINCM40)
-#define GPIO_Gyro_IOMUX_TX                                       (IOMUX_PINCM39)
-#define GPIO_Gyro_IOMUX_RX_FUNC                        IOMUX_PINCM40_PF_UART1_RX
-#define GPIO_Gyro_IOMUX_TX_FUNC                        IOMUX_PINCM39_PF_UART1_TX
+#define GPIO_Gyro_RX_PIN                                          DL_GPIO_PIN_22
+#define GPIO_Gyro_TX_PIN                                          DL_GPIO_PIN_21
+#define GPIO_Gyro_IOMUX_RX                                       (IOMUX_PINCM47)
+#define GPIO_Gyro_IOMUX_TX                                       (IOMUX_PINCM46)
+#define GPIO_Gyro_IOMUX_RX_FUNC                        IOMUX_PINCM47_PF_UART2_RX
+#define GPIO_Gyro_IOMUX_TX_FUNC                        IOMUX_PINCM46_PF_UART2_TX
 #define Gyro_BAUD_RATE                                                  (115200)
 #define Gyro_IBRD_40_MHZ_115200_BAUD                                        (21)
 #define Gyro_FBRD_40_MHZ_115200_BAUD                                        (45)
+/* Defines for UART_JYIMU */
+#define UART_JYIMU_INST                                                    UART1
+#define UART_JYIMU_INST_FREQUENCY                                       40000000
+#define UART_JYIMU_INST_IRQHandler                              UART1_IRQHandler
+#define UART_JYIMU_INST_INT_IRQN                                  UART1_INT_IRQn
+#define GPIO_UART_JYIMU_RX_PORT                                            GPIOA
+#define GPIO_UART_JYIMU_TX_PORT                                            GPIOA
+#define GPIO_UART_JYIMU_RX_PIN                                    DL_GPIO_PIN_18
+#define GPIO_UART_JYIMU_TX_PIN                                    DL_GPIO_PIN_17
+#define GPIO_UART_JYIMU_IOMUX_RX                                 (IOMUX_PINCM40)
+#define GPIO_UART_JYIMU_IOMUX_TX                                 (IOMUX_PINCM39)
+#define GPIO_UART_JYIMU_IOMUX_RX_FUNC                  IOMUX_PINCM40_PF_UART1_RX
+#define GPIO_UART_JYIMU_IOMUX_TX_FUNC                  IOMUX_PINCM39_PF_UART1_TX
+#define UART_JYIMU_BAUD_RATE                                            (115200)
+#define UART_JYIMU_IBRD_40_MHZ_115200_BAUD                                  (21)
+#define UART_JYIMU_FBRD_40_MHZ_115200_BAUD                                  (45)
 
 
 
+
+
+/* Defines for ADC_VOLTAGE */
+#define ADC_VOLTAGE_INST                                                    ADC1
+#define ADC_VOLTAGE_INST_IRQHandler                              ADC1_IRQHandler
+#define ADC_VOLTAGE_INST_INT_IRQN                                (ADC1_INT_IRQn)
+#define ADC_VOLTAGE_ADCMEM_ADC_CH0                            DL_ADC12_MEM_IDX_0
+#define ADC_VOLTAGE_ADCMEM_ADC_CH0_REF           DL_ADC12_REFERENCE_VOLTAGE_VDDA
+#define ADC_VOLTAGE_ADCMEM_ADC_CH0_REF_VOLTAGE_V                                     3.3
+#define GPIO_ADC_VOLTAGE_C0_PORT                                           GPIOA
+#define GPIO_ADC_VOLTAGE_C0_PIN                                   DL_GPIO_PIN_15
+
+
+
+/* Defines for DMA_CH0 */
+#define DMA_CH0_CHAN_ID                                                      (0)
+#define ADC_VOLTAGE_INST_DMA_TRIGGER                  (DMA_ADC1_EVT_GEN_BD_TRIG)
 
 
 /* Port definition for Pin Group KEY */
@@ -208,6 +241,18 @@ extern "C" {
 #define GPIO_Encoder_R_Right_B_IIDX                         (DL_GPIO_IIDX_DIO16)
 #define GPIO_Encoder_R_Right_B_PIN                              (DL_GPIO_PIN_16)
 #define GPIO_Encoder_R_Right_B_IOMUX                             (IOMUX_PINCM38)
+/* Port definition for Pin Group Gray_Address */
+#define Gray_Address_PORT                                                (GPIOB)
+
+/* Defines for PIN_0: GPIOB.0 with pinCMx 12 on package pin 47 */
+#define Gray_Address_PIN_0_PIN                                   (DL_GPIO_PIN_0)
+#define Gray_Address_PIN_0_IOMUX                                 (IOMUX_PINCM12)
+/* Defines for PIN_1: GPIOB.1 with pinCMx 13 on package pin 48 */
+#define Gray_Address_PIN_1_PIN                                   (DL_GPIO_PIN_1)
+#define Gray_Address_PIN_1_IOMUX                                 (IOMUX_PINCM13)
+/* Defines for PIN_2: GPIOB.2 with pinCMx 15 on package pin 50 */
+#define Gray_Address_PIN_2_PIN                                   (DL_GPIO_PIN_2)
+#define Gray_Address_PIN_2_IOMUX                                 (IOMUX_PINCM15)
 
 /* clang-format on */
 
@@ -220,6 +265,9 @@ void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
 void SYSCFG_DL_Gyro_init(void);
+void SYSCFG_DL_UART_JYIMU_init(void);
+void SYSCFG_DL_ADC_VOLTAGE_init(void);
+void SYSCFG_DL_DMA_init(void);
 
 
 bool SYSCFG_DL_saveConfiguration(void);
