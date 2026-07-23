@@ -1,6 +1,6 @@
 ./objects/uart0_debug.o: USER\Module\Board_Driver\UART0_Debug.c \
   USER\Module\Board_Driver\UART0_Debug.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \

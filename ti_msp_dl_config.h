@@ -82,22 +82,42 @@ extern "C" {
 
 
 
+/* Defines for motor_PWM */
+#define motor_PWM_INST                                                     TIMA0
+#define motor_PWM_INST_IRQHandler                               TIMA0_IRQHandler
+#define motor_PWM_INST_INT_IRQN                                 (TIMA0_INT_IRQn)
+#define motor_PWM_INST_CLK_FREQ                                         10000000
+/* GPIO defines for channel 0 */
+#define GPIO_motor_PWM_C0_PORT                                             GPIOB
+#define GPIO_motor_PWM_C0_PIN                                     DL_GPIO_PIN_14
+#define GPIO_motor_PWM_C0_IOMUX                                  (IOMUX_PINCM31)
+#define GPIO_motor_PWM_C0_IOMUX_FUNC                 IOMUX_PINCM31_PF_TIMA0_CCP0
+#define GPIO_motor_PWM_C0_IDX                                DL_TIMER_CC_0_INDEX
+/* GPIO defines for channel 1 */
+#define GPIO_motor_PWM_C1_PORT                                             GPIOB
+#define GPIO_motor_PWM_C1_PIN                                     DL_GPIO_PIN_12
+#define GPIO_motor_PWM_C1_IOMUX                                  (IOMUX_PINCM29)
+#define GPIO_motor_PWM_C1_IOMUX_FUNC                 IOMUX_PINCM29_PF_TIMA0_CCP1
+#define GPIO_motor_PWM_C1_IDX                                DL_TIMER_CC_1_INDEX
+
+
+
 /* Defines for TIM_delay_us */
-#define TIM_delay_us_INST                                                (TIMA0)
-#define TIM_delay_us_INST_IRQHandler                            TIMA0_IRQHandler
-#define TIM_delay_us_INST_INT_IRQN                              (TIMA0_INT_IRQn)
+#define TIM_delay_us_INST                                                (TIMA1)
+#define TIM_delay_us_INST_IRQHandler                            TIMA1_IRQHandler
+#define TIM_delay_us_INST_INT_IRQN                              (TIMA1_INT_IRQn)
 #define TIM_delay_us_INST_LOAD_VALUE                                        (0U)
 /* Defines for TIM_delay_ms */
-#define TIM_delay_ms_INST                                                (TIMA1)
-#define TIM_delay_ms_INST_IRQHandler                            TIMA1_IRQHandler
-#define TIM_delay_ms_INST_INT_IRQN                              (TIMA1_INT_IRQn)
+#define TIM_delay_ms_INST                                                (TIMG0)
+#define TIM_delay_ms_INST_IRQHandler                            TIMG0_IRQHandler
+#define TIM_delay_ms_INST_INT_IRQN                              (TIMG0_INT_IRQn)
 #define TIM_delay_ms_INST_LOAD_VALUE                                        (1U)
 
 
 
 /* Defines for UART_DEBUG */
 #define UART_DEBUG_INST                                                    UART0
-#define UART_DEBUG_INST_FREQUENCY                                       40000000
+#define UART_DEBUG_INST_FREQUENCY                                       10000000
 #define UART_DEBUG_INST_IRQHandler                              UART0_IRQHandler
 #define UART_DEBUG_INST_INT_IRQN                                  UART0_INT_IRQn
 #define GPIO_UART_DEBUG_RX_PORT                                            GPIOA
@@ -109,11 +129,32 @@ extern "C" {
 #define GPIO_UART_DEBUG_IOMUX_RX_FUNC                  IOMUX_PINCM22_PF_UART0_RX
 #define GPIO_UART_DEBUG_IOMUX_TX_FUNC                  IOMUX_PINCM21_PF_UART0_TX
 #define UART_DEBUG_BAUD_RATE                                            (115200)
-#define UART_DEBUG_IBRD_40_MHZ_115200_BAUD                                  (21)
-#define UART_DEBUG_FBRD_40_MHZ_115200_BAUD                                  (45)
+#define UART_DEBUG_IBRD_10_MHZ_115200_BAUD                                   (5)
+#define UART_DEBUG_FBRD_10_MHZ_115200_BAUD                                  (27)
+/* Defines for Gyro */
+#define Gyro_INST                                                          UART1
+#define Gyro_INST_FREQUENCY                                             40000000
+#define Gyro_INST_IRQHandler                                    UART1_IRQHandler
+#define Gyro_INST_INT_IRQN                                        UART1_INT_IRQn
+#define GPIO_Gyro_RX_PORT                                                  GPIOA
+#define GPIO_Gyro_TX_PORT                                                  GPIOA
+#define GPIO_Gyro_RX_PIN                                          DL_GPIO_PIN_18
+#define GPIO_Gyro_TX_PIN                                          DL_GPIO_PIN_17
+#define GPIO_Gyro_IOMUX_RX                                       (IOMUX_PINCM40)
+#define GPIO_Gyro_IOMUX_TX                                       (IOMUX_PINCM39)
+#define GPIO_Gyro_IOMUX_RX_FUNC                        IOMUX_PINCM40_PF_UART1_RX
+#define GPIO_Gyro_IOMUX_TX_FUNC                        IOMUX_PINCM39_PF_UART1_TX
+#define Gyro_BAUD_RATE                                                  (115200)
+#define Gyro_IBRD_40_MHZ_115200_BAUD                                        (21)
+#define Gyro_FBRD_40_MHZ_115200_BAUD                                        (45)
 
 
 
+
+
+/* Defines for DMA_Rec */
+#define DMA_Rec_CHAN_ID                                                      (0)
+#define UART_DEBUG_INST_DMA_TRIGGER                          (DMA_UART0_RX_TRIG)
 
 
 /* Port definition for Pin Group KEY */
@@ -128,6 +169,50 @@ extern "C" {
 /* Defines for B22: GPIOB.22 with pinCMx 50 on package pin 21 */
 #define LED_B22_PIN                                             (DL_GPIO_PIN_22)
 #define LED_B22_IOMUX                                            (IOMUX_PINCM50)
+/* Defines for Left_0: GPIOB.19 with pinCMx 45 on package pin 16 */
+#define motor_Left_0_PORT                                                (GPIOB)
+#define motor_Left_0_PIN                                        (DL_GPIO_PIN_19)
+#define motor_Left_0_IOMUX                                       (IOMUX_PINCM45)
+/* Defines for Left_1: GPIOB.17 with pinCMx 43 on package pin 14 */
+#define motor_Left_1_PORT                                                (GPIOB)
+#define motor_Left_1_PIN                                        (DL_GPIO_PIN_17)
+#define motor_Left_1_IOMUX                                       (IOMUX_PINCM43)
+/* Defines for Right_0: GPIOA.25 with pinCMx 55 on package pin 26 */
+#define motor_Right_0_PORT                                               (GPIOA)
+#define motor_Right_0_PIN                                       (DL_GPIO_PIN_25)
+#define motor_Right_0_IOMUX                                      (IOMUX_PINCM55)
+/* Defines for Right_1: GPIOA.27 with pinCMx 60 on package pin 31 */
+#define motor_Right_1_PORT                                               (GPIOA)
+#define motor_Right_1_PIN                                       (DL_GPIO_PIN_27)
+#define motor_Right_1_IOMUX                                      (IOMUX_PINCM60)
+/* Port definition for Pin Group GPIO_Encoder_L */
+#define GPIO_Encoder_L_PORT                                              (GPIOB)
+
+/* Defines for Left_A: GPIOB.25 with pinCMx 56 on package pin 27 */
+// pins affected by this interrupt request:["Left_A","Left_B"]
+#define GPIO_Encoder_L_INT_IRQN                                 (GPIOB_INT_IRQn)
+#define GPIO_Encoder_L_INT_IIDX                 (DL_INTERRUPT_GROUP1_IIDX_GPIOB)
+#define GPIO_Encoder_L_Left_A_IIDX                          (DL_GPIO_IIDX_DIO25)
+#define GPIO_Encoder_L_Left_A_PIN                               (DL_GPIO_PIN_25)
+#define GPIO_Encoder_L_Left_A_IOMUX                              (IOMUX_PINCM56)
+/* Defines for Left_B: GPIOB.20 with pinCMx 48 on package pin 19 */
+#define GPIO_Encoder_L_Left_B_IIDX                          (DL_GPIO_IIDX_DIO20)
+#define GPIO_Encoder_L_Left_B_PIN                               (DL_GPIO_PIN_20)
+#define GPIO_Encoder_L_Left_B_IOMUX                              (IOMUX_PINCM48)
+/* Port definition for Pin Group GPIO_Encoder_R */
+#define GPIO_Encoder_R_PORT                                              (GPIOA)
+
+/* Defines for Right_A: GPIOA.14 with pinCMx 36 on package pin 7 */
+// pins affected by this interrupt request:["Right_A","Right_B"]
+#define GPIO_Encoder_R_INT_IRQN                                 (GPIOA_INT_IRQn)
+#define GPIO_Encoder_R_INT_IIDX                 (DL_INTERRUPT_GROUP1_IIDX_GPIOA)
+#define GPIO_Encoder_R_Right_A_IIDX                         (DL_GPIO_IIDX_DIO14)
+#define GPIO_Encoder_R_Right_A_PIN                              (DL_GPIO_PIN_14)
+#define GPIO_Encoder_R_Right_A_IOMUX                             (IOMUX_PINCM36)
+/* Defines for Right_B: GPIOA.16 with pinCMx 38 on package pin 9 */
+#define GPIO_Encoder_R_Right_B_IIDX                         (DL_GPIO_IIDX_DIO16)
+#define GPIO_Encoder_R_Right_B_PIN                              (DL_GPIO_PIN_16)
+#define GPIO_Encoder_R_Right_B_IOMUX                             (IOMUX_PINCM38)
 
 /* clang-format on */
 
@@ -135,9 +220,12 @@ void SYSCFG_DL_init(void);
 void SYSCFG_DL_initPower(void);
 void SYSCFG_DL_GPIO_init(void);
 void SYSCFG_DL_SYSCTL_init(void);
+void SYSCFG_DL_motor_PWM_init(void);
 void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
+void SYSCFG_DL_Gyro_init(void);
+void SYSCFG_DL_DMA_init(void);
 
 
 bool SYSCFG_DL_saveConfiguration(void);

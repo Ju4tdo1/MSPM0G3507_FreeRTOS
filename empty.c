@@ -40,12 +40,15 @@
 #include "ti_msp_dl_config.h"
 
 #include "board_led.h"
-#include "UART0_Debug.h"
 #include "tim_delay.h"
+#include "keil/USER/Module/Board_Driver/turn.h"
+#include "keil/USER/Module/Board_Driver/encoder.h"
+#include "keil/USER/Module/Board_Driver/motor.h"
+#include "keil/USER/Module/Board_Driver/Rec_usart.h"
 
 /* 定义任务栈大小和优先级 */
-#define LED_TASK_STACK_SIZE      128
-#define PRINT_TASK_STACK_SIZE    256
+#define LED_TASK_STACK_SIZE      1024
+#define PRINT_TASK_STACK_SIZE    1024
 #define LED_TASK_PRIORITY        1
 #define PRINT_TASK_PRIORITY      1
 
@@ -63,7 +66,6 @@ static void vPrintTask(void *pvParameters);
 int main(void)
 {
     SYSCFG_DL_init();
-	debug_uart_init();
     
     /* 创建静态任务 - LED闪烁任务 */
     xTaskCreateStatic(
@@ -98,34 +100,119 @@ static void vLedBlinkTask(void *pvParameters)
 {
     /* 防止编译器警告 */
     (void) pvParameters;
-    
-	
+    encoder_init();
+		pid_init();
+	UART_DMA_Init();
     /* 无限循环 */
     for (;;)
     {
-        /* 翻转LED状态 */
-        board_led_toggle();
-        
         /* 延时500ms */
-        vTaskDelay(pdMS_TO_TICKS(500));
+        vTaskDelay(pdMS_TO_TICKS(1000));
+			printf("Left：%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
+			pid_mode_switch(is_Line);
+//			motor_all.Cspeed = 0;
+			printf("L_output:%d,R_output:%d\n",(int32_t)motor_L0.output,(int32_t)motor_R0.output);
+
     }
 }
 
-/* 打印任务实现 */
+/* 底层驱动任务实现 */
 static void vPrintTask(void *pvParameters)
 {
     /* 防止编译器警告 */
     (void) pvParameters;
-
+    uint8_t encoder_speed_timer =0;
+	  uint8_t encoder_count_timer =0;
     /* 无限循环 */
     for (;;)
     {
+			UART_DataProcess(pid_uartRxBuffer,pid_uartRxLength);
+        encoder_speed_timer++;
+				encoder_count_timer++;
+        if(encoder_count_timer>=2){
+		    encoder_update();
+            encoder_count_timer=0;
+        }
+        if(encoder_speed_timer>=4){
+		    Update_Encoder_Speed();
+            encoder_speed_timer=0;
+        }
 
 
-		 printf("DJmotor_task_dt \n");
-        /* 延时1000ms */
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
+//		 printf("DJmotor_task_dt \n");
+
+
+            motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
+                                        + (float)(Right_encoder.count*1 ) ) / 2.0f;
+                //轮径4.8cm
+            motor_all.Distance = (motor_all.encoder_avg * 4.8f * PI *2.04f) /390.0f;
+
+    //			/*  ---------切换模式需要处理   -----------------*/
+                //陀螺仪自平衡->循迹
+                if (line_gyro_switch == 1)
+                {
+                    line_pid_obj = gyroG_pid;
+                    TC_speed = TG_speed;
+                    gyroG_pid = (struct P_pid_obj){0,0,0,0,0,0,0};
+                    TG_speed = (struct Gradual){0,0,0};
+                    line_gyro_switch = 0;
+                }
+                //循迹->陀螺仪自平衡
+                else if (line_gyro_switch == 2)
+                {
+                    gyroG_pid = line_pid_obj;
+                    TG_speed = TC_speed;
+                    line_pid_obj = (struct P_pid_obj){0,0,0,0,0,0,0};
+                    TC_speed = (struct Gradual){0,0,0};
+                    line_gyro_switch = 0;
+                }
+                
+                //循迹控制
+                if (PIDMode == is_Line)
+                {						 
+                    gradual_cal(&TC_speed, motor_all.Cspeed, motor_all.Cincrement);
+                    Track_line(TC_speed.Now);
+                }
+                else
+                    motor_all.Cspeed = 0;
+                    
+            //自平衡PID控制
+							if (PIDMode == is_Gyro)	{ 
+                        gradual_cal(&TG_speed, motor_all.Gspeed, motor_all.Gincrement);			
+                        runWithAngle(angle.AngleG, TG_speed.Now);
+                    }
+                else
+                        motor_all.Gspeed = 0;
+
+                
+            //这是最终驱动电机的地方，其他代码想改变车的模式状态，就改变结构体内的值（target），同时设置PIDMode，设置PIDMode(pid_mode_switch函数)是为了清零其他PID的初始值（误差、积分等）
+                if(PIDMode == is_No)
+                {
+                   motor_set_pwm(0,0);
+                   motor_set_pwm(1,0);
+
+                }
+                else if(PIDMode != is_Free){
+                    motor_L0.target= motor_all.Lspeed;
+                    motor_R0.target= motor_all.Rspeed;
+                        
+                    incremental_PID(&motor_L0, &L0_param);
+                    incremental_PID(&motor_R0, &R0_param);
+                    
+                    motor_set_pwm(0, (int32_t)motor_L0.output);
+                    motor_set_pwm(1, (int32_t)motor_R0.output);
+                }	
+                else{
+
+                        motor_set_pwm(0, (int32_t)motor_L0.output);
+                        motor_set_pwm(1, (int32_t)motor_R0.output);
+                }
+            
+
+					vTaskDelay(pdMS_TO_TICKS(5));
+
+        }
+
 }
 
 

@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>__MSPM0G3507__</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\source\third_party\CMSIS\Core\Include;..\..\source;.\USER\Module\Board_Driver;.\USER\Module\Board_Device;..\..\MSPM0G3507_FreeRTOS;.\FreeRTOS\include;.\FreeRTOS\portable\MemMang;.\FreeRTOS\portable\GCC\ARM_CM0;.\FreeRTOS\src</IncludePath>
+              <IncludePath>..\..\source\third_party\CMSIS\Core\Include;..\..\source;.\USER\Module\Board_Driver;.\USER\Module\Board_Device;..\..\MSPM0G3507_FreeRTOS;.\FreeRTOS\include;.\FreeRTOS\portable\MemMang;.\FreeRTOS\portable\GCC\ARM_CM0;.\FreeRTOS\src;.\USER\Module\Board_Driver;.\USER\Module\Board_Device;.\USER\Math</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -443,16 +443,6 @@
               <FilePath>.\USER\Module\Board_Driver\tim_delay.h</FilePath>
             </File>
             <File>
-              <FileName>UART0_Debug.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\USER\Module\Board_Driver\UART0_Debug.c</FilePath>
-            </File>
-            <File>
-              <FileName>UART0_Debug.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\USER\Module\Board_Driver\UART0_Debug.h</FilePath>
-            </File>
-            <File>
               <FileName>board_led.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\USER\Module\Board_Device\board_led.c</FilePath>
@@ -461,6 +451,76 @@
               <FileName>board_led.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Device\board_led.h</FilePath>
+            </File>
+            <File>
+              <FileName>motor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\motor.c</FilePath>
+            </File>
+            <File>
+              <FileName>motor.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\motor.h</FilePath>
+            </File>
+            <File>
+              <FileName>encoder.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\encoder.c</FilePath>
+            </File>
+            <File>
+              <FileName>encoder.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\encoder.h</FilePath>
+            </File>
+            <File>
+              <FileName>sys.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\sys.c</FilePath>
+            </File>
+            <File>
+              <FileName>sys.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\sys.h</FilePath>
+            </File>
+            <File>
+              <FileName>turn.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\turn.c</FilePath>
+            </File>
+            <File>
+              <FileName>turn.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\turn.h</FilePath>
+            </File>
+            <File>
+              <FileName>gyro.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\gyro.c</FilePath>
+            </File>
+            <File>
+              <FileName>gyro.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\gyro.h</FilePath>
+            </File>
+            <File>
+              <FileName>speed_ctrl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\speed_ctrl.c</FilePath>
+            </File>
+            <File>
+              <FileName>speed_ctrl.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\speed_ctrl.h</FilePath>
+            </File>
+            <File>
+              <FileName>Rec_usart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\Rec_usart.c</FilePath>
+            </File>
+            <File>
+              <FileName>Rec_usart.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\Rec_usart.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -519,6 +579,21 @@
               <FileName>port.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\FreeRTOS\portable\GCC\ARM_CM0\port.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Math</GroupName>
+          <Files>
+            <File>
+              <FileName>pid.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Math\pid.c</FilePath>
+            </File>
+            <File>
+              <FileName>pid.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Math\pid.h</FilePath>
             </File>
           </Files>
         </Group>

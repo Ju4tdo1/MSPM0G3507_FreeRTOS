@@ -76,5 +76,18 @@
   ..\..\source\ti\driverlib\m0p\dl_systick.h \
   USER\Module\Board_Device\board_led.h \
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
-  USER\Module\Board_Driver\UART0_Debug.h \
-  USER\Module\Board_Driver\tim_delay.h
+  USER\Module\Board_Driver\tim_delay.h \
+  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
+  ..\keil\USER\Module\Board_Driver\turn.h \
+  ..\keil\USER\Module\Board_Driver\sys.h \
+  ..\keil\USER\Module\Board_Driver\gyro.h \
+  ..\keil\USER\Module\Board_Driver\..\..\Math\pid.h \
+  ..\keil\USER\Module\Board_Driver\..\..\Math\..\Module\Board_Driver\sys.h \
+  USER\Module\Board_Driver\motor.h USER\Math\..\Math\pid.h \
+  USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\speed_ctrl.h \
+  USER\Module\Board_Driver\sys.h \
+  ..\keil\USER\Module\Board_Driver\..\..\Math\..\..\..\ti_msp_dl_config.h \
+  ..\keil\USER\Module\Board_Driver\motor.h \
+  ..\keil\USER\Module\Board_Driver\encoder.h \
+  ..\keil\USER\Module\Board_Driver\Rec_usart.h USER\Math\pid.h \
+  ..\keil\USER\Module\Board_Driver\speed_ctrl.h

@@ -40,8 +40,8 @@
 
 #include "ti_msp_dl_config.h"
 
+DL_TimerA_backupConfig gmotor_PWMBackup;
 DL_TimerA_backupConfig gTIM_delay_usBackup;
-DL_TimerA_backupConfig gTIM_delay_msBackup;
 
 /*
  *  ======== SYSCFG_DL_init ========
@@ -53,12 +53,15 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_GPIO_init();
     /* Module-Specific Initializations*/
     SYSCFG_DL_SYSCTL_init();
+    SYSCFG_DL_motor_PWM_init();
     SYSCFG_DL_TIM_delay_us_init();
     SYSCFG_DL_TIM_delay_ms_init();
     SYSCFG_DL_UART_DEBUG_init();
+    SYSCFG_DL_Gyro_init();
+    SYSCFG_DL_DMA_init();
     /* Ensure backup structures have no valid state */
+	gmotor_PWMBackup.backupRdy 	= false;
 	gTIM_delay_usBackup.backupRdy 	= false;
-	gTIM_delay_msBackup.backupRdy 	= false;
 
 
 }
@@ -70,8 +73,8 @@ SYSCONFIG_WEAK bool SYSCFG_DL_saveConfiguration(void)
 {
     bool retStatus = true;
 
+	retStatus &= DL_TimerA_saveConfiguration(motor_PWM_INST, &gmotor_PWMBackup);
 	retStatus &= DL_TimerA_saveConfiguration(TIM_delay_us_INST, &gTIM_delay_usBackup);
-	retStatus &= DL_TimerA_saveConfiguration(TIM_delay_ms_INST, &gTIM_delay_msBackup);
 
     return retStatus;
 }
@@ -81,8 +84,8 @@ SYSCONFIG_WEAK bool SYSCFG_DL_restoreConfiguration(void)
 {
     bool retStatus = true;
 
+	retStatus &= DL_TimerA_restoreConfiguration(motor_PWM_INST, &gmotor_PWMBackup, false);
 	retStatus &= DL_TimerA_restoreConfiguration(TIM_delay_us_INST, &gTIM_delay_usBackup, false);
-	retStatus &= DL_TimerA_restoreConfiguration(TIM_delay_ms_INST, &gTIM_delay_msBackup, false);
 
     return retStatus;
 }
@@ -91,15 +94,21 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
 {
     DL_GPIO_reset(GPIOA);
     DL_GPIO_reset(GPIOB);
+    DL_TimerA_reset(motor_PWM_INST);
     DL_TimerA_reset(TIM_delay_us_INST);
-    DL_TimerA_reset(TIM_delay_ms_INST);
+    DL_TimerG_reset(TIM_delay_ms_INST);
     DL_UART_Main_reset(UART_DEBUG_INST);
+    DL_UART_Main_reset(Gyro_INST);
+
 
     DL_GPIO_enablePower(GPIOA);
     DL_GPIO_enablePower(GPIOB);
+    DL_TimerA_enablePower(motor_PWM_INST);
     DL_TimerA_enablePower(TIM_delay_us_INST);
-    DL_TimerA_enablePower(TIM_delay_ms_INST);
+    DL_TimerG_enablePower(TIM_delay_ms_INST);
     DL_UART_Main_enablePower(UART_DEBUG_INST);
+    DL_UART_Main_enablePower(Gyro_INST);
+
     delay_cycles(POWER_STARTUP_DELAY);
 }
 
@@ -109,10 +118,19 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
     DL_GPIO_initPeripheralAnalogFunction(GPIO_HFXIN_IOMUX);
     DL_GPIO_initPeripheralAnalogFunction(GPIO_HFXOUT_IOMUX);
 
+    DL_GPIO_initPeripheralOutputFunction(GPIO_motor_PWM_C0_IOMUX,GPIO_motor_PWM_C0_IOMUX_FUNC);
+    DL_GPIO_enableOutput(GPIO_motor_PWM_C0_PORT, GPIO_motor_PWM_C0_PIN);
+    DL_GPIO_initPeripheralOutputFunction(GPIO_motor_PWM_C1_IOMUX,GPIO_motor_PWM_C1_IOMUX_FUNC);
+    DL_GPIO_enableOutput(GPIO_motor_PWM_C1_PORT, GPIO_motor_PWM_C1_PIN);
+
     DL_GPIO_initPeripheralOutputFunction(
         GPIO_UART_DEBUG_IOMUX_TX, GPIO_UART_DEBUG_IOMUX_TX_FUNC);
     DL_GPIO_initPeripheralInputFunction(
         GPIO_UART_DEBUG_IOMUX_RX, GPIO_UART_DEBUG_IOMUX_RX_FUNC);
+    DL_GPIO_initPeripheralOutputFunction(
+        GPIO_Gyro_IOMUX_TX, GPIO_Gyro_IOMUX_TX_FUNC);
+    DL_GPIO_initPeripheralInputFunction(
+        GPIO_Gyro_IOMUX_RX, GPIO_Gyro_IOMUX_RX_FUNC);
 
     DL_GPIO_initDigitalInputFeatures(KEY_B21_IOMUX,
 		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_UP,
@@ -122,9 +140,53 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
 		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_DOWN,
 		 DL_GPIO_DRIVE_STRENGTH_LOW, DL_GPIO_HIZ_DISABLE);
 
-    DL_GPIO_clearPins(GPIOB, LED_B22_PIN);
-    DL_GPIO_enableOutput(GPIOB, LED_B22_PIN);
-    DL_GPIO_setUpperPinsPolarity(GPIOB, DL_GPIO_PIN_21_EDGE_RISE);
+    DL_GPIO_initDigitalOutput(motor_Left_0_IOMUX);
+
+    DL_GPIO_initDigitalOutput(motor_Left_1_IOMUX);
+
+    DL_GPIO_initDigitalOutput(motor_Right_0_IOMUX);
+
+    DL_GPIO_initDigitalOutput(motor_Right_1_IOMUX);
+
+    DL_GPIO_initDigitalInputFeatures(GPIO_Encoder_L_Left_A_IOMUX,
+		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_DOWN,
+		 DL_GPIO_HYSTERESIS_DISABLE, DL_GPIO_WAKEUP_DISABLE);
+
+    DL_GPIO_initDigitalInputFeatures(GPIO_Encoder_L_Left_B_IOMUX,
+		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_DOWN,
+		 DL_GPIO_HYSTERESIS_DISABLE, DL_GPIO_WAKEUP_DISABLE);
+
+    DL_GPIO_initDigitalInputFeatures(GPIO_Encoder_R_Right_A_IOMUX,
+		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_DOWN,
+		 DL_GPIO_HYSTERESIS_DISABLE, DL_GPIO_WAKEUP_DISABLE);
+
+    DL_GPIO_initDigitalInputFeatures(GPIO_Encoder_R_Right_B_IOMUX,
+		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_DOWN,
+		 DL_GPIO_HYSTERESIS_DISABLE, DL_GPIO_WAKEUP_DISABLE);
+
+    DL_GPIO_clearPins(GPIOA, motor_Right_0_PIN |
+		motor_Right_1_PIN);
+    DL_GPIO_enableOutput(GPIOA, motor_Right_0_PIN |
+		motor_Right_1_PIN);
+    DL_GPIO_setLowerPinsPolarity(GPIOA, DL_GPIO_PIN_14_EDGE_RISE);
+    DL_GPIO_setUpperPinsPolarity(GPIOA, DL_GPIO_PIN_16_EDGE_RISE);
+    DL_GPIO_clearInterruptStatus(GPIOA, GPIO_Encoder_R_Right_A_PIN |
+		GPIO_Encoder_R_Right_B_PIN);
+    DL_GPIO_enableInterrupt(GPIOA, GPIO_Encoder_R_Right_A_PIN |
+		GPIO_Encoder_R_Right_B_PIN);
+    DL_GPIO_clearPins(GPIOB, LED_B22_PIN |
+		motor_Left_0_PIN |
+		motor_Left_1_PIN);
+    DL_GPIO_enableOutput(GPIOB, LED_B22_PIN |
+		motor_Left_0_PIN |
+		motor_Left_1_PIN);
+    DL_GPIO_setUpperPinsPolarity(GPIOB, DL_GPIO_PIN_21_EDGE_RISE |
+		DL_GPIO_PIN_25_EDGE_RISE |
+		DL_GPIO_PIN_20_EDGE_RISE);
+    DL_GPIO_clearInterruptStatus(GPIOB, GPIO_Encoder_L_Left_A_PIN |
+		GPIO_Encoder_L_Left_B_PIN);
+    DL_GPIO_enableInterrupt(GPIOB, GPIO_Encoder_L_Left_A_PIN |
+		GPIO_Encoder_L_Left_B_PIN);
 
 }
 
@@ -159,6 +221,63 @@ SYSCONFIG_WEAK void SYSCFG_DL_SYSCTL_init(void)
     DL_SYSCTL_setULPCLKDivider(DL_SYSCTL_ULPCLK_DIV_2);
     DL_SYSCTL_enableMFCLK();
     DL_SYSCTL_setMCLKSource(SYSOSC, HSCLK, DL_SYSCTL_HSCLK_SOURCE_SYSPLL);
+    /* INT_GROUP1 Priority */
+    NVIC_SetPriority(GPIOA_INT_IRQn, 0);
+    /* DMA Group Priority */
+    NVIC_SetPriority(DMA_INT_IRQn, 2);
+
+}
+
+
+/*
+ * Timer clock configuration to be sourced by  / 8 (10000000 Hz)
+ * timerClkFreq = (timerClkSrc / (timerClkDivRatio * (timerClkPrescale + 1)))
+ *   10000000 Hz = 10000000 Hz / (8 * (0 + 1))
+ */
+static const DL_TimerA_ClockConfig gmotor_PWMClockConfig = {
+    .clockSel = DL_TIMER_CLOCK_BUSCLK,
+    .divideRatio = DL_TIMER_CLOCK_DIVIDE_8,
+    .prescale = 0U
+};
+
+static const DL_TimerA_PWMConfig gmotor_PWMConfig = {
+    .pwmMode = DL_TIMER_PWM_MODE_EDGE_ALIGN_UP,
+    .period = 5000,
+    .isTimerWithFourCC = true,
+    .startTimer = DL_TIMER_START,
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_motor_PWM_init(void) {
+
+    DL_TimerA_setClockConfig(
+        motor_PWM_INST, (DL_TimerA_ClockConfig *) &gmotor_PWMClockConfig);
+
+    DL_TimerA_initPWMMode(
+        motor_PWM_INST, (DL_TimerA_PWMConfig *) &gmotor_PWMConfig);
+
+    // Set Counter control to the smallest CC index being used
+    DL_TimerA_setCounterControl(motor_PWM_INST,DL_TIMER_CZC_CCCTL0_ZCOND,DL_TIMER_CAC_CCCTL0_ACOND,DL_TIMER_CLC_CCCTL0_LCOND);
+
+    DL_TimerA_setCaptureCompareOutCtl(motor_PWM_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+		DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+		DL_TIMERA_CAPTURE_COMPARE_0_INDEX);
+
+    DL_TimerA_setCaptCompUpdateMethod(motor_PWM_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, DL_TIMERA_CAPTURE_COMPARE_0_INDEX);
+    DL_TimerA_setCaptureCompareValue(motor_PWM_INST, 0, DL_TIMER_CC_0_INDEX);
+
+    DL_TimerA_setCaptureCompareOutCtl(motor_PWM_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+		DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+		DL_TIMERA_CAPTURE_COMPARE_1_INDEX);
+
+    DL_TimerA_setCaptCompUpdateMethod(motor_PWM_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, DL_TIMERA_CAPTURE_COMPARE_1_INDEX);
+    DL_TimerA_setCaptureCompareValue(motor_PWM_INST, 0, DL_TIMER_CC_1_INDEX);
+
+    DL_TimerA_enableClock(motor_PWM_INST);
+
+
+    
+    DL_TimerA_setCCPDirection(motor_PWM_INST , DL_TIMER_CC0_OUTPUT | DL_TIMER_CC1_OUTPUT );
+
 
 }
 
@@ -205,7 +324,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_TIM_delay_us_init(void) {
  * timerClkFreq = (timerClkSrc / (timerClkDivRatio * (timerClkPrescale + 1)))
  *   2000 Hz = 500000 Hz / (8 * (249 + 1))
  */
-static const DL_TimerA_ClockConfig gTIM_delay_msClockConfig = {
+static const DL_TimerG_ClockConfig gTIM_delay_msClockConfig = {
     .clockSel    = DL_TIMER_CLOCK_MFCLK,
     .divideRatio = DL_TIMER_CLOCK_DIVIDE_8,
     .prescale    = 249U,
@@ -215,7 +334,7 @@ static const DL_TimerA_ClockConfig gTIM_delay_msClockConfig = {
  * Timer load value (where the counter starts from) is calculated as (timerPeriod * timerClockFreq) - 1
  * TIM_delay_ms_INST_LOAD_VALUE = (1 ms * 2000 Hz) - 1
  */
-static const DL_TimerA_TimerConfig gTIM_delay_msTimerConfig = {
+static const DL_TimerG_TimerConfig gTIM_delay_msTimerConfig = {
     .period     = TIM_delay_ms_INST_LOAD_VALUE,
     .timerMode  = DL_TIMER_TIMER_MODE_ONE_SHOT,
     .startTimer = DL_TIMER_STOP,
@@ -223,12 +342,12 @@ static const DL_TimerA_TimerConfig gTIM_delay_msTimerConfig = {
 
 SYSCONFIG_WEAK void SYSCFG_DL_TIM_delay_ms_init(void) {
 
-    DL_TimerA_setClockConfig(TIM_delay_ms_INST,
-        (DL_TimerA_ClockConfig *) &gTIM_delay_msClockConfig);
+    DL_TimerG_setClockConfig(TIM_delay_ms_INST,
+        (DL_TimerG_ClockConfig *) &gTIM_delay_msClockConfig);
 
-    DL_TimerA_initTimerMode(TIM_delay_ms_INST,
-        (DL_TimerA_TimerConfig *) &gTIM_delay_msTimerConfig);
-    DL_TimerA_enableClock(TIM_delay_ms_INST);
+    DL_TimerG_initTimerMode(TIM_delay_ms_INST,
+        (DL_TimerG_TimerConfig *) &gTIM_delay_msTimerConfig);
+    DL_TimerG_enableClock(TIM_delay_ms_INST);
 
 
 
@@ -237,10 +356,9 @@ SYSCONFIG_WEAK void SYSCFG_DL_TIM_delay_ms_init(void) {
 }
 
 
-
 static const DL_UART_Main_ClockConfig gUART_DEBUGClockConfig = {
     .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
-    .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1
+    .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_4
 };
 
 static const DL_UART_Main_Config gUART_DEBUGConfig = {
@@ -260,19 +378,82 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_DEBUG_init(void)
     /*
      * Configure baud rate by setting oversampling and baud rate divisors.
      *  Target baud rate: 115200
-     *  Actual baud rate: 115190.78
+     *  Actual baud rate: 115273.78
      */
     DL_UART_Main_setOversampling(UART_DEBUG_INST, DL_UART_OVERSAMPLING_RATE_16X);
-    DL_UART_Main_setBaudRateDivisor(UART_DEBUG_INST, UART_DEBUG_IBRD_40_MHZ_115200_BAUD, UART_DEBUG_FBRD_40_MHZ_115200_BAUD);
+    DL_UART_Main_setBaudRateDivisor(UART_DEBUG_INST, UART_DEBUG_IBRD_10_MHZ_115200_BAUD, UART_DEBUG_FBRD_10_MHZ_115200_BAUD);
 
 
     /* Configure Interrupts */
     DL_UART_Main_enableInterrupt(UART_DEBUG_INST,
-                                 DL_UART_MAIN_INTERRUPT_RX);
+                                 DL_UART_MAIN_INTERRUPT_OVERRUN_ERROR |
+                                 DL_UART_MAIN_INTERRUPT_RX_TIMEOUT_ERROR);
     /* Setting the Interrupt Priority */
     NVIC_SetPriority(UART_DEBUG_INST_INT_IRQN, 3);
 
+    /* Configure DMA Receive Event */
+    DL_UART_Main_enableDMAReceiveEvent(UART_DEBUG_INST, DL_UART_DMA_INTERRUPT_RX);
+    /* Configure FIFOs */
+    DL_UART_Main_enableFIFOs(UART_DEBUG_INST);
+    DL_UART_Main_setRXFIFOThreshold(UART_DEBUG_INST, DL_UART_RX_FIFO_LEVEL_1_2_FULL);
+    DL_UART_Main_setTXFIFOThreshold(UART_DEBUG_INST, DL_UART_TX_FIFO_LEVEL_3_4_EMPTY);
+
+    DL_UART_Main_setRXInterruptTimeout(UART_DEBUG_INST, 8);
 
     DL_UART_Main_enable(UART_DEBUG_INST);
 }
+static const DL_UART_Main_ClockConfig gGyroClockConfig = {
+    .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
+    .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1
+};
+
+static const DL_UART_Main_Config gGyroConfig = {
+    .mode        = DL_UART_MAIN_MODE_NORMAL,
+    .direction   = DL_UART_MAIN_DIRECTION_TX_RX,
+    .flowControl = DL_UART_MAIN_FLOW_CONTROL_NONE,
+    .parity      = DL_UART_MAIN_PARITY_NONE,
+    .wordLength  = DL_UART_MAIN_WORD_LENGTH_8_BITS,
+    .stopBits    = DL_UART_MAIN_STOP_BITS_ONE
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_Gyro_init(void)
+{
+    DL_UART_Main_setClockConfig(Gyro_INST, (DL_UART_Main_ClockConfig *) &gGyroClockConfig);
+
+    DL_UART_Main_init(Gyro_INST, (DL_UART_Main_Config *) &gGyroConfig);
+    /*
+     * Configure baud rate by setting oversampling and baud rate divisors.
+     *  Target baud rate: 115200
+     *  Actual baud rate: 115190.78
+     */
+    DL_UART_Main_setOversampling(Gyro_INST, DL_UART_OVERSAMPLING_RATE_16X);
+    DL_UART_Main_setBaudRateDivisor(Gyro_INST, Gyro_IBRD_40_MHZ_115200_BAUD, Gyro_FBRD_40_MHZ_115200_BAUD);
+
+
+
+    DL_UART_Main_enable(Gyro_INST);
+}
+
+static const DL_DMA_Config gDMA_RecConfig = {
+    .transferMode   = DL_DMA_SINGLE_TRANSFER_MODE,
+    .extendedMode   = DL_DMA_NORMAL_MODE,
+    .destIncrement  = DL_DMA_ADDR_INCREMENT,
+    .srcIncrement   = DL_DMA_ADDR_UNCHANGED,
+    .destWidth      = DL_DMA_WIDTH_BYTE,
+    .srcWidth       = DL_DMA_WIDTH_BYTE,
+    .trigger        = UART_DEBUG_INST_DMA_TRIGGER,
+    .triggerType    = DL_DMA_TRIGGER_TYPE_EXTERNAL,
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_DMA_Rec_init(void)
+{
+    DL_DMA_clearInterruptStatus(DMA, DL_DMA_INTERRUPT_CHANNEL0);
+    DL_DMA_enableInterrupt(DMA, DL_DMA_INTERRUPT_CHANNEL0);
+    DL_DMA_setTransferSize(DMA, DMA_Rec_CHAN_ID, 128);
+    DL_DMA_initChannel(DMA, DMA_Rec_CHAN_ID , (DL_DMA_Config *) &gDMA_RecConfig);
+}
+SYSCONFIG_WEAK void SYSCFG_DL_DMA_init(void){
+    SYSCFG_DL_DMA_Rec_init();
+}
+
 

@@ -1,20 +1,10 @@
-./objects/pid.o: USER\Algorithm\PID\PID.c \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\string.h \
-  USER\Algorithm\PID\pid.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\math.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+./objects/pid.o: USER\Math\pid.c USER\Math\pid.h \
+  USER\Math\..\Module\Board_Driver\sys.h \
+  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\stdint.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\stdbool.h \
   ..\..\source\third_party\CMSIS\Core\Include\core_cm0plus.h \
-  D:\TI_M0G3507\mspm0_sdk_2_05_00_05\source\third_party\CMSIS\Core\Include\cmsis_version.h \
-  D:\TI_M0G3507\mspm0_sdk_2_05_00_05\source\third_party\CMSIS\Core\Include\cmsis_compiler.h \
-  D:\TI_M0G3507\mspm0_sdk_2_05_00_05\source\third_party\CMSIS\Core\Include\cmsis_armclang.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\arm_compat.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\arm_acle.h \
-  D:\TI_M0G3507\mspm0_sdk_2_05_00_05\source\third_party\CMSIS\Core\Include\mpu_armv7.h \
   ..\..\source\ti\devices\msp\peripherals\hw_adc12.h \
   ..\..\source\ti\devices\msp\peripherals\hw_aes.h \
   ..\..\source\ti\devices\msp\peripherals\hw_comp.h \
@@ -47,7 +37,6 @@
   ..\..\source\ti\driverlib\m0p\dl_factoryregion.h \
   ..\..\source\ti\driverlib\m0p\dl_core.h \
   ..\..\source\ti\driverlib\dl_aes.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\stddef.h \
   ..\..\source\ti\driverlib\dl_aesadv.h \
   ..\..\source\ti\driverlib\dl_comp.h ..\..\source\ti\driverlib\dl_crc.h \
   ..\..\source\ti\driverlib\dl_crcp.h \
@@ -82,6 +71,14 @@
   ..\..\source\ti\driverlib\dl_wwdt.h \
   ..\..\source\ti\driverlib\m0p\dl_interrupt.h \
   ..\..\source\ti\driverlib\m0p\dl_systick.h \
-  USER\Module\TIM_DWT\tim_dwt.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\stdlib.h \
-  I:\Keil5\keil5_mdk\ARM\ARMCLANG\include\stdio.h
+  USER\Module\Board_Driver\motor.h USER\Math\..\Math\pid.h \
+  USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\sys.h \
+  USER\Module\Board_Driver\gyro.h \
+  USER\Module\Board_Driver\..\..\Math\pid.h \
+  USER\Module\Board_Driver\encoder.h \
+  USER\Module\Board_Driver\speed_ctrl.h FreeRTOS\include\FreeRTOS.h \
+  ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
+  FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
+  FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
+  FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
+  FreeRTOS\include\list.h USER\Math\..\..\..\ti_msp_dl_config.h
