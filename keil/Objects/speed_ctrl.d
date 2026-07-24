@@ -75,7 +75,11 @@
   FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
-  FreeRTOS\include\list.h USER\Module\Board_Driver\Motor.h \
+  FreeRTOS\include\list.h \
+  USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
+  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  USER\Module\Board_Driver\ADC.h FreeRTOS\include\semphr.h \
+  FreeRTOS\include\queue.h USER\Module\Board_Driver\Motor.h \
   USER\Math\..\Math\pid.h USER\Math\..\Math\..\Module\Board_Driver\sys.h \
   USER\Math\..\Math\..\..\..\ti_msp_dl_config.h \
   USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\gyro.h \
