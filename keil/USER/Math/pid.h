@@ -36,7 +36,7 @@ struct PID_param {
 	float actualMax;								//实际值限幅
 };
 
-void incremental_PID (struct I_pid_obj *motor, struct PID_param *pid);
+void incremental_PID (struct I_pid_obj *motor,volatile struct PID_param *pid);
 float positional_PID (struct P_pid_obj *obj, struct PID_param *pid);
 
 #endif

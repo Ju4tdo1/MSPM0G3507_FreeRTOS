@@ -3,7 +3,7 @@
 
 //增量式PID
 //带抗积分饱和
-void incremental_PID (struct I_pid_obj *motor, struct PID_param *pid)
+void incremental_PID (struct I_pid_obj *motor,volatile struct PID_param *pid)
 {
 	float proportion = 0, integral = 0, differential = 0;
 	
