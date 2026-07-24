@@ -86,4 +86,4 @@
   USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
   USER\Module\Board_Driver\ADC.h \
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h FreeRTOS\include\semphr.h \
-  FreeRTOS\include\queue.h
+  FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h

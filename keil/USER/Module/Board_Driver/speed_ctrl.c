@@ -93,52 +93,53 @@ void Track_line(float speed)
 	switch(Digtal)//???§Ø?
 	{
 		case 0b01111111:
-				center_x = line_pid_obj.target - 30;
+				center_x = line_pid_obj.target + 35;
 			break;
 		case 0b00111111:
-				center_x = line_pid_obj.target - 25;
+				center_x = line_pid_obj.target + 30;
 			break;
 		case 0b10111111:
-				center_x = line_pid_obj.target - 20;
+				center_x = line_pid_obj.target + 25;
 			break;
 		case 0b10011111:
-				center_x = line_pid_obj.target - 15;
+				center_x = line_pid_obj.target + 20;
 			break;
 		case 0b11011111:
-				center_x = line_pid_obj.target - 10;
+				center_x = line_pid_obj.target + 15;
 			break;
 		case 0b11001111:
-				center_x = line_pid_obj.target - 7;
+				center_x = line_pid_obj.target + 10;
 			break;
 		case 0b11101111:
-				center_x = line_pid_obj.target - 3;
+				center_x = line_pid_obj.target + 5;
 			break;
 		case 0b11100111:
 				center_x = line_pid_obj.target;
 			break;
 		case 0b11110111:
-				center_x = line_pid_obj.target + 3;
+				center_x = line_pid_obj.target - 5;
 			break;
 		case 0b11110011:
-				center_x = line_pid_obj.target + 7;
+				center_x = line_pid_obj.target - 10;
 			break;
 		case 0b11111011:
-				center_x = line_pid_obj.target + 10;
+				center_x = line_pid_obj.target - 15;
 			break;
 		case 0b11111001:
-				center_x = line_pid_obj.target + 15;
+				center_x = line_pid_obj.target - 20;
 			break;
 		case 0b11111101:
-				center_x = line_pid_obj.target + 20;
+				center_x = line_pid_obj.target - 25;
 			break;
 		case 0b11111100:
-				center_x = line_pid_obj.target + 25;
+				center_x = line_pid_obj.target - 30;
 			break;
 		case 0b11111110:
-				center_x = line_pid_obj.target + 30;
+				center_x = line_pid_obj.target - 35;
 			break;
 		default:
 				center_x = line_pid_obj.target;
+//				TASK_Mode += 1;
 			break;
 	}
 	
@@ -155,21 +156,24 @@ void Track_line(float speed)
 //	Fspeed *= fabsf(speed)/weight;
 	Fspeed *= fabsf(speed)/10;
 
-
+	if(abs((int)(Fspeed))>abs((int)(speed)))
+	{
+		Fspeed = 0.8 * speed;
+	}
 	motor_all.Lspeed = speed-Fspeed;
 	motor_all.Rspeed = speed+Fspeed;
 		
-	if(Fspeed<-25)
-	{
-		track_line_weight_R = 0.5;
-		track_line_weight_L = -0.5;
-	}
-	else
-	{
-		track_line_weight_R = 0;
-		track_line_weight_L = 0;
-	
-	}
+//	if(Fspeed<-25)
+//	{
+//		track_line_weight_R = 0.5;
+//		track_line_weight_L = -0.5;
+//	}
+//	else
+//	{
+//		track_line_weight_R = 0;
+//		track_line_weight_L = 0;
+//	
+//	}
 
 
 	motor_all.Lspeed=motor_all.Lspeed  +  motor_all.Lspeed * track_line_weight_L;

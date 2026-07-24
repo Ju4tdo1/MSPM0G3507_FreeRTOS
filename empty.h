@@ -10,6 +10,7 @@
 
 
 extern QueueHandle_t JY62_queue;
+extern unsigned char TASK_Mode;
 
 
 #endif

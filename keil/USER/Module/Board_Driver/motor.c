@@ -96,9 +96,9 @@ void pid_init(void){
 		
 	
 //	line_pid_param.kp = 0.8;
-	line_pid_param.kp = 0.8;
+	line_pid_param.kp = 1;
 	line_pid_param.ki = 0;
-	line_pid_param.kd = 0.5;
+	line_pid_param.kd = 0;
 	line_pid_param.differential_filterK=1;
 	line_pid_param.outputMax = 1000;
 

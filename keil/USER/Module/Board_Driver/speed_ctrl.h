@@ -10,6 +10,9 @@
 #include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
 #include "Motor.h"
 //#include "keys.h"
+#include "empty.h"
+#include "stdlib.h"
+#include "math.h"
 
 struct Gradual
 {

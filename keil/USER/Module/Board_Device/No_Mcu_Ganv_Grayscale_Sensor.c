@@ -4,10 +4,12 @@
 No_MCU_Sensor sensor;
 unsigned char Digtal;
 unsigned short Anolog[8]={0};
+unsigned short white[8]={3200,3200,3200,3200,3200,3200,3200,3200};
+unsigned short black[8]={2300,2300,2300,2300,2300,2300,2300,2300};
 //unsigned short white[8]={1800,1800,1800,1800,1800,1800,1800,1800};
 //unsigned short black[8]={300,300,300,300,300,300,300,300};
-unsigned short white[8]={850,850,850,850,850,850,850,850};         //黑白阈值参数需要根据实际优化
-unsigned short black[8]={600,600,600,600,600,600,600,600};
+//unsigned short white[8]={700,700,700,700,700,700,700,700};         //黑白阈值参数需要根据实际优化,直接测响应的白底，黑线的adc值，然后写入就行，可以每一路做对应的优化
+//unsigned short black[8]={500,500,500,500,500,500,500,500};
 unsigned short Normal[8];
 unsigned char rx_buff[256]={0};
 
@@ -41,7 +43,7 @@ void Get_Analog_value(unsigned short *result)
         Switch_Address_0(!(i&0x01));  // 地址线0，对应bit0
         Switch_Address_1(!(i&0x02));  // 地址线1，对应bit1
         Switch_Address_2(!(i&0x04));  // 地址线2，对应bit2
-				vTaskDelay(pdMS_TO_TICKS(10));//等待传感器切换地址（IO电平信号翻转有延迟）
+				vTaskDelay(pdMS_TO_TICKS(5));//等待传感器切换地址（IO电平信号翻转有延迟）
         Anolag=adc_getValue(10);
 				if(!Direction)result[i]=Anolag; 
         else result[7-i]=Anolag; 

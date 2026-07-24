@@ -56,10 +56,12 @@
 #define PRINT_TASK_STACK_SIZE    512
 #define JY62_TASK_STACK_SIZE     256
 #define GANV_TASK_STACK_SIZE     256
+#define TASK_TASK_STACK_SIZE     256
 #define LED_TASK_PRIORITY        1
 #define PRINT_TASK_PRIORITY      1
 #define JY62_TASK_PRIORITY       1
 #define GANV_TASK_PRIORITY       1
+#define TASK_TASK_PRIORITY       1
 
 /* 静态任务控制块和栈空间 */
 static StaticTask_t led_task_tcb;
@@ -68,6 +70,8 @@ static StaticTask_t print_task_tcb;
 static StackType_t print_task_stack[PRINT_TASK_STACK_SIZE];
 static StaticTask_t GANV_task_tcb;
 static StackType_t GANV_task_stack[GANV_TASK_STACK_SIZE];
+static StaticTask_t TASK_task_tcb;
+static StackType_t TASK_task_stack[TASK_TASK_STACK_SIZE];
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
@@ -79,6 +83,11 @@ static void vGANVTask(void *pvParameters);
 
 static void JY62_QueueReceiveTask(void *pvParameters);
 static void JY62_QueueSendTask(void *pvParameters);
+
+static void vTASKTask(void *pvParameters);
+
+//变量定义
+unsigned char TASK_Mode = 0;
 
 int main(void)
 {
@@ -143,7 +152,7 @@ int main(void)
 			 AD0 --- B00
 			 AD1 --- B01
 			 AD3 --- B02
-			 OUT --- A26*/
+			 OUT --- A15*/
     xTaskCreateStatic(
         vGANVTask,                 /* 任务函数 */
         "GANVTask",                /* 任务名称 */
@@ -152,6 +161,17 @@ int main(void)
         GANV_TASK_PRIORITY,        /* 优先级 */
         GANV_task_stack,           /* 栈内存 */
         &GANV_task_tcb             /* 任务控制块 */
+    );
+		
+		/* 创建静态任务 - 总任务 */
+    xTaskCreateStatic(
+        vTASKTask,                 /* 任务函数 */
+        "TASKTask",                /* 任务名称 */
+        TASK_TASK_STACK_SIZE,      /* 栈深度 */
+        NULL,                       /* 参数 */
+        TASK_TASK_PRIORITY,        /* 优先级 */
+        TASK_task_stack,           /* 栈内存 */
+        &TASK_task_tcb             /* 任务控制块 */
     );
     
     /* 启动调度器 */
@@ -174,11 +194,11 @@ static void vLedBlinkTask(void *pvParameters)
     {
 			board_led_toggle();
         /* 延时500ms */
-        vTaskDelay(pdMS_TO_TICKS(1000));
-			printf("Left：%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
+        vTaskDelay(pdMS_TO_TICKS(100));
+			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
 			pid_mode_switch(is_Line);
 //			motor_all.Cspeed = 0;
-			printf("L_output:%d,R_output:%d\n",(int32_t)motor_L0.output,(int32_t)motor_R0.output);
+//			printf("L_output:%d,R_output:%d\n",(int32_t)motor_L0.output,(int32_t)motor_R0.output);
 
     }
 }
@@ -328,22 +348,63 @@ static void vGANVTask(void *pvParameters)
 //				//获取传感器模拟量结果(有黑白值初始化后返回1 没有返回 0)
 //				if(Get_Anolog_Value(&sensor,Anolog)){
 //				sprintf((char *)rx_buff,"Anolog %d-%d-%d-%d-%d-%d-%d-%d\r\n",Anolog[0],Anolog[1],Anolog[2],Anolog[3],Anolog[4],Anolog[5],Anolog[6],Anolog[7]);
-//				debug_uart_send_string((char *)rx_buff);
+//				printf("recv: %s\r\n", (char *)rx_buff);
 //				memset(rx_buff,0,256);
 //				}
-				
+//				
 //				//获取传感器归一化结果(只有当有黑白值传入进去了之后才会有这个值！！有黑白值初始化后返回1 没有返回 0)
 //				if(Get_Normalize_For_User(&sensor,Normal)){
 //				sprintf((char *)rx_buff,"Normalize %d-%d-%d-%d-%d-%d-%d-%d\r\n",Normal[0],Normal[1],Normal[2],Normal[3],Normal[4],Normal[5],Normal[6],Normal[7]);
 //				printf("recv: %s\r\n", (char *)rx_buff);
 //				memset(rx_buff,0,256);
 //				}
-        vTaskDelay(pdMS_TO_TICKS(20));    //延时时间不要太长
+        vTaskDelay(pdMS_TO_TICKS(50));    //延时时间不要太长
     }
 }
 
 
+static void vTASKTask(void *pvParameters)
+{
+	(void)pvParameters;
 
+    for (;;)
+    {
+			if(TASK_Mode == 0)
+			{
+				if(Digtal != 255)  //防止上电就动
+				{
+					motor_all.Cspeed = 5;
+				}
+			}
+
+			if(TASK_Mode == 1)
+			{
+				CarBrake();
+				pid_mode_switch(is_Turn);
+				if(Turn_Angle(30))     //转完30度
+				{
+					TASK_Mode += 1;
+				}
+			}
+		
+			if(TASK_Mode == 2)
+			{
+				Gyro_Straight_cm(150,30,0);
+				TASK_Mode += 1;
+			}
+		
+			if(TASK_Mode == 3)
+			{
+				if(Digtal != 255)
+				{
+					pid_mode_switch(is_Line);
+					TASK_Mode = 0;
+				}
+			}
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+	
+}
 
 
 
