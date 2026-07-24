@@ -7,7 +7,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "../../../ti_msp_dl_config.h"
-
+#include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
 #include "Motor.h"
 //#include "keys.h"
 

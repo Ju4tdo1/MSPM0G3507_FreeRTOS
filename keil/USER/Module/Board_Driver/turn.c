@@ -147,7 +147,7 @@ uint8_t runWithAngle(float angle_want,float speed)
 	
 	now_angle = getAngleZ();
 	
-	gyroG_pid.measure = need2turn(now_angle, angle_want);  
+	gyroG_pid.measure = need2turn(now_angle, angle_want);    //输出当前角度和目标角度最小值
 	gyroG_pid.target = 0;
 	
 	look1.GGspeed = positional_PID(&gyroG_pid, &gyroG_pid_param);
@@ -158,7 +158,7 @@ uint8_t runWithAngle(float angle_want,float speed)
 	else if(look1.GGspeed <= -motor_all.GyroG_speedMax) 
 		look1.GGspeed = -motor_all.GyroG_speedMax;
 	
-	motor_all.Lspeed = speed+look1.GGspeed*speed/50;
+	motor_all.Lspeed = speed+look1.GGspeed*speed/50;     //无论车速是快是慢，车体纠正方向的弯曲程度（曲率）完全一致。实现定曲率转向
 	motor_all.Rspeed = speed-look1.GGspeed*speed/50;
 	return 1;
 }
@@ -184,7 +184,7 @@ uint8_t runWithAngle_Aline(float angle_want,float speed)
 		look1.GGspeed = -motor_all.GyroG_speedMax;
 	
 	
-	motor_all.Lspeed = speed+look1.GGspeed;
+	motor_all.Lspeed = speed+look1.GGspeed;      //随着车速快/慢，车体纠正方向的弯曲程度（曲率）不一致。
 	motor_all.Rspeed = speed-look1.GGspeed;
 	return 1;
 }
@@ -203,14 +203,14 @@ void AdCircle(float speed, float radius)
 
 
 
-void Gyro_Straight_cm(float cm, float speed, float bias_cm)//距离可正可负，速度只用绝对值
+void Gyro_Straight_cm(float cm, float speed, float bias_cm)     //距离可正可负，速度只用绝对值
 {
     float start, left, dir;
 
     if (cm == 0 || speed == 0) return;
 
 
-    // 以当前航向为目标角，走直线
+    // 以当前航向为目标角，模式选择is_Gyro后会读取当前角度，使用pid走直线
     angle.AngleG = getAngleZ();
 
     // 以编码器里程为基准做位移闭环

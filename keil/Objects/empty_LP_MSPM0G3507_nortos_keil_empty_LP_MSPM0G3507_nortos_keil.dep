@@ -1,6 +1,6 @@
 Dependencies for Project 'empty_LP_MSPM0G3507_nortos_keil', Target 'empty_LP_MSPM0G3507_nortos_keil': (DO NOT MODIFY !)
 CompilerVersion: 6230000::V6.23::ARMCLANG
-F (../empty.c)(0x6A6220C6)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/empty.o -MMD)
+F (../empty.c)(0x6A62CC65)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/empty.o -MMD)
 I (FreeRTOS\include\FreeRTOS.h)(0x6A5F1D9B)
 I (..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h)(0x6A5F1D9B)
 I (FreeRTOS\include\projdefs.h)(0x6A5F1D9B)
@@ -92,25 +92,26 @@ I (USER\Module\Board_Driver\tim_delay.h)(0x6A6217FF)
 I (FreeRTOS\include\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (..\keil\USER\Module\Board_Driver\turn.h)(0x6A6217FF)
 I (..\keil\USER\Module\Board_Driver\sys.h)(0x6A6217FF)
-I (..\keil\USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (..\keil\USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (..\keil\USER\Module\Board_Driver\..\..\Math\pid.h)(0x6A6217FF)
 I (..\keil\USER\Module\Board_Driver\..\..\Math\..\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\motor.h)(0x6A6217FF)
 I (USER\Math\..\Math\pid.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\turn.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
+I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
+I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
 I (..\keil\USER\Module\Board_Driver\..\..\Math\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (..\keil\USER\Module\Board_Driver\motor.h)(0x6A6217FF)
 I (..\keil\USER\Module\Board_Driver\encoder.h)(0x6A6217FF)
 I (..\keil\USER\Module\Board_Driver\Rec_usart.h)(0x6A6217FF)
 I (USER\Math\pid.h)(0x6A6217FF)
-I (..\keil\USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
-I (USER\Module\Board_Device\Jy62.h)(0x6A621C04)
+I (..\keil\USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
+I (USER\Module\Board_Device\Jy62.h)(0x6A62BFC0)
 I (USER\Module\Board_Driver\UART1_JY62.h)(0x6A621B7E)
 I (..\..\MSPM0G3507_FreeRTOS\empty.h)(0x6A62196A)
-I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
-I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 F (..\empty.h)(0x6A62196A)()
 F (../ti_msp_dl_config.c)(0x6A6224D3)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/ti_msp_dl_config.o -MMD)
 I (..\ti_msp_dl_config.h)(0x6A6224D3)
@@ -427,10 +428,10 @@ I (USER\Math\..\Math\..\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (USER\Math\..\Math\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (USER\Module\Board_Driver\turn.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (USER\Module\Board_Driver\..\..\Math\pid.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\encoder.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
 I (FreeRTOS\include\FreeRTOS.h)(0x6A5F1D9B)
 I (..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h)(0x6A5F1D9B)
 I (FreeRTOS\include\projdefs.h)(0x6A5F1D9B)
@@ -440,6 +441,11 @@ I (FreeRTOS\portable\GCC\ARM_CM0\portmacro.h)(0x6A5F1D9B)
 I (FreeRTOS\include\mpu_wrappers.h)(0x6A5F1D9B)
 I (FreeRTOS\include\task.h)(0x6A5F1D9B)
 I (FreeRTOS\include\list.h)(0x6A5F1D9B)
+I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
+I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
+I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
+I (FreeRTOS\include\semphr.h)(0x6A5F1D9B)
+I (FreeRTOS\include\queue.h)(0x6A5F1D9B)
 F (.\USER\Module\Board_Driver\motor.h)(0x6A6217FF)()
 F (.\USER\Module\Board_Driver\encoder.c)(0x6A6217FF)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/encoder.o -MMD)
 I (USER\Module\Board_Driver\encoder.h)(0x6A6217FF)
@@ -523,9 +529,9 @@ I (USER\Math\..\Math\..\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (USER\Math\..\Math\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (USER\Module\Board_Driver\turn.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (USER\Module\Board_Driver\..\..\Math\pid.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
 I (FreeRTOS\include\FreeRTOS.h)(0x6A5F1D9B)
 I (..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h)(0x6A5F1D9B)
 I (FreeRTOS\include\projdefs.h)(0x6A5F1D9B)
@@ -535,6 +541,11 @@ I (FreeRTOS\portable\GCC\ARM_CM0\portmacro.h)(0x6A5F1D9B)
 I (FreeRTOS\include\mpu_wrappers.h)(0x6A5F1D9B)
 I (FreeRTOS\include\task.h)(0x6A5F1D9B)
 I (FreeRTOS\include\list.h)(0x6A5F1D9B)
+I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
+I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
+I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
+I (FreeRTOS\include\semphr.h)(0x6A5F1D9B)
+I (FreeRTOS\include\queue.h)(0x6A5F1D9B)
 F (.\USER\Module\Board_Driver\encoder.h)(0x6A6217FF)()
 F (.\USER\Module\Board_Driver\sys.c)(0x6A6217FF)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/sys.o -MMD)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
@@ -613,7 +624,7 @@ I (..\..\source\ti\driverlib\dl_wwdt.h)(0x67C10125)
 I (..\..\source\ti\driverlib\m0p\dl_interrupt.h)(0x67C10125)
 I (..\..\source\ti\driverlib\m0p\dl_systick.h)(0x67C10125)
 F (.\USER\Module\Board_Driver\sys.h)(0x6A6217FF)()
-F (.\USER\Module\Board_Driver\turn.c)(0x6A6217FF)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/turn.o -MMD)
+F (.\USER\Module\Board_Driver\turn.c)(0x6A62CB48)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/turn.o -MMD)
 I (USER\Module\Board_Driver\turn.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (FreeRTOS\include\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
@@ -690,12 +701,12 @@ I (..\..\source\ti\driverlib\dl_vref.h)(0x67C10125)
 I (..\..\source\ti\driverlib\dl_wwdt.h)(0x67C10125)
 I (..\..\source\ti\driverlib\m0p\dl_interrupt.h)(0x67C10125)
 I (..\..\source\ti\driverlib\m0p\dl_systick.h)(0x67C10125)
-I (USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (USER\Module\Board_Driver\..\..\Math\pid.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\..\..\Math\..\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\motor.h)(0x6A6217FF)
 I (USER\Math\..\Math\pid.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
 I (FreeRTOS\include\FreeRTOS.h)(0x6A5F1D9B)
 I (..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h)(0x6A5F1D9B)
 I (FreeRTOS\include\projdefs.h)(0x6A5F1D9B)
@@ -705,11 +716,16 @@ I (FreeRTOS\portable\GCC\ARM_CM0\portmacro.h)(0x6A5F1D9B)
 I (FreeRTOS\include\mpu_wrappers.h)(0x6A5F1D9B)
 I (FreeRTOS\include\task.h)(0x6A5F1D9B)
 I (FreeRTOS\include\list.h)(0x6A5F1D9B)
+I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
+I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
+I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
+I (FreeRTOS\include\semphr.h)(0x6A5F1D9B)
+I (FreeRTOS\include\queue.h)(0x6A5F1D9B)
 I (USER\Module\Board_Driver\..\..\Math\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (USER\Module\Board_Driver\encoder.h)(0x6A6217FF)
 F (.\USER\Module\Board_Driver\turn.h)(0x6A6217FF)()
 F (.\USER\Module\Board_Driver\gyro.c)(0x6A6217FF)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/gyro.o -MMD)
-I (USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (FreeRTOS\include\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (..\..\source\ti\devices\msp\msp.h)(0x67C10125)
 I (..\..\source\ti\devices\DeviceFamily.h)(0x67C10125)
@@ -784,9 +800,9 @@ I (..\..\source\ti\driverlib\dl_vref.h)(0x67C10125)
 I (..\..\source\ti\driverlib\dl_wwdt.h)(0x67C10125)
 I (..\..\source\ti\driverlib\m0p\dl_interrupt.h)(0x67C10125)
 I (..\..\source\ti\driverlib\m0p\dl_systick.h)(0x67C10125)
-F (.\USER\Module\Board_Driver\gyro.h)(0x6A6217FF)()
-F (.\USER\Module\Board_Driver\speed_ctrl.c)(0x6A6217FF)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/speed_ctrl.o -MMD)
-I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
+F (.\USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)()
+F (.\USER\Module\Board_Driver\speed_ctrl.c)(0x6A62CC1A)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/speed_ctrl.o -MMD)
+I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (FreeRTOS\include\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (..\..\source\ti\devices\msp\msp.h)(0x67C10125)
@@ -871,15 +887,20 @@ I (FreeRTOS\portable\GCC\ARM_CM0\portmacro.h)(0x6A5F1D9B)
 I (FreeRTOS\include\mpu_wrappers.h)(0x6A5F1D9B)
 I (FreeRTOS\include\task.h)(0x6A5F1D9B)
 I (FreeRTOS\include\list.h)(0x6A5F1D9B)
+I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
+I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
+I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
+I (FreeRTOS\include\semphr.h)(0x6A5F1D9B)
+I (FreeRTOS\include\queue.h)(0x6A5F1D9B)
 I (USER\Module\Board_Driver\Motor.h)(0x6A6217FF)
 I (USER\Math\..\Math\pid.h)(0x6A6217FF)
 I (USER\Math\..\Math\..\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (USER\Math\..\Math\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (USER\Module\Board_Driver\turn.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (USER\Module\Board_Driver\..\..\Math\pid.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\encoder.h)(0x6A6217FF)
-F (.\USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)()
+F (.\USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)()
 F (.\USER\Module\Board_Driver\Rec_usart.c)(0x6A6217FF)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/rec_usart.o -MMD)
 I (USER\Module\Board_Driver\Rec_usart.h)(0x6A6217FF)
 I (FreeRTOS\include\FreeRTOS.h)(0x6A5F1D9B)
@@ -971,14 +992,19 @@ I (USER\Math\..\Math\..\Module\Board_Driver\sys.h)(0x6A6217FF)
 I (USER\Math\..\Math\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 I (USER\Module\Board_Driver\turn.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (USER\Module\Board_Driver\..\..\Math\pid.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\encoder.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
+I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
+I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
+I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
+I (FreeRTOS\include\semphr.h)(0x6A5F1D9B)
+I (FreeRTOS\include\queue.h)(0x6A5F1D9B)
 I (USER\Math\pid.h)(0x6A6217FF)
 F (.\USER\Module\Board_Driver\Rec_usart.h)(0x6A6217FF)()
-F (.\USER\Module\Board_Device\Jy62.c)(0x6A621BCC)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/jy62.o -MMD)
-I (USER\Module\Board_Device\Jy62.h)(0x6A621C04)
+F (.\USER\Module\Board_Device\Jy62.c)(0x6A62C118)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/jy62.o -MMD)
+I (USER\Module\Board_Device\Jy62.h)(0x6A62BFC0)
 I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
 I (..\..\source\ti\devices\msp\msp.h)(0x67C10125)
 I (..\..\source\ti\devices\DeviceFamily.h)(0x67C10125)
@@ -1066,7 +1092,9 @@ I (FreeRTOS\include\semphr.h)(0x6A5F1D9B)
 I (FreeRTOS\include\queue.h)(0x6A5F1D9B)
 I (FreeRTOS\include\task.h)(0x6A5F1D9B)
 I (FreeRTOS\include\list.h)(0x6A5F1D9B)
-F (.\USER\Module\Board_Device\Jy62.h)(0x6A621C04)()
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
+I (FreeRTOS\include\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
+F (.\USER\Module\Board_Device\Jy62.h)(0x6A62BFC0)()
 F (.\USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor.c)(0x6A62268C)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__MICROLIB -gdwarf-4 -O0 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -Wno-covered-switch-default -Wno-unreachable-code-break -I ../../source/third_party/CMSIS/Core/Include -I ../../source -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ../../MSPM0G3507_FreeRTOS -I ./FreeRTOS/include -I ./FreeRTOS/portable/MemMang -I ./FreeRTOS/portable/GCC/ARM_CM0 -I ./FreeRTOS/src -I ./USER/Module/Board_Driver -I ./USER/Module/Board_Device -I ./USER/Math-D__UVISION_VERSION="542" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/no_mcu_ganv_grayscale_sensor.o -MMD)
 I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
 I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
@@ -1501,10 +1529,10 @@ I (USER\Module\Board_Driver\motor.h)(0x6A6217FF)
 I (USER\Math\..\Math\pid.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\turn.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\sys.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\gyro.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\gyro.h)(0x6A62C1FB)
 I (USER\Module\Board_Driver\..\..\Math\pid.h)(0x6A6217FF)
 I (USER\Module\Board_Driver\encoder.h)(0x6A6217FF)
-I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A6217FF)
+I (USER\Module\Board_Driver\speed_ctrl.h)(0x6A62CB48)
 I (FreeRTOS\include\FreeRTOS.h)(0x6A5F1D9B)
 I (..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h)(0x6A5F1D9B)
 I (FreeRTOS\include\projdefs.h)(0x6A5F1D9B)
@@ -1514,5 +1542,10 @@ I (FreeRTOS\portable\GCC\ARM_CM0\portmacro.h)(0x6A5F1D9B)
 I (FreeRTOS\include\mpu_wrappers.h)(0x6A5F1D9B)
 I (FreeRTOS\include\task.h)(0x6A5F1D9B)
 I (FreeRTOS\include\list.h)(0x6A5F1D9B)
+I (USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h)(0x6A621688)
+I (..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h)(0x6A6224D3)
+I (USER\Module\Board_Driver\ADC.h)(0x6A621688)
+I (FreeRTOS\include\semphr.h)(0x6A5F1D9B)
+I (FreeRTOS\include\queue.h)(0x6A5F1D9B)
 I (USER\Math\..\..\..\ti_msp_dl_config.h)(0x6A6224D3)
 F (.\USER\Math\pid.h)(0x6A6217FF)()

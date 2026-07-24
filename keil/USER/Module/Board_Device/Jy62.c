@@ -138,6 +138,10 @@ void JY62_deal(JY62_package *JY62_uart1, imu_angle_t *g_imu_angle, imu_accel_tem
         default:
             false;
     }
+		
+		imu.roll = g_imu_angle->roll;
+		imu.pitch = g_imu_angle->pitch;
+		imu.yaw = g_imu_angle->yaw;
 }
 
 
