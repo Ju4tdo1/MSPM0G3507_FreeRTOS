@@ -8,8 +8,8 @@ struct Imu
 	float roll;		//²à·­
 	float pitch;  //Ì§Í·
 
-	float compensateZ;           //z²¹³¥
-	float compensatePitch;       //¸©Ñö²¹³¥
+	float compensateZ;
+	float compensatePitch;
 
 };
 

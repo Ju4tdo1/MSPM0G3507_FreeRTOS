@@ -79,5 +79,4 @@
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h FreeRTOS\include\task.h \
-  FreeRTOS\include\list.h USER\Module\Board_Driver\gyro.h \
-  FreeRTOS\include\..\..\..\ti_msp_dl_config.h
+  FreeRTOS\include\list.h

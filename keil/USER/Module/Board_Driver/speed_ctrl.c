@@ -89,60 +89,6 @@ void Track_line(float speed)
 //	float weight;
 
 	line_pid_obj.target = 50;
-	
-	//Ìí¼Ó¹âµç´«¸ÐÆ÷Ñ­¼£
-	switch(Digtal)//×´Ì¬ÅÐ¶Ï
-	{
-		case 0b01111111:
-				center_x = line_pid_obj.target - 30;
-			break;
-		case 0b00111111:
-				center_x = line_pid_obj.target - 25;
-			break;
-		case 0b10111111:
-				center_x = line_pid_obj.target - 20;
-			break;
-		case 0b10011111:
-				center_x = line_pid_obj.target - 15;
-			break;
-		case 0b11011111:
-				center_x = line_pid_obj.target - 10;
-			break;
-		case 0b11001111:
-				center_x = line_pid_obj.target - 7;
-			break;
-		case 0b11101111:
-				center_x = line_pid_obj.target - 3;
-			break;
-		case 0b11100111:
-				center_x = line_pid_obj.target;
-			break;
-		case 0b11110111:
-				center_x = line_pid_obj.target + 3;
-			break;
-		case 0b11110011:
-				center_x = line_pid_obj.target + 7;
-			break;
-		case 0b11111011:
-				center_x = line_pid_obj.target + 10;
-			break;
-		case 0b11111001:
-				center_x = line_pid_obj.target + 15;
-			break;
-		case 0b11111101:
-				center_x = line_pid_obj.target + 20;
-			break;
-		case 0b11111100:
-				center_x = line_pid_obj.target + 25;
-			break;
-		case 0b11111110:
-				center_x = line_pid_obj.target + 30;
-			break;
-		default:
-				center_x = line_pid_obj.target;
-			break;
-	}
-	
 	line_pid_obj.measure = center_x;
 	
 	Fspeed = positional_PID(&line_pid_obj,&line_pid_param);

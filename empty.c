@@ -296,7 +296,7 @@ static void JY62_QueueReceiveTask(void *pvParameters)
 //				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);
 ////			printf("%.2f,%.2f,%.2f\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);  //vofa+格式
 //				printf("ax:%.2f ay:%.2f az:%.2f\r\n", g_imu_accel.ax, g_imu_accel.ay, g_imu_accel.az);
-				vTaskDelay(pdMS_TO_TICKS(20));     
+				vTaskDelay(pdMS_TO_TICKS(50));     
     }
 }
 
@@ -332,13 +332,13 @@ static void vGANVTask(void *pvParameters)
 //				memset(rx_buff,0,256);
 //				}
 				
-//				//获取传感器归一化结果(只有当有黑白值传入进去了之后才会有这个值！！有黑白值初始化后返回1 没有返回 0)
-//				if(Get_Normalize_For_User(&sensor,Normal)){
-//				sprintf((char *)rx_buff,"Normalize %d-%d-%d-%d-%d-%d-%d-%d\r\n",Normal[0],Normal[1],Normal[2],Normal[3],Normal[4],Normal[5],Normal[6],Normal[7]);
-//				printf("recv: %s\r\n", (char *)rx_buff);
-//				memset(rx_buff,0,256);
-//				}
-        vTaskDelay(pdMS_TO_TICKS(20));    //延时时间不要太长
+				//获取传感器归一化结果(只有当有黑白值传入进去了之后才会有这个值！！有黑白值初始化后返回1 没有返回 0)
+				if(Get_Normalize_For_User(&sensor,Normal)){
+				sprintf((char *)rx_buff,"Normalize %d-%d-%d-%d-%d-%d-%d-%d\r\n",Normal[0],Normal[1],Normal[2],Normal[3],Normal[4],Normal[5],Normal[6],Normal[7]);
+				printf("recv: %s\r\n", (char *)rx_buff);
+				memset(rx_buff,0,256);
+				}
+        vTaskDelay(pdMS_TO_TICKS(50));    //延时时间不要太长
     }
 }
 

@@ -5,8 +5,6 @@
 #include "ti_msp_dl_config.h"
 #include "UART1_JY62.h"
 #include "stdio.h"
-#include "gyro.h"
-
 
 //角度结构体
 typedef struct {
