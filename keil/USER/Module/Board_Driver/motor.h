@@ -35,13 +35,11 @@ extern volatile uint8_t PIDMode;
 extern uint8_t line_gyro_switch;  
 
 
-extern	struct PID_param L0_param;
-extern	struct PID_param R0_param;
+extern	volatile struct PID_param L0_param;
+extern	volatile struct PID_param R0_param;
 
 extern struct I_pid_obj motor_L0;
-extern struct I_pid_obj motor_L1;
 extern struct I_pid_obj motor_R0;
-extern struct I_pid_obj motor_R1;
 
 
 extern struct P_pid_obj line_pid_obj;    //巡线PID

@@ -57,7 +57,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_TIM_delay_us_init();
     SYSCFG_DL_TIM_delay_ms_init();
     SYSCFG_DL_UART_DEBUG_init();
-    SYSCFG_DL_Gyro_init();
     SYSCFG_DL_UART_JYIMU_init();
     SYSCFG_DL_ADC_VOLTAGE_init();
     SYSCFG_DL_DMA_init();
@@ -100,7 +99,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerA_reset(TIM_delay_us_INST);
     DL_TimerG_reset(TIM_delay_ms_INST);
     DL_UART_Main_reset(UART_DEBUG_INST);
-    DL_UART_Main_reset(Gyro_INST);
     DL_UART_Main_reset(UART_JYIMU_INST);
     DL_ADC12_reset(ADC_VOLTAGE_INST);
 
@@ -111,7 +109,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerA_enablePower(TIM_delay_us_INST);
     DL_TimerG_enablePower(TIM_delay_ms_INST);
     DL_UART_Main_enablePower(UART_DEBUG_INST);
-    DL_UART_Main_enablePower(Gyro_INST);
     DL_UART_Main_enablePower(UART_JYIMU_INST);
     DL_ADC12_enablePower(ADC_VOLTAGE_INST);
 
@@ -133,10 +130,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
         GPIO_UART_DEBUG_IOMUX_TX, GPIO_UART_DEBUG_IOMUX_TX_FUNC);
     DL_GPIO_initPeripheralInputFunction(
         GPIO_UART_DEBUG_IOMUX_RX, GPIO_UART_DEBUG_IOMUX_RX_FUNC);
-    DL_GPIO_initPeripheralOutputFunction(
-        GPIO_Gyro_IOMUX_TX, GPIO_Gyro_IOMUX_TX_FUNC);
-    DL_GPIO_initPeripheralInputFunction(
-        GPIO_Gyro_IOMUX_RX, GPIO_Gyro_IOMUX_RX_FUNC);
     DL_GPIO_initPeripheralOutputFunction(
         GPIO_UART_JYIMU_IOMUX_TX, GPIO_UART_JYIMU_IOMUX_TX_FUNC);
     DL_GPIO_initPeripheralInputFunction(
@@ -376,7 +369,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_TIM_delay_ms_init(void) {
 }
 
 
-
 static const DL_UART_Main_ClockConfig gUART_DEBUGClockConfig = {
     .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
     .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_4
@@ -419,39 +411,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_DEBUG_init(void)
 
     DL_UART_Main_enable(UART_DEBUG_INST);
 }
-
-static const DL_UART_Main_ClockConfig gGyroClockConfig = {
-    .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
-    .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1
-};
-
-static const DL_UART_Main_Config gGyroConfig = {
-    .mode        = DL_UART_MAIN_MODE_NORMAL,
-    .direction   = DL_UART_MAIN_DIRECTION_TX_RX,
-    .flowControl = DL_UART_MAIN_FLOW_CONTROL_NONE,
-    .parity      = DL_UART_MAIN_PARITY_NONE,
-    .wordLength  = DL_UART_MAIN_WORD_LENGTH_8_BITS,
-    .stopBits    = DL_UART_MAIN_STOP_BITS_ONE
-};
-
-SYSCONFIG_WEAK void SYSCFG_DL_Gyro_init(void)
-{
-    DL_UART_Main_setClockConfig(Gyro_INST, (DL_UART_Main_ClockConfig *) &gGyroClockConfig);
-
-    DL_UART_Main_init(Gyro_INST, (DL_UART_Main_Config *) &gGyroConfig);
-    /*
-     * Configure baud rate by setting oversampling and baud rate divisors.
-     *  Target baud rate: 115200
-     *  Actual baud rate: 115190.78
-     */
-    DL_UART_Main_setOversampling(Gyro_INST, DL_UART_OVERSAMPLING_RATE_16X);
-    DL_UART_Main_setBaudRateDivisor(Gyro_INST, Gyro_IBRD_40_MHZ_115200_BAUD, Gyro_FBRD_40_MHZ_115200_BAUD);
-
-
-
-    DL_UART_Main_enable(Gyro_INST);
-}
-
 static const DL_UART_Main_ClockConfig gUART_JYIMUClockConfig = {
     .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
     .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1

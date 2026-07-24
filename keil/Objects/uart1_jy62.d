@@ -1,6 +1,6 @@
 ./objects/uart1_jy62.o: USER\Module\Board_Driver\UART1_JY62.c \
   USER\Module\Board_Driver\UART1_JY62.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \
@@ -71,7 +71,7 @@
   ..\..\source\ti\driverlib\dl_wwdt.h \
   ..\..\source\ti\driverlib\m0p\dl_interrupt.h \
   ..\..\source\ti\driverlib\m0p\dl_systick.h \
-  ..\..\MSPM0G3507_FreeRTOS\empty.h FreeRTOS\include\FreeRTOS.h \
+  FreeRTOS\include\..\..\..\empty.h FreeRTOS\include\FreeRTOS.h \
   ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
   FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \

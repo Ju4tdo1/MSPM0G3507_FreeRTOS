@@ -93,6 +93,6 @@
   ..\keil\USER\Module\Board_Driver\Rec_usart.h USER\Math\pid.h \
   ..\keil\USER\Module\Board_Driver\speed_ctrl.h \
   USER\Module\Board_Device\Jy62.h USER\Module\Board_Driver\UART1_JY62.h \
-  ..\..\MSPM0G3507_FreeRTOS\empty.h \
+  FreeRTOS\include\..\..\..\empty.h \
   USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
   USER\Module\Board_Driver\ADC.h

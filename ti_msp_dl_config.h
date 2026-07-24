@@ -131,22 +131,6 @@ extern "C" {
 #define UART_DEBUG_BAUD_RATE                                            (115200)
 #define UART_DEBUG_IBRD_10_MHZ_115200_BAUD                                   (5)
 #define UART_DEBUG_FBRD_10_MHZ_115200_BAUD                                  (27)
-/* Defines for Gyro */
-#define Gyro_INST                                                          UART2
-#define Gyro_INST_FREQUENCY                                             40000000
-#define Gyro_INST_IRQHandler                                    UART2_IRQHandler
-#define Gyro_INST_INT_IRQN                                        UART2_INT_IRQn
-#define GPIO_Gyro_RX_PORT                                                  GPIOA
-#define GPIO_Gyro_TX_PORT                                                  GPIOA
-#define GPIO_Gyro_RX_PIN                                          DL_GPIO_PIN_22
-#define GPIO_Gyro_TX_PIN                                          DL_GPIO_PIN_21
-#define GPIO_Gyro_IOMUX_RX                                       (IOMUX_PINCM47)
-#define GPIO_Gyro_IOMUX_TX                                       (IOMUX_PINCM46)
-#define GPIO_Gyro_IOMUX_RX_FUNC                        IOMUX_PINCM47_PF_UART2_RX
-#define GPIO_Gyro_IOMUX_TX_FUNC                        IOMUX_PINCM46_PF_UART2_TX
-#define Gyro_BAUD_RATE                                                  (115200)
-#define Gyro_IBRD_40_MHZ_115200_BAUD                                        (21)
-#define Gyro_FBRD_40_MHZ_115200_BAUD                                        (45)
 /* Defines for UART_JYIMU */
 #define UART_JYIMU_INST                                                    UART1
 #define UART_JYIMU_INST_FREQUENCY                                       40000000
@@ -205,14 +189,14 @@ extern "C" {
 #define motor_Left_1_PORT                                                (GPIOB)
 #define motor_Left_1_PIN                                        (DL_GPIO_PIN_17)
 #define motor_Left_1_IOMUX                                       (IOMUX_PINCM43)
-/* Defines for Right_0: GPIOA.25 with pinCMx 55 on package pin 26 */
+/* Defines for Right_0: GPIOA.27 with pinCMx 60 on package pin 31 */
 #define motor_Right_0_PORT                                               (GPIOA)
-#define motor_Right_0_PIN                                       (DL_GPIO_PIN_25)
-#define motor_Right_0_IOMUX                                      (IOMUX_PINCM55)
-/* Defines for Right_1: GPIOA.27 with pinCMx 60 on package pin 31 */
+#define motor_Right_0_PIN                                       (DL_GPIO_PIN_27)
+#define motor_Right_0_IOMUX                                      (IOMUX_PINCM60)
+/* Defines for Right_1: GPIOA.25 with pinCMx 55 on package pin 26 */
 #define motor_Right_1_PORT                                               (GPIOA)
-#define motor_Right_1_PIN                                       (DL_GPIO_PIN_27)
-#define motor_Right_1_IOMUX                                      (IOMUX_PINCM60)
+#define motor_Right_1_PIN                                       (DL_GPIO_PIN_25)
+#define motor_Right_1_IOMUX                                      (IOMUX_PINCM55)
 /* Port definition for Pin Group GPIO_Encoder_L */
 #define GPIO_Encoder_L_PORT                                              (GPIOB)
 
@@ -230,17 +214,17 @@ extern "C" {
 /* Port definition for Pin Group GPIO_Encoder_R */
 #define GPIO_Encoder_R_PORT                                              (GPIOA)
 
-/* Defines for Right_A: GPIOA.14 with pinCMx 36 on package pin 7 */
+/* Defines for Right_A: GPIOA.16 with pinCMx 38 on package pin 9 */
 // pins affected by this interrupt request:["Right_A","Right_B"]
 #define GPIO_Encoder_R_INT_IRQN                                 (GPIOA_INT_IRQn)
 #define GPIO_Encoder_R_INT_IIDX                 (DL_INTERRUPT_GROUP1_IIDX_GPIOA)
-#define GPIO_Encoder_R_Right_A_IIDX                         (DL_GPIO_IIDX_DIO14)
-#define GPIO_Encoder_R_Right_A_PIN                              (DL_GPIO_PIN_14)
-#define GPIO_Encoder_R_Right_A_IOMUX                             (IOMUX_PINCM36)
-/* Defines for Right_B: GPIOA.16 with pinCMx 38 on package pin 9 */
-#define GPIO_Encoder_R_Right_B_IIDX                         (DL_GPIO_IIDX_DIO16)
-#define GPIO_Encoder_R_Right_B_PIN                              (DL_GPIO_PIN_16)
-#define GPIO_Encoder_R_Right_B_IOMUX                             (IOMUX_PINCM38)
+#define GPIO_Encoder_R_Right_A_IIDX                         (DL_GPIO_IIDX_DIO16)
+#define GPIO_Encoder_R_Right_A_PIN                              (DL_GPIO_PIN_16)
+#define GPIO_Encoder_R_Right_A_IOMUX                             (IOMUX_PINCM38)
+/* Defines for Right_B: GPIOA.14 with pinCMx 36 on package pin 7 */
+#define GPIO_Encoder_R_Right_B_IIDX                         (DL_GPIO_IIDX_DIO14)
+#define GPIO_Encoder_R_Right_B_PIN                              (DL_GPIO_PIN_14)
+#define GPIO_Encoder_R_Right_B_IOMUX                             (IOMUX_PINCM36)
 /* Port definition for Pin Group Gray_Address */
 #define Gray_Address_PORT                                                (GPIOB)
 
@@ -264,7 +248,6 @@ void SYSCFG_DL_motor_PWM_init(void);
 void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
-void SYSCFG_DL_Gyro_init(void);
 void SYSCFG_DL_UART_JYIMU_init(void);
 void SYSCFG_DL_ADC_VOLTAGE_init(void);
 void SYSCFG_DL_DMA_init(void);

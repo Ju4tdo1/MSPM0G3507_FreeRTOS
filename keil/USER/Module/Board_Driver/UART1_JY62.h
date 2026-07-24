@@ -2,9 +2,9 @@
 #define __UART1_JY62_H 
 
 
-#include "ti_msp_dl_config.h"
+#include "../../../ti_msp_dl_config.h"
 #include "stdio.h"
-#include "empty.h"
+#include "../../../empty.h"
 
 
 /* FreeRTOS 内核核心头文件 */

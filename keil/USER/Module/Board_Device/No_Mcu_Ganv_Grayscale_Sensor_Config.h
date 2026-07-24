@@ -1,7 +1,7 @@
 #ifndef NO_MCU_GANV_GRAYSCALE_SENSOR_CONFIG_H_
 #define NO_MCU_GANV_GRAYSCALE_SENSOR_CONFIG_H_
 #include <string.h>
-#include "ti_msp_dl_config.h"
+#include "../../../ti_msp_dl_config.h"
 #include "ADC.h"
 
 /* FreeRTOS 内核核心头文件 */

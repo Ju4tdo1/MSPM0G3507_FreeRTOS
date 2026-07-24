@@ -1,7 +1,7 @@
 ./objects/no_mcu_ganv_grayscale_sensor.o: \
   USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor.c \
   USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \
@@ -72,9 +72,11 @@
   ..\..\source\ti\driverlib\dl_wwdt.h \
   ..\..\source\ti\driverlib\m0p\dl_interrupt.h \
   ..\..\source\ti\driverlib\m0p\dl_systick.h \
-  USER\Module\Board_Driver\ADC.h FreeRTOS\include\FreeRTOS.h \
-  ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
-  FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
+  USER\Module\Board_Driver\ADC.h \
+  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  FreeRTOS\include\FreeRTOS.h ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h \
+  FreeRTOS\include\projdefs.h FreeRTOS\include\portable.h \
+  FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h FreeRTOS\include\task.h \

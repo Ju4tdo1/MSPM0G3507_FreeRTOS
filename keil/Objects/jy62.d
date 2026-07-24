@@ -72,7 +72,8 @@
   ..\..\source\ti\driverlib\m0p\dl_interrupt.h \
   ..\..\source\ti\driverlib\m0p\dl_systick.h \
   USER\Module\Board_Driver\UART1_JY62.h \
-  ..\..\MSPM0G3507_FreeRTOS\empty.h FreeRTOS\include\FreeRTOS.h \
+  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
+  FreeRTOS\include\..\..\..\empty.h FreeRTOS\include\FreeRTOS.h \
   ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
   FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \

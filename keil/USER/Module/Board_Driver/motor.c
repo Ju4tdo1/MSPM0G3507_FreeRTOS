@@ -2,14 +2,10 @@
 
 
 struct I_pid_obj motor_L0 = {0,0,0,0,0,0};
-struct I_pid_obj motor_L1 = {0,0,0,0,0,0};
 struct I_pid_obj motor_R0 = {0,0,0,0,0,0};
-struct I_pid_obj motor_R1 = {0,0,0,0,0,0};
 
-struct PID_param L0_param = {0,0,0,0,0,0,0};
-struct PID_param L1_param = {0,0,0,0,0,0,0};
-struct PID_param R0_param = {0,0,0,0,0,0,0};
-struct PID_param R1_param = {0,0,0,0,0,0,0};
+volatile struct PID_param L0_param = {0,0,0,0,0,0,0};
+volatile struct PID_param R0_param = {0,0,0,0,0,0,0};
 
 
 struct P_pid_obj line_pid_obj = {0,0,0,0,0,0};
@@ -37,15 +33,15 @@ void motor_set_pwm(uint8_t motor, int32_t pid_out)
 		switch (motor)
 		{	
 			case 0: 
-							DL_GPIO_setPins(motor_Left_1_PORT, motor_Left_1_PIN);	
-							DL_GPIO_clearPins(motor_Left_0_PORT, motor_Left_0_PIN);
-							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C0_IDX);
+							DL_GPIO_clearPins(motor_Left_1_PORT, motor_Left_1_PIN);	
+							DL_GPIO_setPins(motor_Left_0_PORT, motor_Left_0_PIN);
+							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C1_IDX);
 							break; 
 			
 			case 1:
 							DL_GPIO_setPins(motor_Right_0_PORT, motor_Right_0_PIN);	
 							DL_GPIO_clearPins(motor_Right_1_PORT, motor_Right_1_PIN);
-							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C1_IDX);
+							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C0_IDX);
 							break;  
 
 			default: ; //TODO
@@ -62,15 +58,15 @@ void motor_set_pwm(uint8_t motor, int32_t pid_out)
 		switch (motor)
 		{
 			case 0: 
-							DL_GPIO_clearPins(motor_Left_1_PORT, motor_Left_1_PIN);	
-							DL_GPIO_setPins(motor_Left_0_PORT, motor_Left_0_PIN);
-							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C0_IDX);
+							DL_GPIO_setPins(motor_Left_1_PORT, motor_Left_1_PIN);	
+							DL_GPIO_clearPins(motor_Left_0_PORT, motor_Left_0_PIN);
+							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C1_IDX);
 							break;  
 			
 			case 1:
 							DL_GPIO_clearPins(motor_Right_0_PORT, motor_Right_0_PIN);	
 							DL_GPIO_setPins(motor_Right_1_PORT, motor_Right_1_PIN);
-							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C1_IDX);
+							DL_TimerA_setCaptureCompareValue(motor_PWM_INST,ccr,GPIO_motor_PWM_C0_IDX);
 							break; 
 			
 			default: ; 
@@ -83,16 +79,16 @@ void motor_set_pwm(uint8_t motor, int32_t pid_out)
 
 void pid_init(void){
 	
-	L0_param.kp = 120;
-	L0_param.ki = 0;
+	L0_param.kp = 35;
+	L0_param.ki = 2;
 	L0_param.kd = 0;
 	L0_param.differential_filterK = 0.5f;
 	L0_param.outputMax = MOTOR_PWM_MAX + 100;
 	L0_param.actualMax = 300;
 	
 	
-	R0_param.kp = 120;
-	R0_param.ki = 0;
+	R0_param.kp = 25;
+	R0_param.ki = 4;
 	R0_param.kd = 0;
 	R0_param.differential_filterK = 0.5;
 	R0_param.outputMax = MOTOR_PWM_MAX + 100;
