@@ -562,6 +562,16 @@
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Driver\UART1_JY62.h</FilePath>
             </File>
+            <File>
+              <FileName>Line_cal.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\Line_cal.c</FilePath>
+            </File>
+            <File>
+              <FileName>Line_cal.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\Line_cal.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

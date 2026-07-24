@@ -49,6 +49,7 @@
 #include "Jy62.h"
 #include "UART1_JY62.h"
 #include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
+#include "keil/USER/Module/Board_Driver/Line_cal.h"
 
 
 /* 定义任务栈大小和优先级 */
@@ -94,7 +95,7 @@ int main(void)
     SYSCFG_DL_init();
     JY62_uart_init();
 		GANV_Init();
-	
+		Line_cal_init();
 		/* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
 		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
 		
@@ -216,7 +217,7 @@ static void vPrintTask(void *pvParameters)
 				Rec_data();
         encoder_speed_timer++;
 				encoder_count_timer++;
-        if(encoder_count_timer>=2){
+        if(encoder_count_timer>=4){
 		    encoder_update();
             encoder_count_timer=0;
         }
@@ -341,9 +342,9 @@ static void vGANVTask(void *pvParameters)
 				No_Mcu_Ganv_Sensor_Task_Without_tick(&sensor);
 				//获取传感器数字量结果(只有当有黑白值传入进去了之后才会有这个值！！)
 				Digtal=Get_Digtal_For_User(&sensor);
-//				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
-//				printf("recv: %s\r\n", (char *)rx_buff);
-//				memset(rx_buff,0,256);
+				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
+				printf("recv: %s\r\n", (char *)rx_buff);
+				memset(rx_buff,0,256);
 			
 //				//获取传感器模拟量结果(有黑白值初始化后返回1 没有返回 0)
 //				if(Get_Anolog_Value(&sensor,Anolog)){
@@ -373,7 +374,7 @@ static void vTASKTask(void *pvParameters)
 			{
 				if(Digtal != 255)  //防止上电就动
 				{
-					motor_all.Cspeed = 5;
+					motor_all.Cspeed = 20 ;
 				}
 			}
 

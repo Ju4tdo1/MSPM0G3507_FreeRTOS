@@ -1,6 +1,8 @@
 #include "speed_ctrl.h"
 //#include "motor_task.h"
 #include "../Math/pid.h"
+#include "Line_cal.h"
+
 #define need_gradual_cal 0
 volatile struct Motors motor_all = {
 	.Lspeed = 0,
@@ -25,9 +27,9 @@ void CarBrake(void)
 
 	pid_mode_switch(is_No);
 	motor_all.Lspeed = motor_all.Rspeed =motor_all.Gspeed=0;		
-			vTaskDelay(100);
-					motor_set_pwm(0,0);
-					motor_set_pwm(1,0);
+	vTaskDelay(50);
+	motor_set_pwm(0,0);
+	motor_set_pwm(1,0);
 
 
 }
@@ -81,69 +83,19 @@ void gradual_cal(struct Gradual *gradual, float target, float increment)
 float track_line_weight_L =0;
 float track_line_weight_R =0;
 #define LINE_SPEED_MAX 25
-float center_x =50;
+// float center_x =0;
 void Track_line(float speed)
 {
 
 	float Fspeed;				//经过PID运算后的结果
 //	float weight;
 
-	line_pid_obj.target = 50;
+	line_pid_obj.target = 0;
 	
-	switch(Digtal)//???ж?
-	{
-		case 0b01111111:
-				center_x = line_pid_obj.target + 35;
-			break;
-		case 0b00111111:
-				center_x = line_pid_obj.target + 30;
-			break;
-		case 0b10111111:
-				center_x = line_pid_obj.target + 25;
-			break;
-		case 0b10011111:
-				center_x = line_pid_obj.target + 20;
-			break;
-		case 0b11011111:
-				center_x = line_pid_obj.target + 15;
-			break;
-		case 0b11001111:
-				center_x = line_pid_obj.target + 10;
-			break;
-		case 0b11101111:
-				center_x = line_pid_obj.target + 5;
-			break;
-		case 0b11100111:
-				center_x = line_pid_obj.target;
-			break;
-		case 0b11110111:
-				center_x = line_pid_obj.target - 5;
-			break;
-		case 0b11110011:
-				center_x = line_pid_obj.target - 10;
-			break;
-		case 0b11111011:
-				center_x = line_pid_obj.target - 15;
-			break;
-		case 0b11111001:
-				center_x = line_pid_obj.target - 20;
-			break;
-		case 0b11111101:
-				center_x = line_pid_obj.target - 25;
-			break;
-		case 0b11111100:
-				center_x = line_pid_obj.target - 30;
-			break;
-		case 0b11111110:
-				center_x = line_pid_obj.target - 35;
-			break;
-		default:
-				center_x = line_pid_obj.target;
-//				TASK_Mode += 1;
-			break;
-	}
-	
-	line_pid_obj.measure = center_x;
+
+	line_pid_obj.measure = Line_cal_get_error();//循迹计算
+//		printf("%d\n",(int)Line_cal_get_error());
+//	line_pid_obj.measure = 0;//循迹计算
 	
 	Fspeed = positional_PID(&line_pid_obj,&line_pid_param);
 	
@@ -152,32 +104,35 @@ void Track_line(float speed)
 	else if (Fspeed<=-LINE_SPEED_MAX) 
 		Fspeed = -LINE_SPEED_MAX;
 
-	
+	// bool sharp_right = (Fspeed <= -LINE_SPEED_MAX);   // -25 意味着 PID 打满了
+
 //	Fspeed *= fabsf(speed)/weight;
 	Fspeed *= fabsf(speed)/10;
 
-	if(abs((int)(Fspeed))>abs((int)(speed)))
+//	printf("%d\n",(int)Fspeed);
+	
+		if(abs((int)(Fspeed))>abs((int)(speed)))
 	{
 		Fspeed = 0.8 * speed;
 	}
+	
 	motor_all.Lspeed = speed-Fspeed;
 	motor_all.Rspeed = speed+Fspeed;
 		
-//	if(Fspeed<-25)
-//	{
-//		track_line_weight_R = 0.5;
-//		track_line_weight_L = -0.5;
-//	}
-//	else
-//	{
-//		track_line_weight_R = 0;
-//		track_line_weight_L = 0;
-//	
-//	}
+	// if(sharp_right)
+	// {
+	// 	track_line_weight_R = 0.1;
+	// 	track_line_weight_L = -0.1;
+	// }
+	// else
+	// {
+	// 	track_line_weight_R = 0;
+	// 	track_line_weight_L = 0;
+	
+	// }
 
-
-	motor_all.Lspeed=motor_all.Lspeed  +  motor_all.Lspeed * track_line_weight_L;
-	motor_all.Rspeed=motor_all.Rspeed  +  motor_all.Rspeed * track_line_weight_R;
+//	motor_all.Lspeed=motor_all.Lspeed  +  motor_all.Lspeed * track_line_weight_L;
+//	motor_all.Rspeed=motor_all.Rspeed  +  motor_all.Rspeed * track_line_weight_R;
 	
 	
 }

@@ -15,6 +15,7 @@
 ".\objects\no_mcu_ganv_grayscale_sensor.o"
 ".\objects\adc.o"
 ".\objects\uart1_jy62.o"
+".\objects\line_cal.o"
 ".\objects\croutine.o"
 ".\objects\event_groups.o"
 ".\objects\list.o"
