@@ -113,12 +113,12 @@ uint8_t Turn_Angle(float Angle)
 	motor_all.Rspeed = GTspeed;
 
 	// 角度误差小 且 PID 输出速度也自然降到很低 → 才算真正完成
-	if (fabsf(angle_err) < 1.5 && fabsf(GTspeed) < 15)
+	if (fabsf(angle_err) < 1 && fabsf(GTspeed) < 15)
 	{
 		motor_all.Lspeed = motor_all.Rspeed = 0;
 		gyroT_pid.integral = 0;
 		gyroT_pid.output = 0;
-		printf("finished");
+//		printf("finished");
 		return 1;
 	}
 
@@ -164,8 +164,8 @@ uint8_t runWithAngle(float angle_want,float speed)
 	else if(look1.GGspeed <= -motor_all.GyroG_speedMax)
 		look1.GGspeed = -motor_all.GyroG_speedMax;
 
-	motor_all.Lspeed = speed+look1.GGspeed*speed/50;
-	motor_all.Rspeed = speed-look1.GGspeed*speed/50;
+	motor_all.Lspeed = speed-look1.GGspeed*speed/50;
+	motor_all.Rspeed = speed+look1.GGspeed*speed/50;
 	return 1;
 }
 
@@ -222,11 +222,12 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
 
     // 以编码器平均值为基准的位移闭环
     encoder_clear();
-    vTaskDelay(5);
+		vTaskDelay(pdMS_TO_TICKS(5));
 
     pid_mode_switch(is_Gyro);
     dir = (cm > 0) ? 1.0f : -1.0f;
 
+	motor_all.Distance =0;
     // 记录起点
     start = motor_all.Distance;
 
@@ -241,6 +242,7 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
 //        // 剩余路程（>=0）
         float traveled = fabsf(motor_all.Distance - start);
         if (traveled >= fabsf(cm)) break;
+//			printf("%d",(int)motor_all.Distance);
 
 //        left = fabsf(cm) - traveled;
 
@@ -252,11 +254,11 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
 //            motor_all.Gspeed = dir * slow;
 //        }
 
-        vTaskDelay(2);
+			vTaskDelay(pdMS_TO_TICKS(2));
     }
 
     CarBrake();        // 停车并清空目标
-    vTaskDelay(50);    // 机械稳定
+     vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
 }
 
 

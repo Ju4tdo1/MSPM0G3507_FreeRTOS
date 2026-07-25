@@ -88,7 +88,7 @@ static void JY62_QueueSendTask(void *pvParameters);
 static void vTASKTask(void *pvParameters);
 
 //变量定义
-unsigned char TASK_Mode = 1;
+unsigned char TASK_Mode = 0;
 
 int main(void)
 {
@@ -99,6 +99,8 @@ int main(void)
 		/* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
 		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
 		
+//		vTaskDelay(pdMS_TO_TICKS(500));
+
 	
     /* 创建静态任务 - LED闪烁任务 */
     xTaskCreateStatic(
@@ -196,7 +198,7 @@ static void vLedBlinkTask(void *pvParameters)
     {
 			board_led_toggle();
         /* 延时500ms */
-        vTaskDelay(pdMS_TO_TICKS(100));
+        vTaskDelay(pdMS_TO_TICKS(1000));
 //					printf(
 //									"yaw=%.2f err=%.2f cmd=%.2f \r\n LT=%.2f LM=%.2f LO=%.0f \r\n RT=%.2f RM=%.2f RO=%.0f\r\n",
 //									getAngleZ(),
@@ -217,7 +219,7 @@ static void vLedBlinkTask(void *pvParameters)
 //        vTaskDelay(pdMS_TO_TICKS(1000));
 //				motor_set_pwm(1, -2000);
 //        vTaskDelay(pdMS_TO_TICKS(1000));
-							printf("%d,%d,%d,%d\n",(int32_t)motor_L0.measure,(int32_t)motor_L0.target,(int32_t)motor_R0.measure,(int32_t)motor_R0.target);
+//							printf("%d,%d,%d,%d\n",(int32_t)motor_L0.measure,(int32_t)motor_L0.target,(int32_t)motor_R0.measure,(int32_t)motor_R0.target);
 			
 //			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
 //			pid_mode_switch(is_Line);
@@ -237,13 +239,21 @@ static void vPrintTask(void *pvParameters)
     /* 无限循环 */
     for (;;)
     {
-				Rec_data();
-        encoder_speed_timer++;
-				encoder_count_timer++;
+
         if(encoder_count_timer>=4){
 		    encoder_update();
             encoder_count_timer=0;
         }
+        motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
+                                        + (float)(Right_encoder.count*1 ) ) / 2.0f;
+                //轮径4.8cm
+        motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
+
+
+				Rec_data();
+        encoder_speed_timer++;
+				encoder_count_timer++;
+
         if(encoder_speed_timer>=4){
 		    Update_Encoder_Speed();
             encoder_speed_timer=0;
@@ -253,10 +263,6 @@ static void vPrintTask(void *pvParameters)
 //		 printf("DJmotor_task_dt \n");
 
 
-            motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
-                                        + (float)(Right_encoder.count*1 ) ) / 2.0f;
-                //轮径4.8cm
-            motor_all.Distance = (motor_all.encoder_avg * 4.8f * PI *2.04f) /390.0f;
 
     //			/*  ---------切换模式需要处理   -----------------*/
                 //陀螺仪自平衡->循迹
@@ -365,7 +371,7 @@ static void vGANVTask(void *pvParameters)
 				//无时基传感器常规任务，包含模拟量，数字量，归一化量
 				No_Mcu_Ganv_Sensor_Task_Without_tick(&sensor);
 				//获取传感器数字量结果(只有当有黑白值传入进去了之后才会有这个值！！)
-//				Digtal=Get_Digtal_For_User(&sensor);
+				Digtal=Get_Digtal_For_User(&sensor);
 //				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
 //				printf("recv: %s\r\n", (char *)rx_buff);
 //				memset(rx_buff,0,256);
@@ -383,31 +389,40 @@ static void vGANVTask(void *pvParameters)
 //				printf("recv: %s\r\n", (char *)rx_buff);
 //				memset(rx_buff,0,256);
 //				}
-        vTaskDelay(pdMS_TO_TICKS(50));    //延时时间不要太长
+        vTaskDelay(pdMS_TO_TICKS(10));    //延时时间不要太长
     }
 }
 
 
 static void vTASKTask(void *pvParameters)
 {
+	uint8_t test_flag=0;
 	(void)pvParameters;
 
     for (;;)
     {
 			if(TASK_Mode == 0)
 			{
-				if(Digtal != 255)  //防止上电就动
+				vTaskDelay(pdMS_TO_TICKS(500));
+				if((Digtal != 255)&& test_flag==0 )  //防止上电就动
 				{
-//					motor_all.Cspeed = 15 ;
+					motor_all.Cspeed = -15 ;
 					pid_mode_switch(is_Line);
+					test_flag = 1;
+				}
+//				printf("%d",Digtal);
+				if(test_flag==1 && Digtal == 255)
+				{
+					TASK_Mode=1;
+					printf("mode=1");
 				}
 			}
 
 		if(TASK_Mode == 1)
 		{
-				vTaskDelay(pdMS_TO_TICKS(1000));
+//				vTaskDelay(pdMS_TO_TICKS(1000));
 
-			fast_turn(-180);
+			fast_turn(-40);
 
 //				TASK_Mode += 5;
 //				CarBrake();
@@ -421,12 +436,12 @@ static void vTASKTask(void *pvParameters)
 //				Angle =fabs(need2turn(angle.AngleG,getAngleZ()));  //记录当前角度与所要转角度的差值
 //				while(Angle>2)
 //				{		
-//					vTaskDelay(2);	
+//					 vTaskDelay(pdMS_TO_TICKS(2));	
 //					Angle=fabs(need2turn(angle.AngleG,getAngleZ()));//实时更新角度差
 ////					printf("Angle%d\n",(int)Angle);
 //					
 //				}	
-					TASK_Mode += 5;
+					TASK_Mode += 1;
 				CarBrake();
 				
 			}
@@ -434,21 +449,34 @@ static void vTASKTask(void *pvParameters)
 			
 			if(TASK_Mode == 2)
 			{
-				Gyro_Straight_cm(150,30,0);
+				Gyro_Straight_cm(-175,-20,0);
 				TASK_Mode += 1;
 			}
 		
 			if(TASK_Mode == 3)
 			{
+				printf("mode=3");
+				printf("%d",Digtal);
 				if(Digtal != 255)
 				{
+					motor_all.Cspeed = -15 ;
 					pid_mode_switch(is_Line);
-					TASK_Mode = 0;
+					TASK_Mode += 1;
+				}
+				else
+				{
+					Gyro_Straight_cm(-5,20,0);
 				}
 			}
-        vTaskDelay(pdMS_TO_TICKS(10));
+			
+						if(TASK_Mode == 3)
+			{
+				
+			}
+
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
-	
+
 }
 
 

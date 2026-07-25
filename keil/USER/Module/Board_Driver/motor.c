@@ -79,7 +79,7 @@ void motor_set_pwm(uint8_t motor, int32_t pid_out)
 
 void pid_init(void){
 	
-	L0_param.kp = 25;
+	L0_param.kp = 15;
 	L0_param.ki = 3.5;
 	L0_param.kd = 0;
 	L0_param.differential_filterK = 0.5f;
@@ -110,14 +110,14 @@ void pid_init(void){
 	line_pid_param.outputMax = 700;
 
 
-	gyroG_pid_param.kp=2;
+	gyroG_pid_param.kp=-1;
 	gyroG_pid_param.ki=0;
 	gyroG_pid_param.kd=0;
 	gyroG_pid_param.differential_filterK =1;
 	gyroG_pid_param.outputMax=2000;
 	
-	gyroT_pid_param.kp = 0.25;
-	gyroT_pid_param.ki = 0.015;
+	gyroT_pid_param.kp = 0.02;
+	gyroT_pid_param.ki = 0.017;
 	gyroT_pid_param.kd = 0;
 	gyroT_pid_param.outputMax = 300;
 	gyroT_pid_param.differential_filterK = 1;

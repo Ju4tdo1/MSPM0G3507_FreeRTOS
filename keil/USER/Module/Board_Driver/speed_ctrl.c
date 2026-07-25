@@ -92,9 +92,9 @@ void Track_line(float speed)
 	line_pid_obj.target = 0;
 	
 
-//	line_pid_obj.measure = Line_cal_get_error();//—≠º£º∆À„
+	line_pid_obj.measure = Line_cal_get_error();//—≠º£º∆À„
 //		printf("%d\n",(int)Line_cal_get_error());
-	line_pid_obj.measure = 0;//—≠º£º∆À„
+//	line_pid_obj.measure = 0;//—≠º£º∆À„
 	
 	Fspeed = positional_PID(&line_pid_obj,&line_pid_param);
 	
@@ -115,8 +115,8 @@ void Track_line(float speed)
 		Fspeed = 0.8 * speed;
 	}
 	
-	motor_all.Lspeed = speed-Fspeed;
-	motor_all.Rspeed = speed+Fspeed;
+	motor_all.Lspeed = speed+Fspeed;
+	motor_all.Rspeed = speed-Fspeed;
 		
 	// if(sharp_right)
 	// {
