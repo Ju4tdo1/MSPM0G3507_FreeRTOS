@@ -85,4 +85,4 @@
   USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\gyro.h \
   USER\Module\Board_Driver\..\..\Math\pid.h \
   USER\Module\Board_Driver\encoder.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
-  USER\Module\Board_Driver\Line_cal.h
+  USER\Module\Board_Driver\Line_cal.h USER\Math\pid.h

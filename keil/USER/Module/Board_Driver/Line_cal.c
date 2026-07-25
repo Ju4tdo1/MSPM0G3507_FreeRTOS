@@ -496,3 +496,25 @@ float Line_cal_get_selected_position(void)
 {
     return line_cal.selected_position;
 }
+
+void Line_select_pid_param(void)
+{
+		if(motor_all.Cspeed>=15 && motor_all.Cspeed <20)
+		{
+			line_pid_param.kp = 6;
+			line_pid_param.ki = 0;
+			line_pid_param.kd = 0.1;
+		}
+		else if(motor_all.Cspeed >=20)
+		{
+			line_pid_param.kp = 4;
+			line_pid_param.ki = 0;
+			line_pid_param.kd = 0.1;
+		}
+		else if(motor_all.Cspeed <15)
+		{
+			line_pid_param.kp = 7;
+			line_pid_param.ki = 0;
+			line_pid_param.kd = 0.1;		
+		}
+}

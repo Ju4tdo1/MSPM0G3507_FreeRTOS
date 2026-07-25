@@ -18,6 +18,8 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "motor.h"
+#include "pid.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -208,6 +210,10 @@ uint8_t Line_cal_get_line_count(void);
  * 该接口主要用于串口调试和观察支路选择是否正确。
  */
 float Line_cal_get_selected_position(void);
+
+//根据循迹速度选择pid参数
+void Line_select_pid_param(void);
+
 
 #ifdef __cplusplus
 }

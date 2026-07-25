@@ -259,6 +259,7 @@ static void vPrintTask(void *pvParameters)
                 if (PIDMode == is_Line)
                 {						 
                     gradual_cal(&TC_speed, motor_all.Cspeed, motor_all.Cincrement);
+										Line_select_pid_param();//根据循迹速度选择pid参数
                     Track_line(TC_speed.Now);
                 }
                 else
@@ -341,10 +342,10 @@ static void vGANVTask(void *pvParameters)
 				//无时基传感器常规任务，包含模拟量，数字量，归一化量
 				No_Mcu_Ganv_Sensor_Task_Without_tick(&sensor);
 				//获取传感器数字量结果(只有当有黑白值传入进去了之后才会有这个值！！)
-				Digtal=Get_Digtal_For_User(&sensor);
-				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
-				printf("recv: %s\r\n", (char *)rx_buff);
-				memset(rx_buff,0,256);
+//				Digtal=Get_Digtal_For_User(&sensor);
+//				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
+//				printf("recv: %s\r\n", (char *)rx_buff);
+//				memset(rx_buff,0,256);
 			
 //				//获取传感器模拟量结果(有黑白值初始化后返回1 没有返回 0)
 //				if(Get_Anolog_Value(&sensor,Anolog)){
@@ -382,7 +383,9 @@ static void vTASKTask(void *pvParameters)
 			{
 				CarBrake();
 				pid_mode_switch(is_Turn);
-				if(Turn_Angle(30))     //转完30度
+				float target_angle = 30;
+				Turn_Angle(30);
+				if(fabs(getAngleZ()-target_angle)<1)//转完30度
 				{
 					TASK_Mode += 1;
 				}

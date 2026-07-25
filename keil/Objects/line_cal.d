@@ -1,6 +1,5 @@
 ./objects/line_cal.o: USER\Module\Board_Driver\Line_cal.c \
-  USER\Module\Board_Driver\Line_cal.h \
-  USER\Module\Board_Driver\..\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
+  USER\Module\Board_Driver\Line_cal.h USER\Module\Board_Driver\motor.h \
   FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
@@ -71,13 +70,22 @@
   ..\..\source\ti\driverlib\dl_vref.h \
   ..\..\source\ti\driverlib\dl_wwdt.h \
   ..\..\source\ti\driverlib\m0p\dl_interrupt.h \
-  ..\..\source\ti\driverlib\m0p\dl_systick.h \
-  USER\Module\Board_Driver\ADC.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
-  FreeRTOS\include\FreeRTOS.h ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h \
-  FreeRTOS\include\projdefs.h FreeRTOS\include\portable.h \
-  FreeRTOS\include\deprecated_definitions.h \
+  ..\..\source\ti\driverlib\m0p\dl_systick.h USER\Math\..\Math\pid.h \
+  USER\Math\..\Math\..\Module\Board_Driver\sys.h \
+  USER\Math\..\Math\..\..\..\ti_msp_dl_config.h \
+  USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\sys.h \
+  USER\Module\Board_Driver\gyro.h \
+  USER\Module\Board_Driver\..\..\Math\pid.h \
+  USER\Module\Board_Driver\encoder.h \
+  USER\Module\Board_Driver\speed_ctrl.h FreeRTOS\include\FreeRTOS.h \
+  ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
+  FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
-  FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\semphr.h \
-  FreeRTOS\include\queue.h FreeRTOS\include\task.h \
-  FreeRTOS\include\list.h
+  FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
+  FreeRTOS\include\list.h \
+  USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
+  USER\Module\Board_Driver\ADC.h \
+  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h FreeRTOS\include\semphr.h \
+  FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
+  USER\Math\pid.h \
+  USER\Module\Board_Driver\..\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h
