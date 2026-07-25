@@ -11,153 +11,159 @@ float GGspeed;
 
 
 
-//Êä³öµ±Ç°½Ç¶ÈÓëÄ¿±ê½Ç¶ÈµÄ×îĞ¡¼Ğ½Ç 
+//è®¡ç®—å½“å‰è§’åº¦ä¸ç›®æ ‡è§’åº¦çš„æœ€å°å¤¹è§’
 float need2turn(float nowangle,float targetangle)
-{			
-	float need2Turn;		
+{
+	float need2Turn;
 
-	need2Turn=targetangle-nowangle;		//Êµ¼ÊËùĞè×ªµÄ½Ç¶È
+	need2Turn= targetangle- nowangle;		//å®é™…éœ€è¦è½¬çš„è§’åº¦
 	if(need2Turn>180)	need2Turn -= 360;
   else if(need2Turn<-180)	need2Turn += 360;
-	
-  return need2Turn;		
+
+  return need2Turn;
 }
 
-//ÍÓÂİÒÇÈíĞ£×¼   //×ªÍä½Ç     //´«¸ĞÆ÷½Ç¶È     //²Î¿¼½Ç¶È	 µÃµ½µ±Ç°½Ç¶ÈºÍ²Î¿¼½Ç¶ÈµÄ²î¾à
+//é‡ç‚¹æ ¡è°   //è½¬ä¹‹å‰     //ä¼ æ„Ÿå™¨è§’åº¦     //å‚è€ƒè§’åº¦	 å¾—åˆ°å½“å‰è§’åº¦å’Œå‚è€ƒè§’åº¦çš„å·®å€¼
 void mpuZreset(float sensorangle ,float referangle)
-{	
+{
 	imu.compensateZ=need2turn(sensorangle,referangle);
 }
 
 void mpuPreset(float sensorangle ,float referangle)
-{	
+{
 	imu.compensatePitch=need2turn(sensorangle,referangle);
 }
 
-//»ñÈ¡Z½Ç¶È					
-float getAngleZ(void) 
+//è·å–Zè§’åº¦
+float getAngleZ(void)
 {
 	float targetangle;
-	targetangle = imu.yaw + imu.compensateZ;	
-	
+	targetangle = imu.yaw + imu.compensateZ;
+
 
 	if(targetangle>180)	targetangle -= 360;
 	else if(targetangle<-180)	targetangle += 360;
-	
+
 	return targetangle;
 }
 
-float getAngleP(void) 
+float getAngleP(void)
 {
 	float targetangle;
-//targetangle = imu.pitch + imu.compensatePitch;	
-	targetangle = imu.pitch ;	
+//targetangle = imu.pitch + imu.compensatePitch;
+	targetangle = imu.pitch ;
 	if(targetangle>180)	targetangle -= 360;
 	else if(targetangle<-180)	targetangle += 360;
-	
+
 	return targetangle;
 }
 
 /*****************************************************************************
-º¯Êı±àĞ´ÈË¼°¸üĞÂÈÕÆÚ£º³Âè÷»ª£¬7-19
-º¯Êı¹¦ÄÜ£ºÍÓÂİÒÇZÖá×ª½Ç¶È£¬×ªÏà¶Ô½Ç¶È
-ÊäÈë£ºÒª×ªµÄ½Ç¶È £¬ËÙ¶È
-Êä³ö£ºÎŞ
+ç¼–å†™è€…ï¼šç½—å˜‰å®‡ï¼Œå¼€å§‹ç¼–å†™æ—¥æœŸï¼š7-19
+å‡½æ•°åŠŸèƒ½ï¼šè®¾ç½®Zè½´è½¬è§’åº¦ï¼Œè½¬åˆ°æŸè§’åº¦
+è¾“å…¥ï¼šè¦è½¬çš„è§’åº¦ å‡é€Ÿåº¦
+è¿”å›å€¼ï¼šæ— 
 *****************************************************************************/
-void Turn_Angle_Relative(float Angle1)//×ó180µ½ÓÒ-180,ËÙ¶È±ØĞëÊÇÕıµÄ£¬
+void Turn_Angle_Relative(float Angle1)//å¤§äº180æˆ–è€…å°äº-180,é€Ÿåº¦å¿…é¡»æ˜¯æ­£æ•°ï¼Œ
 {
 	float Turn_Angle_Before = 0, Turn_Angle_Targe = 0;
-	
-	Turn_Angle_Before = getAngleZ();//¶ÁÈ¡µ±Ç°µÄ½Ç¶È//@@@@@
-	Turn_Angle_Targe = Turn_Angle_Before+Angle1;//Ä¿±ê½Ç¶ÈÉèÎª¾ø¶Ô×ø±ê
-	/*******************Èç¹û´æÔÚÁÙ½ç×´Ì¬£¬°ÑÄ¿±ê½Ç¶È×ª»¯Îª¾ø¶Ô×ø±ê******180 0 -180*************/
-    if(Turn_Angle_Targe>180){				
+
+	Turn_Angle_Before = getAngleZ();//è·å–å½“å‰çš„è§’åº¦//@@@@@
+	Turn_Angle_Targe = Turn_Angle_Before+Angle1;//ç›®æ ‡è§’åº¦è®¾ä¸ºåŸºå‡†å€¼
+	/*******************å¼‚å¸¸è¾¹ç•ŒçŠ¶æ€ï¼ˆç›®æ ‡è§’åº¦è½¬åŒ–ä¸ºèŒƒå›´å†…ï¼‰******180 0 -180*************/
+    if(Turn_Angle_Targe>180){
     	Turn_Angle_Targe=Turn_Angle_Targe-360;
     }
     else if(Turn_Angle_Targe<-180){
     	Turn_Angle_Targe=Turn_Angle_Targe+360;
     }
-	
+
 	angle.AngleT = Turn_Angle_Targe;
-	pid_mode_switch(is_Turn);  //½øÈë×ªÍä
+	pid_mode_switch(is_Turn);  //è¿›å…¥è½¬å‘
 }
 
 /*****************************************************************************
-º¯+Êı¹¦ÄÜ£ºÍÓÂİÒÇZÖá½áºÏPIDÔ­µØ×ª½Ç¶È
-					ÌîÒª×ªµ½µÄ½Ç¶È(¾ø¶Ô½Ç¶È)
-					ÓÃ·¨£ºTarget = ?,PIDMode = is_Turn,while(fabs(getAngleZ()-Target)<1);
+å‡½æ•°åŠŸèƒ½ï¼šè®¾ç½®Zè½´é€šè¿‡PIDåŸåœ°è½¬è§’åº¦
+					éœ€è¦è½¬åˆ°çš„è§’åº¦(ç»å¯¹è§’åº¦)
+					ä½¿ç”¨æ–¹æ³•ï¼šTarget = ?,PIDMode = is_Turn,while(fabs(getAngleZ()-Target)<1);
 *****************************************************************************/
-uint8_t Turn_Angle(float Angle)	
+uint8_t Turn_Angle(float Angle)
 {
-	float GTspeed, now_angle;
-	
-	//ÁÙ½ç´¦Àí
+	float GTspeed, now_angle, angle_err;
+
+	//ä¸´ç•Œå¤„ç†
 	if(Angle>180)	Angle -= 360;
 	else if(Angle<-180)	Angle += 360;
-	
+
 	now_angle = getAngleZ();
-	if (fabsf(Angle-now_angle) < 1)
+	angle_err = need2turn(now_angle, Angle);
+
+	// PID å§‹ç»ˆè¿è¡Œï¼Œç¡®ä¿é€Ÿåº¦è‡ªç„¶æ¸å˜
+	gyroT_pid.measure = angle_err;
+	gyroT_pid.target = 0;
+
+	GTspeed = positional_PID(&gyroT_pid, &gyroT_pid_param);
+
+	if(GTspeed >= motor_all.GyroT_speedMax)
+		GTspeed = motor_all.GyroT_speedMax;
+	else if(GTspeed <= -motor_all.GyroT_speedMax)
+		GTspeed = -motor_all.GyroT_speedMax;
+
+	motor_all.Lspeed = -GTspeed;
+	motor_all.Rspeed = GTspeed;
+
+	// è§’åº¦è¯¯å·®å° ä¸” PID è¾“å‡ºé€Ÿåº¦ä¹Ÿè‡ªç„¶é™åˆ°å¾ˆä½ â†’ æ‰ç®—çœŸæ­£å®Œæˆ
+	if (fabsf(angle_err) < 1.5 && fabsf(GTspeed) < 15)
 	{
 		motor_all.Lspeed = motor_all.Rspeed = 0;
 		gyroT_pid.integral = 0;
 		gyroT_pid.output = 0;
+		printf("finished");
 		return 1;
 	}
-	
-	gyroT_pid.measure = need2turn(now_angle, Angle);
-	gyroT_pid.target = 0;
 
-	GTspeed = positional_PID(&gyroT_pid, &gyroT_pid_param);
-	
-	if(GTspeed >= motor_all.GyroT_speedMax) 
-		GTspeed = motor_all.GyroT_speedMax;
-	else if(GTspeed <= -motor_all.GyroT_speedMax) 
-		GTspeed = -motor_all.GyroT_speedMax;
-
-	motor_all.Lspeed = GTspeed; 
-	motor_all.Rspeed = -GTspeed;
 	return 0;
 }
 
 /*****************************************************************************
-º¯Êı¹¦ÄÜ£ºÍÓÂİÒÇZÖá×ÔÆ½ºâĞĞ×ß
+å‡½æ•°åŠŸèƒ½ï¼šè®¾ç½®Zè½´çš„è‡ªå¹³è¡¡å‚æ•°
 *****************************************************************************/
 uint8_t runWithAngle(float angle_want,float speed)
 {
 //	float GGspeed, now_angle;
-//	
+//
 //	now_angle = getAngleZ();
-//	
-//	gyroG_pid.measure = need2turn(now_angle, angle_want);  
+//
+//	gyroG_pid.measure = need2turn(now_angle, angle_want);
 //	gyroG_pid.target = 0;
-//	
+//
 //	GGspeed = positional_PID(&gyroG_pid, &gyroG_pid_param);
-//	
-//	if(GGspeed >= motor_all.GyroG_speedMax) 
+//
+//	if(GGspeed >= motor_all.GyroG_speedMax)
 //		GGspeed = motor_all.GyroG_speedMax;
-//	else if(GGspeed <= -motor_all.GyroG_speedMax) 
+//	else if(GGspeed <= -motor_all.GyroG_speedMax)
 //		GGspeed = -motor_all.GyroG_speedMax;
-//	
+//
 //	motor_all.Lspeed = speed+GGspeed*speed/50;
 //	motor_all.Rspeed = speed-GGspeed*speed/50;
 //	return 1;
-	
-	
-		float now_angle;
-	
-	now_angle = getAngleZ();
-	
-	gyroG_pid.measure = need2turn(now_angle, angle_want);  
-	gyroG_pid.target = 0;
-	
-	look1.GGspeed = positional_PID(&gyroG_pid, &gyroG_pid_param);
-	
 
-		if(look1.GGspeed >= motor_all.GyroG_speedMax) 
+
+		float now_angle;
+
+	now_angle = getAngleZ();
+
+	gyroG_pid.measure = need2turn(now_angle, angle_want);
+	gyroG_pid.target = 0;
+
+	look1.GGspeed = positional_PID(&gyroG_pid, &gyroG_pid_param);
+
+
+		if(look1.GGspeed >= motor_all.GyroG_speedMax)
 		look1.GGspeed =  motor_all.GyroG_speedMax;
-	else if(look1.GGspeed <= -motor_all.GyroG_speedMax) 
+	else if(look1.GGspeed <= -motor_all.GyroG_speedMax)
 		look1.GGspeed = -motor_all.GyroG_speedMax;
-	
+
 	motor_all.Lspeed = speed+look1.GGspeed*speed/50;
 	motor_all.Rspeed = speed-look1.GGspeed*speed/50;
 	return 1;
@@ -166,24 +172,24 @@ uint8_t runWithAngle(float angle_want,float speed)
 
 
 uint8_t runWithAngle_Aline(float angle_want,float speed)
-{	
-	
-		float now_angle;
-	
-	now_angle = getAngleZ();
-	
-	gyroG_pid.measure = need2turn(now_angle, angle_want);  
-	gyroG_pid.target = 0;
-	
-	look1.GGspeed = positional_PID(&gyroG_pid, &gyroG_pid_param);
-	
+{
 
-		if(look1.GGspeed >= motor_all.GyroG_speedMax) 
+		float now_angle;
+
+	now_angle = getAngleZ();
+
+	gyroG_pid.measure = need2turn(now_angle, angle_want);
+	gyroG_pid.target = 0;
+
+	look1.GGspeed = positional_PID(&gyroG_pid, &gyroG_pid_param);
+
+
+		if(look1.GGspeed >= motor_all.GyroG_speedMax)
 		look1.GGspeed =  motor_all.GyroG_speedMax;
-	else if(look1.GGspeed <= -motor_all.GyroG_speedMax) 
+	else if(look1.GGspeed <= -motor_all.GyroG_speedMax)
 		look1.GGspeed = -motor_all.GyroG_speedMax;
-	
-	
+
+
 	motor_all.Lspeed = speed+look1.GGspeed;
 	motor_all.Rspeed = speed-look1.GGspeed;
 	return 1;
@@ -192,68 +198,92 @@ uint8_t runWithAngle_Aline(float angle_want,float speed)
 
 
 
+
 /*****************************************************************************
-º¯Êı¹¦ÄÜ£º²îËÙ×ª£¨×îºÃ»¹ÊÇÓÃÉÏpid°É£©
+å‡½æ•°åŠŸèƒ½ï¼šç”¨äºå·®é€Ÿè½¬å¼¯ï¼ˆæ²¡æœ‰ç”¨åˆ°é™€èºä»ªpidå§ï¼Ÿï¼‰
 *****************************************************************************/
-void AdCircle(float speed, float radius) 
+void AdCircle(float speed, float radius)
 {
 	motor_all.Lspeed = speed - radius;
-	motor_all.Rspeed = speed + radius;	
+	motor_all.Rspeed = speed + radius;
 }
 
 
 
-void Gyro_Straight_cm(float cm, float speed, float bias_cm)//¾àÀë¿ÉÕı¿É¸º£¬ËÙ¶ÈÖ»ÓÃ¾ø¶ÔÖµ
+void Gyro_Straight_cm(float cm, float speed, float bias_cm)//èµ°ç›´çº¿å‰è¦æ ¹æ®é€Ÿåº¦åªç”¨ç»å¯¹å€¼
 {
     float start, left, dir;
 
     if (cm == 0 || speed == 0) return;
 
 
-    // ÒÔµ±Ç°º½ÏòÎªÄ¿±ê½Ç£¬×ßÖ±Ïß
+    // ä»¥å½“å‰æ–¹å‘ä¸ºç›®æ ‡è§’ï¼Œèµ°ç›´çº¿
     angle.AngleG = getAngleZ();
 
-    // ÒÔ±àÂëÆ÷Àï³ÌÎª»ù×¼×öÎ»ÒÆ±Õ»·
+    // ä»¥ç¼–ç å™¨å¹³å‡å€¼ä¸ºåŸºå‡†çš„ä½ç§»é—­ç¯
     encoder_clear();
     vTaskDelay(5);
 
     pid_mode_switch(is_Gyro);
     dir = (cm > 0) ? 1.0f : -1.0f;
 
-    // ¼ÇÂ¼Æğµã
+    // è®°å½•èµ·ç‚¹
     start = motor_all.Distance;
 
-    // ÏÈÒÔºãËÙÍÆ½ø
+    // èµ‹äºˆæ’å®šé€Ÿåº¦å‰è¿›
     motor_all.Gspeed = dir * fabsf(speed);
 
     while (1)
     {
-//			if(Turn_Check == 1) {break;}//±íÊ¾Ó¦¸Ã×ªÏòÁË
+//			if(Turn_Check == 1) {break;}//è¡¨ç¤ºåº”è¯¥è½¬å¼¯äº†
 //			if(Light_key[0].mode ==3){Light_Key_Start =0;break;}
-			
-//        // Ê£ÓàÂ·³Ì£¨>=0£©
+
+//        // å‰©ä½™è·¯ç¨‹ï¼ˆ>=0ï¼‰
         float traveled = fabsf(motor_all.Distance - start);
         if (traveled >= fabsf(cm)) break;
 
 //        left = fabsf(cm) - traveled;
 
-//        // ¼òµ¥µÄÄ©¶ËÊÕÁ²£º×îºó bias_cm*2 Çø¼äÏßĞÔ½µËÙ£¬ÒÖÖÆ¹ı³å
+//        // ç®€å•çš„æœ«ç«¯å‡é€Ÿï¼šç¦» bias_cm*2 å¼€å§‹çº¿æ€§å‡å°‘ï¼Œé˜²æ­¢è¿‡å†²
 //        if (left < (bias_cm * 2.0f))
 //        {
 //            float slow = (left / (bias_cm * 2.0f)) * fabsf(speed);
-//            if (slow < 8.0f) slow = 8.0f;      // ¸ø¸öÏÂÏŞ£¬·ÀÖ¹×ª¾ØµôÌ«ºİ
+//            if (slow < 8.0f) slow = 8.0f;      // ä½é€Ÿä¸‹é™ï¼Œé˜²æ­¢è½¬çŸ©å¤ªå°
 //            motor_all.Gspeed = dir * slow;
 //        }
 
         vTaskDelay(2);
     }
 
-    CarBrake();        // ¼±Í£²¢ÇåÁãÄ¿±ê
-    vTaskDelay(50);    // »úĞµÏûÕñ
+    CarBrake();        // åœè½¦å¹¶æ¸…ç©ºç›®æ ‡
+    vTaskDelay(50);    // æœºæ¢°ç¨³å®š
 }
 
 
 
+void fast_turn(float target_angle)
+{
+    CarBrake();
+    motor_pid_clear();
+    pid_mode_switch(is_Turn);
+    float target = getAngleZ() + target_angle;
+    int count = 0;
+    while(count < 50)
+    {
+        count++;
+        if(!(Turn_Angle(target)))
+        {
+            count = 0;
+            vTaskDelay(pdMS_TO_TICKS(2));
+        }
+        else
+        {
+            // åˆ°è¾¾åä¸»åŠ¨åœè½¦ï¼Œä¸è¦ç­‰å¤–å±‚ CarBrake
+            motor_pid_clear();                       // â˜… æ¯æ¬¡åˆ°è¾¾éƒ½æ¸…é›¶å¢é‡PID
+            pid_mode_switch(is_No);                  // â˜… åˆ‡åˆ° is_Noï¼Œç”µæœºä»»åŠ¡ç›´æ¥åœPWM
+            vTaskDelay(pdMS_TO_TICKS(2));
+            pid_mode_switch(is_Turn);                // â˜… æ¢å¤ is_Turn ä»¥ä¾¿ä¸‹è½®æ£€æŸ¥
+        }
+    }
 
-
-
+}

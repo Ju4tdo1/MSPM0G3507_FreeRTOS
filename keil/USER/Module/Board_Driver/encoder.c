@@ -94,11 +94,11 @@ void GROUP1_IRQHandler(void)
 		//如果在A相上升沿下，B相为低电平
 		if(!DL_GPIO_readPins(GPIO_Encoder_L_PORT,GPIO_Encoder_L_Left_B_PIN))
 		{
-			Left_encoder.temp_count++;
+			Left_encoder.temp_count--;
 		}
 		else
 		{
-			Left_encoder.temp_count--;
+			Left_encoder.temp_count++;
 		}
 		
 	//清除状态
@@ -110,11 +110,11 @@ void GROUP1_IRQHandler(void)
 		//如果在B相上升沿下，A相为低电平
 		if(!DL_GPIO_readPins(GPIO_Encoder_L_PORT,GPIO_Encoder_L_Left_A_PIN))
 		{
-			Left_encoder.temp_count--;
+			Left_encoder.temp_count++;
 		}
 		else
 		{
-			Left_encoder.temp_count++;
+			Left_encoder.temp_count--;
 		}
 		
 	//清除状态
@@ -134,11 +134,11 @@ void GROUP1_IRQHandler(void)
 		{
 
 
-			Right_encoder.temp_count++;
+			Right_encoder.temp_count--;
 		}
 		else
 		{
-			Right_encoder.temp_count--;
+			Right_encoder.temp_count++;
 		}
 			DL_GPIO_clearInterruptStatus(GPIO_Encoder_R_PORT,GPIO_Encoder_R_Right_A_PIN);
 
@@ -148,11 +148,11 @@ void GROUP1_IRQHandler(void)
 		//如果在B相上升沿下，A相为低电平
 		if(!DL_GPIO_readPins(GPIO_Encoder_R_PORT,GPIO_Encoder_R_Right_A_PIN))
 		{
-			Right_encoder.temp_count--;
+			Right_encoder.temp_count++;
 		}
 		else
 		{
-			Right_encoder.temp_count++;
+			Right_encoder.temp_count--;
 		}
 		
 			DL_GPIO_clearInterruptStatus(GPIO_Encoder_R_PORT,GPIO_Encoder_R_Right_B_PIN);

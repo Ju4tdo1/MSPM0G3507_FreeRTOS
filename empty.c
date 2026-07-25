@@ -88,7 +88,7 @@ static void JY62_QueueSendTask(void *pvParameters);
 static void vTASKTask(void *pvParameters);
 
 //变量定义
-unsigned char TASK_Mode = 0;
+unsigned char TASK_Mode = 1;
 
 int main(void)
 {
@@ -189,15 +189,38 @@ static void vLedBlinkTask(void *pvParameters)
     encoder_init();
 		pid_init();
 		UART_RX_Init();
-	
+					float target = getAngleZ()+30;
+
 	/* 无限循环 */
     for (;;)
     {
 			board_led_toggle();
         /* 延时500ms */
         vTaskDelay(pdMS_TO_TICKS(100));
-			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
-			pid_mode_switch(is_Line);
+//					printf(
+//									"yaw=%.2f err=%.2f cmd=%.2f \r\n LT=%.2f LM=%.2f LO=%.0f \r\n RT=%.2f RM=%.2f RO=%.0f\r\n",
+//									getAngleZ(),
+//									need2turn(getAngleZ(), target),
+//									motor_all.Lspeed,
+
+//									motor_L0.target,
+//									motor_L0.measure,
+//									motor_L0.output,
+
+//									motor_R0.target,
+//									motor_R0.measure,
+//									motor_R0.output
+//							);	
+//        motor_set_pwm(1, 2000);
+//        vTaskDelay(pdMS_TO_TICKS(1000));			
+//				motor_set_pwm(1, 0);
+//        vTaskDelay(pdMS_TO_TICKS(1000));
+//				motor_set_pwm(1, -2000);
+//        vTaskDelay(pdMS_TO_TICKS(1000));
+							printf("%d,%d,%d,%d\n",(int32_t)motor_L0.measure,(int32_t)motor_L0.target,(int32_t)motor_R0.measure,(int32_t)motor_R0.target);
+			
+//			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
+//			pid_mode_switch(is_Line);
 //			motor_all.Cspeed = 0;
 //			printf("L_output:%d,R_output:%d\n",(int32_t)motor_L0.output,(int32_t)motor_R0.output);
 
@@ -259,7 +282,7 @@ static void vPrintTask(void *pvParameters)
                 if (PIDMode == is_Line)
                 {						 
                     gradual_cal(&TC_speed, motor_all.Cspeed, motor_all.Cincrement);
-										Line_select_pid_param();//根据循迹速度选择pid参数
+//										Line_select_pid_param();//根据循迹速度选择pid参数
                     Track_line(TC_speed.Now);
                 }
                 else
@@ -314,11 +337,11 @@ static void JY62_QueueReceiveTask(void *pvParameters)
     for (;;)
     {
 				xQueueReceive(JY62_queue, &JY62_uart1_COPY, portMAX_DELAY);
-				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);    
+				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);  
+//				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n",imu.roll, imu.pitch,imu.yaw);
 //				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);
-////			printf("%.2f,%.2f,%.2f\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);  //vofa+格式
-//				printf("ax:%.2f ay:%.2f az:%.2f\r\n", g_imu_accel.ax, g_imu_accel.ay, g_imu_accel.az);
-				vTaskDelay(pdMS_TO_TICKS(20));     
+//			printf("%.2f,%.2f,%.2f\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);  //vofa+格式
+				vTaskDelay(pdMS_TO_TICKS(5));     
     }
 }
 
@@ -375,22 +398,40 @@ static void vTASKTask(void *pvParameters)
 			{
 				if(Digtal != 255)  //防止上电就动
 				{
-					motor_all.Cspeed = 20 ;
+//					motor_all.Cspeed = 15 ;
+					pid_mode_switch(is_Line);
 				}
 			}
 
-			if(TASK_Mode == 1)
-			{
+		if(TASK_Mode == 1)
+		{
+				vTaskDelay(pdMS_TO_TICKS(1000));
+
+			fast_turn(-180);
+
+//				TASK_Mode += 5;
+//				CarBrake();
+
+
+			
+//				float Angle =0;
+//				pid_mode_switch(is_Gyro);  //进入自平衡模式
+//				angle.AngleG=87+getAngleZ();  //要转多少角度
+//				motor_all.Gspeed =3;
+//				Angle =fabs(need2turn(angle.AngleG,getAngleZ()));  //记录当前角度与所要转角度的差值
+//				while(Angle>2)
+//				{		
+//					vTaskDelay(2);	
+//					Angle=fabs(need2turn(angle.AngleG,getAngleZ()));//实时更新角度差
+////					printf("Angle%d\n",(int)Angle);
+//					
+//				}	
+					TASK_Mode += 5;
 				CarBrake();
-				pid_mode_switch(is_Turn);
-				float target_angle = 30;
-				Turn_Angle(30);
-				if(fabs(getAngleZ()-target_angle)<1)//转完30度
-				{
-					TASK_Mode += 1;
-				}
+				
 			}
-		
+		 
+			
 			if(TASK_Mode == 2)
 			{
 				Gyro_Straight_cm(150,30,0);

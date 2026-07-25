@@ -30,6 +30,9 @@ void angle_update(void);
 void Gyro_Straight_cm(float cm, float speed, float bias_cm);
 uint8_t runWithAngle_Aline(float angle_want,float speed);
 
+void fast_turn(float target_angle);
+
+
 static inline float get_pitch(void)
 {
 	return imu.pitch;

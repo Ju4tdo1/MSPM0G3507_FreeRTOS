@@ -27,7 +27,6 @@ void CarBrake(void)
 
 	pid_mode_switch(is_No);
 	motor_all.Lspeed = motor_all.Rspeed =motor_all.Gspeed=0;		
-	vTaskDelay(50);
 	motor_set_pwm(0,0);
 	motor_set_pwm(1,0);
 
@@ -93,9 +92,9 @@ void Track_line(float speed)
 	line_pid_obj.target = 0;
 	
 
-	line_pid_obj.measure = Line_cal_get_error();//Ñ­¼£¼ÆËã
+//	line_pid_obj.measure = Line_cal_get_error();//Ñ­¼£¼ÆËã
 //		printf("%d\n",(int)Line_cal_get_error());
-//	line_pid_obj.measure = 0;//Ñ­¼£¼ÆËã
+	line_pid_obj.measure = 0;//Ñ­¼£¼ÆËã
 	
 	Fspeed = positional_PID(&line_pid_obj,&line_pid_param);
 	
@@ -111,7 +110,7 @@ void Track_line(float speed)
 
 //	printf("%d\n",(int)Fspeed);
 	
-		if(abs((int)(Fspeed))>abs((int)(speed)))
+		if(fabs((Fspeed))>fabs((speed)))
 	{
 		Fspeed = 0.8 * speed;
 	}
