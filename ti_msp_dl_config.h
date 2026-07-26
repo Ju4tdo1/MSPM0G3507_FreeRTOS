@@ -169,18 +169,24 @@ extern "C" {
 #define ADC_VOLTAGE_INST_DMA_TRIGGER                  (DMA_ADC1_EVT_GEN_BD_TRIG)
 
 
-/* Port definition for Pin Group KEY */
-#define KEY_PORT                                                         (GPIOB)
-
-/* Defines for B21: GPIOB.21 with pinCMx 49 on package pin 20 */
-#define KEY_B21_PIN                                             (DL_GPIO_PIN_21)
-#define KEY_B21_IOMUX                                            (IOMUX_PINCM49)
 /* Port definition for Pin Group LED */
 #define LED_PORT                                                         (GPIOB)
 
 /* Defines for B22: GPIOB.22 with pinCMx 50 on package pin 21 */
 #define LED_B22_PIN                                             (DL_GPIO_PIN_22)
 #define LED_B22_IOMUX                                            (IOMUX_PINCM50)
+/* Defines for KEY2: GPIOB.23 with pinCMx 51 on package pin 22 */
+#define KEY_KEY2_PORT                                                    (GPIOB)
+#define KEY_KEY2_PIN                                            (DL_GPIO_PIN_23)
+#define KEY_KEY2_IOMUX                                           (IOMUX_PINCM51)
+/* Defines for KEY3: GPIOA.29 with pinCMx 4 on package pin 36 */
+#define KEY_KEY3_PORT                                                    (GPIOA)
+#define KEY_KEY3_PIN                                            (DL_GPIO_PIN_29)
+#define KEY_KEY3_IOMUX                                            (IOMUX_PINCM4)
+/* Defines for KEY4: GPIOA.7 with pinCMx 14 on package pin 49 */
+#define KEY_KEY4_PORT                                                    (GPIOA)
+#define KEY_KEY4_PIN                                             (DL_GPIO_PIN_7)
+#define KEY_KEY4_IOMUX                                           (IOMUX_PINCM14)
 /* Defines for Left_0: GPIOB.19 with pinCMx 45 on package pin 16 */
 #define motor_Left_0_PORT                                                (GPIOB)
 #define motor_Left_0_PIN                                        (DL_GPIO_PIN_19)

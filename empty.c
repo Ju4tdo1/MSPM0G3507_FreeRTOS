@@ -46,6 +46,7 @@
 #include "keil/USER/Module/Board_Driver/encoder.h"
 #include "keil/USER/Module/Board_Driver/motor.h"
 #include "keil/USER/Module/Board_Driver/Rec_usart.h"
+#include "keil/USER/Module/Board_Device/Key.h"
 #include "Jy62.h"
 #include "UART1_JY62.h"
 #include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
@@ -88,7 +89,7 @@ static void JY62_QueueSendTask(void *pvParameters);
 static void vTASKTask(void *pvParameters);
 
 //变量定义
-unsigned char TASK_Mode = 0;
+unsigned char TASK_Mode = 10;
 
 int main(void)
 {
@@ -196,7 +197,8 @@ static void vLedBlinkTask(void *pvParameters)
 	/* 无限循环 */
     for (;;)
     {
-			board_led_toggle();
+//			if(key[0].single_flag == 1)
+				board_led_toggle();
         /* 延时500ms */
         vTaskDelay(pdMS_TO_TICKS(1000));
 //					printf(
@@ -239,7 +241,14 @@ static void vPrintTask(void *pvParameters)
     /* 无限循环 */
     for (;;)
     {
+        encoder_speed_timer++;
+				encoder_count_timer++;
+				key_timer++;			
+			
+				key_scan();
+				Rec_data();
 
+			
         if(encoder_count_timer>=4){
 		    encoder_update();
             encoder_count_timer=0;
@@ -248,11 +257,6 @@ static void vPrintTask(void *pvParameters)
                                         + (float)(Right_encoder.count*1 ) ) / 2.0f;
                 //轮径4.8cm
         motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
-
-
-				Rec_data();
-        encoder_speed_timer++;
-				encoder_count_timer++;
 
         if(encoder_speed_timer>=4){
 		    Update_Encoder_Speed();

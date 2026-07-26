@@ -572,6 +572,16 @@
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Driver\Line_cal.h</FilePath>
             </File>
+            <File>
+              <FileName>Key.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\Key.c</FilePath>
+            </File>
+            <File>
+              <FileName>Key.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\Key.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

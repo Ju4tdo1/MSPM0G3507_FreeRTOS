@@ -94,6 +94,8 @@
   ..\keil\USER\Module\Board_Driver\encoder.h \
   ..\keil\USER\Module\Board_Driver\Rec_usart.h USER\Math\pid.h \
   ..\keil\USER\Module\Board_Driver\speed_ctrl.h \
-  USER\Module\Board_Device\Jy62.h USER\Module\Board_Driver\UART1_JY62.h \
+  ..\keil\USER\Module\Board_Device\Key.h \
+  USER\Module\Board_Driver\encoder.h USER\Module\Board_Device\Jy62.h \
+  USER\Module\Board_Driver\UART1_JY62.h \
   FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\gyro.h \
   ..\keil\USER\Module\Board_Driver\Line_cal.h
