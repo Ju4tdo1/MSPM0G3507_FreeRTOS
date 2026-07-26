@@ -3,7 +3,7 @@
 <title>Static Call Graph - [.\Objects\empty_LP_MSPM0G3507_nortos_keil.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image .\Objects\empty_LP_MSPM0G3507_nortos_keil.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6230001: Last Updated: Sat Jul 25 21:52:12 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6230001: Last Updated: Sat Jul 25 22:50:35 2026
 <BR><P>
 <H3>Maximum Stack Usage =        568 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -612,8 +612,7 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[58]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;pid_mode_switch
 <LI><a href="#[59]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_set_pwm
 </UL>
-<BR>[Called By]<UL><LI><a href="#[74]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Gyro_Straight_cm
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fast_turn
+<BR>[Called By]<UL><LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fast_turn
 <LI><a href="#[28]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTASKTask
 </UL>
 
@@ -740,15 +739,14 @@ Global Symbols
 <LI><a href="#[27]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vGANVTask
 </UL>
 
-<P><STRONG><a name="[74]"></a>Gyro_Straight_cm</STRONG> (Thumb, 188 bytes, Stack size 56 bytes, turn.o(.text.Gyro_Straight_cm))
-<BR><BR>[Stack]<UL><LI>Max Depth = 400<LI>Call Chain = Gyro_Straight_cm &rArr; CarBrake &rArr; pid_mode_switch
+<P><STRONG><a name="[74]"></a>Gyro_Straight_cm</STRONG> (Thumb, 176 bytes, Stack size 56 bytes, turn.o(.text.Gyro_Straight_cm))
+<BR><BR>[Stack]<UL><LI>Max Depth = 384<LI>Call Chain = Gyro_Straight_cm &rArr; pid_mode_switch
 </UL>
 <BR>[Calls]<UL><LI><a href="#[75]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_fcmpeq
 <LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_fcmpgt
 <LI><a href="#[7a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_fcmplt
 <LI><a href="#[37]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_fsub
 <LI><a href="#[77]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;encoder_clear
-<LI><a href="#[57]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;CarBrake
 <LI><a href="#[58]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;pid_mode_switch
 <LI><a href="#[79]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_fmul
 <LI><a href="#[72]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
@@ -1260,7 +1258,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[91]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;No_Mcu_Ganv_Sensor_Task_Without_tick
 </UL>
 
-<P><STRONG><a name="[129]"></a>pid_init</STRONG> (Thumb, 104 bytes, Stack size 16 bytes, motor.o(.text.pid_init))
+<P><STRONG><a name="[129]"></a>pid_init</STRONG> (Thumb, 112 bytes, Stack size 16 bytes, motor.o(.text.pid_init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = pid_init
 </UL>
 <BR>[Called By]<UL><LI><a href="#[23]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vLedBlinkTask
@@ -1873,8 +1871,8 @@ Local Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> empty.o(.text.main)
 </UL>
-<P><STRONG><a name="[28]"></a>vTASKTask</STRONG> (Thumb, 264 bytes, Stack size 24 bytes, empty.o(.text.vTASKTask))
-<BR><BR>[Stack]<UL><LI>Max Depth = 424<LI>Call Chain = vTASKTask &rArr; Gyro_Straight_cm &rArr; CarBrake &rArr; pid_mode_switch
+<P><STRONG><a name="[28]"></a>vTASKTask</STRONG> (Thumb, 280 bytes, Stack size 24 bytes, empty.o(.text.vTASKTask))
+<BR><BR>[Stack]<UL><LI>Max Depth = 408<LI>Call Chain = vTASKTask &rArr; Gyro_Straight_cm &rArr; pid_mode_switch
 </UL>
 <BR>[Calls]<UL><LI><a href="#[74]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Gyro_Straight_cm
 <LI><a href="#[57]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;CarBrake

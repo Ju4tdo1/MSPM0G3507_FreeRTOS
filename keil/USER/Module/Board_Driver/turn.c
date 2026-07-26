@@ -113,7 +113,7 @@ uint8_t Turn_Angle(float Angle)
 	motor_all.Rspeed = GTspeed;
 
 	// 角度误差小 且 PID 输出速度也自然降到很低 → 才算真正完成
-	if (fabsf(angle_err) < 1 && fabsf(GTspeed) < 15)
+	if (fabsf(angle_err) < 2 && fabsf(GTspeed) < 15)
 	{
 		motor_all.Lspeed = motor_all.Rspeed = 0;
 		gyroT_pid.integral = 0;
@@ -257,8 +257,8 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
 			vTaskDelay(pdMS_TO_TICKS(2));
     }
 
-    CarBrake();        // 停车并清空目标
-     vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
+//    CarBrake();        // 停车并清空目标
+//     vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
 }
 
 

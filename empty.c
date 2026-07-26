@@ -406,7 +406,7 @@ static void vTASKTask(void *pvParameters)
 				vTaskDelay(pdMS_TO_TICKS(500));
 				if((Digtal != 255)&& test_flag==0 )  //防止上电就动
 				{
-					motor_all.Cspeed = -15 ;
+					motor_all.Cspeed = -20 ;
 					pid_mode_switch(is_Line);
 					test_flag = 1;
 				}
@@ -422,7 +422,7 @@ static void vTASKTask(void *pvParameters)
 		{
 //				vTaskDelay(pdMS_TO_TICKS(1000));
 
-			fast_turn(-40);
+			fast_turn(-38);
 
 //				TASK_Mode += 5;
 //				CarBrake();
@@ -449,29 +449,35 @@ static void vTASKTask(void *pvParameters)
 			
 			if(TASK_Mode == 2)
 			{
-				Gyro_Straight_cm(-175,-20,0);
+				Gyro_Straight_cm(-170,-20,0);
 				TASK_Mode += 1;
 			}
 		
 			if(TASK_Mode == 3)
 			{
-				printf("mode=3");
-				printf("%d",Digtal);
+					CarBrake();        // 停车并清空目标
+				printf("mode=3\r\n");
+				printf("%d\r\n",Digtal);
 				if(Digtal != 255)
 				{
-					motor_all.Cspeed = -15 ;
+					CarBrake();        // 停车并清空目标
+					vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
+					motor_all.Cspeed = -20 ;
 					pid_mode_switch(is_Line);
 					TASK_Mode += 1;
+
 				}
-				else
-				{
-					Gyro_Straight_cm(-5,20,0);
-				}
+//				else
+//				{
+//					Gyro_Straight_cm(-5,20,0);
+//					
+//				}
 			}
 			
-						if(TASK_Mode == 3)
+				if(TASK_Mode == 4)
 			{
-				
+					vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
+				printf("%d\r\n",Digtal);
 			}
 
         vTaskDelay(pdMS_TO_TICKS(5));
