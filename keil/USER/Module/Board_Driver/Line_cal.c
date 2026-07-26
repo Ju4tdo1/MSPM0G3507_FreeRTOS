@@ -499,7 +499,7 @@ float Line_cal_get_selected_position(void)
 
 void Line_select_pid_param(void)
 {
-        uint8_t speed = abs(motor_all.Cspeed);
+        uint8_t speed = fabs(motor_all.Cspeed);
 		if(speed>=15 && speed <20)
 		{
 			line_pid_param.kp = 6;

@@ -103,24 +103,26 @@ void pid_init(void){
 //	line_pid_param.outputMax = 700;
 
 //speed =20
-	line_pid_param.kp = 2.5;
-	line_pid_param.ki = -500;
-	line_pid_param.kd = 0.1;
+	line_pid_param.kp = 5;
+	line_pid_param.ki = 0.1;
+	line_pid_param.kd = 0.2;
 	line_pid_param.differential_filterK=1;
 	line_pid_param.outputMax = 100;
+	line_pid_param.outputMin = -100;
 
-
-	gyroG_pid_param.kp=-1;
+	gyroG_pid_param.kp=-0.17;
 	gyroG_pid_param.ki=0;
 	gyroG_pid_param.kd=0;
 	gyroG_pid_param.differential_filterK =1;
 	gyroG_pid_param.outputMax=2000;
-	
+	gyroG_pid_param.outputMin=-2000;	
+
+
 	gyroT_pid_param.kp = 0.03;
-	gyroT_pid_param.ki = 0.005;
-	gyroT_pid_param.kd = 0;
-	gyroT_pid_param.outputMax = 300;
-	gyroT_pid_param.outputMin = -300;
+	gyroT_pid_param.ki = 0.006 ;
+	gyroT_pid_param.kd = 3;
+	gyroT_pid_param.outputMax = 1000;
+	gyroT_pid_param.outputMin = -1000;
 	gyroT_pid_param.differential_filterK = 1;
 	
 }

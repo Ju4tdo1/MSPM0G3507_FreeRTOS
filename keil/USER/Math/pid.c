@@ -61,10 +61,10 @@ float positional_PID (struct P_pid_obj *obj, struct PID_param *pid)
 		obj->integral += obj->bias;
 	}
 	
-	if(obj->integral>1500)
-		obj->integral =1500;
-	if(obj->integral<-1500)
-		obj->integral=-1500;
+	if(obj->integral>2000)
+		obj->integral =2000;
+	if(obj->integral<-2000)
+		obj->integral=-2000;
 	
 	//Î¢·ÖÏîµÍÍ¨ÂË²¨
 	differential = (obj->bias - obj->last_bias) * pid->differential_filterK + 

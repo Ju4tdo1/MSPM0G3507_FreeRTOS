@@ -113,7 +113,7 @@ uint8_t Turn_Angle(float Angle)
 	motor_all.Rspeed = GTspeed;
 
 	// 角度误差小 且 PID 输出速度也自然降到很低 → 才算真正完成
-	if (fabsf(angle_err) < 2 && fabsf(GTspeed) < 15)
+	if (fabsf(angle_err) < 1 && fabsf(GTspeed) < 15)
 	{
 		motor_all.Lspeed = motor_all.Rspeed = 0;
 		gyroT_pid.integral = 0;
@@ -238,7 +238,12 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
     {
 //			if(Turn_Check == 1) {break;}//表示应该转弯了
 //			if(Light_key[0].mode ==3){Light_Key_Start =0;break;}
-
+			if(Digtal!=255)
+			{
+				break;
+			}
+			
+			
 //        // 剩余路程（>=0）
         float traveled = fabsf(motor_all.Distance - start);
         if (traveled >= fabsf(cm)) break;
@@ -253,12 +258,12 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
 //            if (slow < 8.0f) slow = 8.0f;      // 低速下限，防止转矩太小
 //            motor_all.Gspeed = dir * slow;
 //        }
-
+			
 			vTaskDelay(pdMS_TO_TICKS(2));
     }
 
-//    CarBrake();        // 停车并清空目标
-//     vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
+    CarBrake();        // 停车并清空目标
+     vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
 }
 
 
@@ -268,7 +273,7 @@ void fast_turn(float target_angle)
     CarBrake();
     motor_pid_clear();
     pid_mode_switch(is_Turn);
-    float target = getAngleZ() + target_angle;
+    float target = target_angle;
     int count = 0;
     while(count < 50)
     {

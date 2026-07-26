@@ -327,7 +327,7 @@ static void vPrintTask(void *pvParameters)
                 }
             
 
-					vTaskDelay(pdMS_TO_TICKS(5));
+					vTaskDelay(pdMS_TO_TICKS(10));
 
         }
 
@@ -347,7 +347,7 @@ static void JY62_QueueReceiveTask(void *pvParameters)
 //				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n",imu.roll, imu.pitch,imu.yaw);
 //				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);
 //			printf("%.2f,%.2f,%.2f\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);  //vofa+格式
-				vTaskDelay(pdMS_TO_TICKS(5));     
+				vTaskDelay(pdMS_TO_TICKS(10));     
     }
 }
 
@@ -389,41 +389,57 @@ static void vGANVTask(void *pvParameters)
 //				printf("recv: %s\r\n", (char *)rx_buff);
 //				memset(rx_buff,0,256);
 //				}
-        vTaskDelay(pdMS_TO_TICKS(10));    //延时时间不要太长
+//        vTaskDelay(pdMS_TO_TICKS(10));    //延时时间不要太长
     }
 }
 
-
+float bais_yaw = 0;
 static void vTASKTask(void *pvParameters)
 {
 	uint8_t test_flag=0;
 	(void)pvParameters;
+	vTaskDelay(pdMS_TO_TICKS(500));
+	bais_yaw = getAngleZ();
+	vTaskDelay(pdMS_TO_TICKS(500));
 
     for (;;)
     {
 			if(TASK_Mode == 0)
 			{
-				vTaskDelay(pdMS_TO_TICKS(500));
+//				vTaskDelay(pdMS_TO_TICKS(500));
 				if((Digtal != 255)&& test_flag==0 )  //防止上电就动
 				{
-					motor_all.Cspeed = -20 ;
+					motor_all.Cspeed = -10 ;
 					pid_mode_switch(is_Line);
+					vTaskDelay(pdMS_TO_TICKS(1500));
+					motor_all.Cspeed = -15;
+					vTaskDelay(pdMS_TO_TICKS(1000));					
+					motor_all.Cspeed = -20;
 					test_flag = 1;
+					motor_all.Distance =0;
 				}
-//				printf("%d",Digtal);
-				if(test_flag==1 && Digtal == 255)
+//				printf("%d\r\n",(int)motor_all.Distance);
+				if(	fabs(motor_all.Distance) >150)
 				{
-					TASK_Mode=1;
-					printf("mode=1");
+					if(test_flag==1 && Digtal == 255)
+					{
+						
+						TASK_Mode=1;
+						printf("mode=1");
+						test_flag =0;
+						vTaskDelay(pdMS_TO_TICKS(100));
+					}
 				}
+
 			}
 
 		if(TASK_Mode == 1)
 		{
 //				vTaskDelay(pdMS_TO_TICKS(1000));
 
-			fast_turn(-38);
+//			fast_turn(45);
 
+			fast_turn(bais_yaw+180.0f-40);			
 //				TASK_Mode += 5;
 //				CarBrake();
 
@@ -449,24 +465,41 @@ static void vTASKTask(void *pvParameters)
 			
 			if(TASK_Mode == 2)
 			{
-				Gyro_Straight_cm(-170,-20,0);
+				Gyro_Straight_cm(-175,-20,0);
+				fast_turn(bais_yaw+180.0f+5);		
+				Gyro_Straight_cm(-40,-20,0);
 				TASK_Mode += 1;
 			}
 		
 			if(TASK_Mode == 3)
 			{
-					CarBrake();        // 停车并清空目标
-				printf("mode=3\r\n");
 				printf("%d\r\n",Digtal);
-				if(Digtal != 255)
+				if(Digtal != 255 && test_flag==0)
 				{
 					CarBrake();        // 停车并清空目标
 					vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
-					motor_all.Cspeed = -20 ;
+					motor_all.Cspeed = -10 ;
 					pid_mode_switch(is_Line);
-					TASK_Mode += 1;
-
+					vTaskDelay(pdMS_TO_TICKS(1500));
+					motor_all.Cspeed = -15;
+					vTaskDelay(pdMS_TO_TICKS(1000));					
+					motor_all.Cspeed = -20;
+					test_flag =1;
+				printf("mode=3\r\n");
+					motor_all.Distance =0;
 				}
+				
+				if(	fabs (motor_all.Distance) >150)
+				{
+					if(Digtal == 255 && test_flag)
+					{
+					printf("mode=4\r\n");
+						TASK_Mode += 1;
+						test_flag =0;
+						vTaskDelay(pdMS_TO_TICKS(100));
+					}
+				}
+
 //				else
 //				{
 //					Gyro_Straight_cm(-5,20,0);
@@ -474,14 +507,30 @@ static void vTASKTask(void *pvParameters)
 //				}
 			}
 			
-				if(TASK_Mode == 4)
+			if(TASK_Mode == 4)
 			{
-					vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
-				printf("%d\r\n",Digtal);
+				if(Digtal == 255)
+				{
+//					fast_turn(47);		
+					fast_turn(bais_yaw+39);		
+					
+					CarBrake();
+					TASK_Mode += 1;
+				}
 			}
-
-        vTaskDelay(pdMS_TO_TICKS(5));
+			
+			if(TASK_Mode == 5)
+			{
+				Gyro_Straight_cm(-180,-20,0);
+				fast_turn(bais_yaw-5);		
+				Gyro_Straight_cm(-15,-20,0);
+				TASK_Mode += 1;
+				TASK_Mode = 0;
+			}
+			
+      vTaskDelay(pdMS_TO_TICKS(10));
     }
+
 
 }
 
