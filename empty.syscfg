@@ -91,11 +91,13 @@ GPIO1.associatedPins[1].$name             = "KEY3";
 GPIO1.associatedPins[1].direction         = "INPUT";
 GPIO1.associatedPins[1].ioStructure       = "SD";
 GPIO1.associatedPins[1].assignedPort      = "PORTA";
+GPIO1.associatedPins[1].internalResistor  = "PULL_UP";
 GPIO1.associatedPins[1].pin.$assign       = "PA29";
 GPIO1.associatedPins[2].$name             = "KEY4";
 GPIO1.associatedPins[2].direction         = "INPUT";
 GPIO1.associatedPins[2].ioStructure       = "SD";
 GPIO1.associatedPins[2].assignedPort      = "PORTA";
+GPIO1.associatedPins[2].internalResistor  = "PULL_UP";
 GPIO1.associatedPins[2].pin.$assign       = "PA7";
 
 GPIO2.$name                              = "LED";

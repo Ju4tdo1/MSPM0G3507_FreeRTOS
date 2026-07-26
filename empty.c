@@ -197,7 +197,10 @@ static void vLedBlinkTask(void *pvParameters)
 	/* 无限循环 */
     for (;;)
     {
-//			if(key[0].single_flag == 1)
+			if(key[2].mode == 1)
+			{
+				key[2].mode = 0;
+			}
 				board_led_toggle();
         /* 延时500ms */
         vTaskDelay(pdMS_TO_TICKS(1000));

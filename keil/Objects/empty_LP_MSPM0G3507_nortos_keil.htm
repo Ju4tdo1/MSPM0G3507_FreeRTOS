@@ -3,7 +3,7 @@
 <title>Static Call Graph - [.\Objects\empty_LP_MSPM0G3507_nortos_keil.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image .\Objects\empty_LP_MSPM0G3507_nortos_keil.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6230001: Last Updated: Sun Jul 26 21:42:14 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6230001: Last Updated: Sun Jul 26 22:24:49 2026
 <BR><P>
 <H3>Maximum Stack Usage =        576 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -1206,11 +1206,10 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[24]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPrintTask
 </UL>
 
-<P><STRONG><a name="[f5]"></a>key_scan</STRONG> (Thumb, 420 bytes, Stack size 40 bytes, key.o(.text.key_scan))
-<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = key_scan &rArr; printf
+<P><STRONG><a name="[f5]"></a>key_scan</STRONG> (Thumb, 280 bytes, Stack size 16 bytes, key.o(.text.key_scan))
+<BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = key_scan &rArr; DL_GPIO_readPins
 </UL>
 <BR>[Calls]<UL><LI><a href="#[f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DL_GPIO_readPins
-<LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;printf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[24]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPrintTask
 </UL>
@@ -1785,7 +1784,6 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = printf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[95]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_DataProcess
-<LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;key_scan
 <LI><a href="#[28]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTASKTask
 </UL>
 
@@ -1824,7 +1822,7 @@ Global Symbols
 <H3>
 Local Symbols
 </H3>
-<P><STRONG><a name="[23]"></a>vLedBlinkTask</STRONG> (Thumb, 48 bytes, Stack size 16 bytes, empty.o(.text.vLedBlinkTask))
+<P><STRONG><a name="[23]"></a>vLedBlinkTask</STRONG> (Thumb, 64 bytes, Stack size 16 bytes, empty.o(.text.vLedBlinkTask))
 <BR><BR>[Stack]<UL><LI>Max Depth = 100<LI>Call Chain = vLedBlinkTask &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick &rArr; vListInsertEnd
 </UL>
 <BR>[Calls]<UL><LI><a href="#[72]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
