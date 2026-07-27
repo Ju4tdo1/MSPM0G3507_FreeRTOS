@@ -51,7 +51,7 @@
 #include "UART1_JY62.h"
 #include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
 #include "keil/USER/Module/Board_Driver/Line_cal.h"
-
+#include "keil/USER/Module/Board_Driver/run_work.h"
 
 /* 定义任务栈大小和优先级 */
 #define LED_TASK_STACK_SIZE      256
@@ -89,7 +89,7 @@ static void JY62_QueueSendTask(void *pvParameters);
 static void vTASKTask(void *pvParameters);
 
 //变量定义
-unsigned char TASK_Mode = 10;
+//unsigned char TASK_Mode = 10;
 
 int main(void)
 {
@@ -197,10 +197,6 @@ static void vLedBlinkTask(void *pvParameters)
 	/* 无限循环 */
     for (;;)
     {
-			if(key[2].mode == 1)
-			{
-				key[2].mode = 0;
-			}
 				board_led_toggle();
         /* 延时500ms */
         vTaskDelay(pdMS_TO_TICKS(1000));
@@ -244,13 +240,10 @@ static void vPrintTask(void *pvParameters)
     /* 无限循环 */
     for (;;)
     {
-        encoder_speed_timer++;
-				encoder_count_timer++;
-				key_timer++;			
 			
-				key_scan();
 				Rec_data();
-
+				key_scan();
+			
 			
         if(encoder_count_timer>=4){
 		    encoder_update();
@@ -260,6 +253,11 @@ static void vPrintTask(void *pvParameters)
                                         + (float)(Right_encoder.count*1 ) ) / 2.0f;
                 //轮径4.8cm
         motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
+
+
+        encoder_speed_timer++;
+				encoder_count_timer++;
+				key_timer++;
 
         if(encoder_speed_timer>=4){
 		    Update_Encoder_Speed();
@@ -403,7 +401,7 @@ static void vGANVTask(void *pvParameters)
 float bais_yaw = 0;
 static void vTASKTask(void *pvParameters)
 {
-	uint8_t test_flag=0;
+//	uint8_t test_flag=0;
 	(void)pvParameters;
 	vTaskDelay(pdMS_TO_TICKS(500));
 	bais_yaw = getAngleZ();
@@ -411,130 +409,10 @@ static void vTASKTask(void *pvParameters)
 
     for (;;)
     {
-			if(TASK_Mode == 0)
+			if(key[2].mode == 1)
 			{
-//				vTaskDelay(pdMS_TO_TICKS(500));
-				if((Digtal != 255)&& test_flag==0 )  //防止上电就动
-				{
-					motor_all.Cspeed = -10 ;
-					pid_mode_switch(is_Line);
-					vTaskDelay(pdMS_TO_TICKS(1500));
-					motor_all.Cspeed = -15;
-					vTaskDelay(pdMS_TO_TICKS(1000));					
-					motor_all.Cspeed = -20;
-					test_flag = 1;
-					motor_all.Distance =0;
-				}
-//				printf("%d\r\n",(int)motor_all.Distance);
-				if(	fabs(motor_all.Distance) >150)
-				{
-					if(test_flag==1 && Digtal == 255)
-					{
-						
-						TASK_Mode=1;
-						printf("mode=1");
-						test_flag =0;
-						vTaskDelay(pdMS_TO_TICKS(100));
-					}
-				}
-
+				work_2();
 			}
-
-		if(TASK_Mode == 1)
-		{
-//				vTaskDelay(pdMS_TO_TICKS(1000));
-
-//			fast_turn(45);
-
-			fast_turn(bais_yaw+180.0f-40);			
-//				TASK_Mode += 5;
-//				CarBrake();
-
-
-			
-//				float Angle =0;
-//				pid_mode_switch(is_Gyro);  //进入自平衡模式
-//				angle.AngleG=87+getAngleZ();  //要转多少角度
-//				motor_all.Gspeed =3;
-//				Angle =fabs(need2turn(angle.AngleG,getAngleZ()));  //记录当前角度与所要转角度的差值
-//				while(Angle>2)
-//				{		
-//					 vTaskDelay(pdMS_TO_TICKS(2));	
-//					Angle=fabs(need2turn(angle.AngleG,getAngleZ()));//实时更新角度差
-////					printf("Angle%d\n",(int)Angle);
-//					
-//				}	
-					TASK_Mode += 1;
-				CarBrake();
-				
-			}
-		 
-			
-			if(TASK_Mode == 2)
-			{
-				Gyro_Straight_cm(-175,-20,0);
-				fast_turn(bais_yaw+180.0f+5);		
-				Gyro_Straight_cm(-40,-20,0);
-				TASK_Mode += 1;
-			}
-		
-			if(TASK_Mode == 3)
-			{
-				printf("%d\r\n",Digtal);
-				if(Digtal != 255 && test_flag==0)
-				{
-					CarBrake();        // 停车并清空目标
-					vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
-					motor_all.Cspeed = -10 ;
-					pid_mode_switch(is_Line);
-					vTaskDelay(pdMS_TO_TICKS(1500));
-					motor_all.Cspeed = -15;
-					vTaskDelay(pdMS_TO_TICKS(1000));					
-					motor_all.Cspeed = -20;
-					test_flag =1;
-				printf("mode=3\r\n");
-					motor_all.Distance =0;
-				}
-				
-				if(	fabs (motor_all.Distance) >150)
-				{
-					if(Digtal == 255 && test_flag)
-					{
-					printf("mode=4\r\n");
-						TASK_Mode += 1;
-						test_flag =0;
-						vTaskDelay(pdMS_TO_TICKS(100));
-					}
-				}
-
-//				else
-//				{
-//					Gyro_Straight_cm(-5,20,0);
-//					
-//				}
-			}
-			
-			if(TASK_Mode == 4)
-			{
-				if(Digtal == 255)
-				{
-//					fast_turn(47);		
-					fast_turn(bais_yaw+39);		
-					
-					CarBrake();
-					TASK_Mode += 1;
-				}
-			}
-			
-			if(TASK_Mode == 5)
-			{
-				Gyro_Straight_cm(-180,-20,0);
-				fast_turn(bais_yaw-5);		
-				Gyro_Straight_cm(-15,-20,0);
-				TASK_Mode += 1;
-				TASK_Mode = 0;
-			}
-			
       vTaskDelay(pdMS_TO_TICKS(10));
     }
 

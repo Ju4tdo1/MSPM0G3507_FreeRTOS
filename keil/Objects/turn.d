@@ -86,4 +86,8 @@
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
   USER\Module\Board_Driver\..\..\Math\..\..\..\ti_msp_dl_config.h \
-  USER\Module\Board_Driver\encoder.h
+  USER\Module\Board_Driver\encoder.h USER\Module\Board_Driver\run_work.h \
+  USER\Module\Board_Driver\Rec_usart.h USER\Math\pid.h \
+  USER\Module\Board_Device\Key.h USER\Module\Board_Device\Jy62.h \
+  USER\Module\Board_Driver\UART1_JY62.h \
+  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\Line_cal.h

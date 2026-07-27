@@ -17,6 +17,7 @@
 ".\objects\uart1_jy62.o"
 ".\objects\line_cal.o"
 ".\objects\key.o"
+".\objects\run_work.o"
 ".\objects\croutine.o"
 ".\objects\event_groups.o"
 ".\objects\list.o"

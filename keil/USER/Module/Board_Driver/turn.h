@@ -6,6 +6,8 @@
 #include "../../Math/pid.h"
 #include "motor.h"
 #include "encoder.h"
+#include "run_work.h"
+
 
 struct Angle {
 	float AngleT;
@@ -13,6 +15,9 @@ struct Angle {
 	float AngleCG;
 };
 extern volatile struct Angle angle;
+extern float last_err_1 ;
+extern float last_err_2 ;
+
 
 float need2turn(float nowangle,float targetangle);
 void mpuZreset(float sensorangle ,float referangle);

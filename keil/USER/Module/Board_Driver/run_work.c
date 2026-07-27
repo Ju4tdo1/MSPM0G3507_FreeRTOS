@@ -1,0 +1,263 @@
+#include "run_work.h"
+
+volatile	uint8_t work_1_mode =0;
+volatile	uint8_t test_flag=0;
+
+void work_1(void)
+{
+			if(work_1_mode == 0)
+			{
+//				vTaskDelay(pdMS_TO_TICKS(500));
+				if((Digtal != 255)&& test_flag==0 )  //防止上电就动
+				{
+					motor_all.Cspeed = -10 ;
+					pid_mode_switch(is_Line);
+					vTaskDelay(pdMS_TO_TICKS(1500));
+					motor_all.Cspeed = -15;
+					vTaskDelay(pdMS_TO_TICKS(1000));					
+					motor_all.Cspeed = -20;
+					test_flag = 1;
+					motor_all.Distance =0;
+				}
+				printf("%d\r\n",(int)motor_all.Distance);
+				if(	fabs(motor_all.Distance) >100)
+				{
+					if(test_flag==1 && Digtal == 255)
+					{
+						
+						work_1_mode=1;
+						printf("mode=1");
+						test_flag =0;
+						vTaskDelay(pdMS_TO_TICKS(100));
+					}
+				}
+
+			}
+
+		if(work_1_mode == 1)
+		{
+//				vTaskDelay(pdMS_TO_TICKS(1000));
+
+//			fast_turn(45);
+
+			fast_turn(bais_yaw+180.0f-40);			
+//				work_1_mode += 5;
+//				CarBrake();
+
+
+			
+//				float Angle =0;
+//				pid_mode_switch(is_Gyro);  //进入自平衡模式
+//				angle.AngleG=87+getAngleZ();  //要转多少角度
+//				motor_all.Gspeed =3;
+//				Angle =fabs(need2turn(angle.AngleG,getAngleZ()));  //记录当前角度与所要转角度的差值
+//				while(Angle>2)
+//				{		
+//					 vTaskDelay(pdMS_TO_TICKS(2));	
+//					Angle=fabs(need2turn(angle.AngleG,getAngleZ()));//实时更新角度差
+////					printf("Angle%d\n",(int)Angle);
+//					
+//				}	
+					work_1_mode += 1;
+				CarBrake();
+				
+			}
+		 
+			
+			if(work_1_mode == 2)
+			{
+				Gyro_Straight_cm(-175,-20,0);
+				fast_turn(bais_yaw+180.0f+5);		
+				Gyro_Straight_cm(-40,-20,0);
+				work_1_mode += 1;
+			}
+		
+			if(work_1_mode == 3)
+			{
+				printf("%d\r\n",Digtal);
+				if(Digtal != 255 && test_flag==0)
+				{
+					CarBrake();        // 停车并清空目标
+					vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
+					motor_all.Cspeed = -10 ;
+					pid_mode_switch(is_Line);
+					vTaskDelay(pdMS_TO_TICKS(1500));
+					motor_all.Cspeed = -15;
+					vTaskDelay(pdMS_TO_TICKS(1000));					
+					motor_all.Cspeed = -20;
+					test_flag =1;
+				printf("mode=3\r\n");
+					motor_all.Distance =0;
+				}
+				
+				if(	fabs (motor_all.Distance) >100)
+				{
+					if(Digtal == 255 && test_flag)
+					{
+					printf("mode=4\r\n");
+						work_1_mode += 1;
+						test_flag =0;
+						vTaskDelay(pdMS_TO_TICKS(100));
+					}
+				}
+
+//				else
+//				{
+//					Gyro_Straight_cm(-5,20,0);
+//					
+//				}
+			}
+			
+			if(work_1_mode == 4)
+			{
+				if(Digtal == 255)
+				{
+//					fast_turn(47);		
+					fast_turn(bais_yaw+39);		
+					
+					CarBrake();
+					work_1_mode += 1;
+				}
+			}
+			
+			if(work_1_mode == 5)
+			{
+				Gyro_Straight_cm(-180,-20,0);
+				fast_turn(bais_yaw-5);		
+				Gyro_Straight_cm(-15,-20,0);
+				work_1_mode += 1;
+				work_1_mode = 0;
+			}
+
+}
+
+
+volatile	uint8_t work_2_mode =0;
+volatile	uint8_t test_flag_2=0;
+void work_2(void)
+{
+	
+			if(work_2_mode == 0)
+			{
+				printf("bais_yaw:%.2f\r\n",bais_yaw);
+//				vTaskDelay(pdMS_TO_TICKS(500));
+				if((Digtal != 255)&& test_flag_2==0 )  //防止上电就动
+				{
+					motor_all.Cspeed = -10 ;
+					pid_mode_switch(is_Line);
+					vTaskDelay(pdMS_TO_TICKS(1500));
+					motor_all.Cspeed = -15;
+					vTaskDelay(pdMS_TO_TICKS(1000));					
+					motor_all.Cspeed = -20;
+					test_flag_2 = 1;
+					motor_all.Distance =0;
+				}
+				printf("%d\r\n",(int)motor_all.Distance);
+				if(	fabs(motor_all.Distance) >100)
+				{
+					if(test_flag_2==1 && Digtal == 255)
+					{
+						
+						work_2_mode=1;
+						printf("mode=1");
+						test_flag_2 =0;
+						vTaskDelay(pdMS_TO_TICKS(500));
+					}
+				}
+
+			}
+
+		if(work_2_mode == 1)
+		{
+//				vTaskDelay(pdMS_TO_TICKS(1000));
+
+//			fast_turn(45);
+
+			fast_turn(bais_yaw+180.0f-36.0f-last_err_1*1);
+					printf("%.2f\r\n",getAngleZ());
+//				work_1_mode += 5;
+//				CarBrake();
+
+
+			
+//				float Angle =0;
+//				pid_mode_switch(is_Gyro);  //进入自平衡模式
+//				angle.AngleG=87+getAngleZ();  //要转多少角度
+//				motor_all.Gspeed =3;
+//				Angle =fabs(need2turn(angle.AngleG,getAngleZ()));  //记录当前角度与所要转角度的差值
+//				while(Angle>2)
+//				{		
+//					 vTaskDelay(pdMS_TO_TICKS(2));	
+//					Angle=fabs(need2turn(angle.AngleG,getAngleZ()));//实时更新角度差
+////					printf("Angle%d\n",(int)Angle);
+//					
+//				}	
+					work_2_mode += 1;
+				CarBrake();
+				
+			}
+		 
+			
+			if(work_2_mode == 2)
+			{
+				Gyro_Straight_cm(-190,-20,0);
+//				fast_turn(bais_yaw+180.0f+5);		
+//				Gyro_Straight_cm(-40,-20,0);
+				work_2_mode += 1;
+			}
+		
+			if(work_2_mode == 3)
+			{
+				printf("%d\r\n",Digtal);
+				if(Digtal != 255 && test_flag_2==0)
+				{
+					CarBrake();        // 停车并清空目标
+					vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
+					motor_all.Cspeed = -10 ;
+					pid_mode_switch(is_Line);
+					vTaskDelay(pdMS_TO_TICKS(1500));
+					motor_all.Cspeed = -15;
+					vTaskDelay(pdMS_TO_TICKS(1000));					
+					motor_all.Cspeed = -20;
+					test_flag_2 =1;
+				printf("mode=3\r\n");
+					motor_all.Distance =0;
+				}
+				
+				if(	fabs (motor_all.Distance) >100)
+				{
+					if(Digtal == 255 && test_flag_2)
+					{
+					printf("mode=4\r\n");
+						work_2_mode += 1;
+						test_flag_2 =0;
+						vTaskDelay(pdMS_TO_TICKS(500));
+					}
+				}
+
+
+			}
+			
+			if(work_2_mode == 4)
+			{
+				if(Digtal == 255)
+				{
+//					fast_turn(47);		
+					fast_turn(bais_yaw+35.5f-last_err_2*1);		
+					printf("%.2f\r\n",getAngleZ());
+					CarBrake();
+					work_2_mode += 1;
+				}
+			}
+			
+			if(work_2_mode == 5)
+			{
+				Gyro_Straight_cm(-185,-20,0);
+//				fast_turn(bais_yaw-5);		
+//				Gyro_Straight_cm(-15,-20,0);
+				work_2_mode = 0;
+			}
+
+}
+
+

@@ -208,7 +208,48 @@ void AdCircle(float speed, float radius)
 	motor_all.Rspeed = speed + radius;
 }
 
+float Gyro_cal_line_err(uint8_t Line)
+{
 
+    uint8_t temp_Digtal = Line;
+    
+    // 黑线位图：bit=1 表示黑线
+    uint8_t black_map = ~temp_Digtal;
+    
+    // 加权质心计算
+    float weighted_sum = 0.0f;
+    float total_weight = 0.0f;
+		float err =0;
+	
+    for (int i = 0; i < 8; i++)
+    {
+			if(i == 3 || i == 4)
+				continue; 
+        if (black_map & (1 << i))
+        {
+            // 权重 = 探头到中心(3.5)的距离 + 0.5（保证中心探头权重不为0）
+            // 探头0/7 → 权重3.5+0.5=4.0，探头3/4 → 权重0.5+0.5=1.0
+            // 边缘权重是中心的 4 倍
+            float weight = fabsf(i - 3.5f) + 0.5f;
+            weighted_sum += weight * i;
+            total_weight += weight;
+        }
+    }
+    
+    float position = (total_weight > 0.0f) 
+                     ? (weighted_sum / total_weight) 
+                     : 3.5f;
+    
+    // 归一化到 [-1, 1]：负=偏左需左转，正=偏右需右转
+    err = (position - 3.5f) / 3.5f;
+    
+		return (err);
+
+
+}
+
+float last_err_1 =0;
+float last_err_2 =0;
 
 void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根据速度只用绝对值
 {
@@ -240,6 +281,12 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
 //			if(Light_key[0].mode ==3){Light_Key_Start =0;break;}
 			if(Digtal!=255)
 			{
+				if(work_2_mode == 2)
+					last_err_1 = Gyro_cal_line_err(Digtal);	
+				if(work_2_mode == 5)
+					last_err_2 = Gyro_cal_line_err(Digtal);	
+
+				
 				break;
 			}
 			
@@ -265,6 +312,70 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
     CarBrake();        // 停车并清空目标
      vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
 }
+
+
+void Gyro_Straight_cm_with_angle(float cm, float speed, float bias_cm,float target_angle)//走直线前要根据速度只用绝对值
+{
+    float start, left, dir;
+
+    if (cm == 0 || speed == 0) return;
+
+
+    // 以target_angle为目标角，走直线
+    angle.AngleG = target_angle;
+
+    // 以编码器平均值为基准的位移闭环
+    encoder_clear();
+		vTaskDelay(pdMS_TO_TICKS(5));
+
+    pid_mode_switch(is_Gyro);
+    dir = (cm > 0) ? 1.0f : -1.0f;
+
+	motor_all.Distance =0;
+    // 记录起点
+    start = motor_all.Distance;
+
+    // 赋予恒定速度前进
+    motor_all.Gspeed = dir * fabsf(speed);
+
+    while (1)
+    {
+//			if(Turn_Check == 1) {break;}//表示应该转弯了
+//			if(Light_key[0].mode ==3){Light_Key_Start =0;break;}
+			if(Digtal!=255)
+			{
+				
+
+				
+				break;
+			}
+			
+			
+//        // 剩余路程（>=0）
+        float traveled = fabsf(motor_all.Distance - start);
+        if (traveled >= fabsf(cm)) break;
+//			printf("%d",(int)motor_all.Distance);
+
+//        left = fabsf(cm) - traveled;
+
+//        // 简单的末端减速：离 bias_cm*2 开始线性减少，防止过冲
+//        if (left < (bias_cm * 2.0f))
+//        {
+//            float slow = (left / (bias_cm * 2.0f)) * fabsf(speed);
+//            if (slow < 8.0f) slow = 8.0f;      // 低速下限，防止转矩太小
+//            motor_all.Gspeed = dir * slow;
+//        }
+			
+			vTaskDelay(pdMS_TO_TICKS(2));
+    }
+
+    CarBrake();        // 停车并清空目标
+     vTaskDelay(pdMS_TO_TICKS(50));   // 机械稳定
+}
+
+
+
+
 
 
 

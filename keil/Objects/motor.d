@@ -76,14 +76,18 @@
   USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\sys.h \
   USER\Module\Board_Driver\gyro.h \
   USER\Module\Board_Driver\..\..\Math\pid.h \
-  USER\Module\Board_Driver\encoder.h \
-  USER\Module\Board_Driver\speed_ctrl.h FreeRTOS\include\FreeRTOS.h \
+  USER\Module\Board_Driver\encoder.h USER\Module\Board_Driver\run_work.h \
+  USER\Module\Board_Driver\Rec_usart.h FreeRTOS\include\FreeRTOS.h \
   ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
   FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
-  FreeRTOS\include\list.h \
+  FreeRTOS\include\list.h USER\Math\pid.h \
+  USER\Module\Board_Driver\speed_ctrl.h \
   USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
   USER\Module\Board_Driver\ADC.h \
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h FreeRTOS\include\semphr.h \
-  FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h
+  FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
+  USER\Module\Board_Device\Key.h USER\Module\Board_Device\Jy62.h \
+  USER\Module\Board_Driver\UART1_JY62.h \
+  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\Line_cal.h
