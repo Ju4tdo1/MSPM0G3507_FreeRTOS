@@ -88,10 +88,10 @@ extern "C" {
 #define motor_PWM_INST_INT_IRQN                                 (TIMA0_INT_IRQn)
 #define motor_PWM_INST_CLK_FREQ                                         10000000
 /* GPIO defines for channel 0 */
-#define GPIO_motor_PWM_C0_PORT                                             GPIOB
-#define GPIO_motor_PWM_C0_PIN                                     DL_GPIO_PIN_14
-#define GPIO_motor_PWM_C0_IOMUX                                  (IOMUX_PINCM31)
-#define GPIO_motor_PWM_C0_IOMUX_FUNC                 IOMUX_PINCM31_PF_TIMA0_CCP0
+#define GPIO_motor_PWM_C0_PORT                                             GPIOA
+#define GPIO_motor_PWM_C0_PIN                                      DL_GPIO_PIN_8
+#define GPIO_motor_PWM_C0_IOMUX                                  (IOMUX_PINCM19)
+#define GPIO_motor_PWM_C0_IOMUX_FUNC                 IOMUX_PINCM19_PF_TIMA0_CCP0
 #define GPIO_motor_PWM_C0_IDX                                DL_TIMER_CC_0_INDEX
 /* GPIO defines for channel 1 */
 #define GPIO_motor_PWM_C1_PORT                                             GPIOB
@@ -149,6 +149,25 @@ extern "C" {
 #define UART_JYIMU_FBRD_40_MHZ_115200_BAUD                                  (45)
 
 
+
+
+/* Defines for SPI_LCD */
+#define SPI_LCD_INST                                                       SPI1
+#define SPI_LCD_INST_IRQHandler                                 SPI1_IRQHandler
+#define SPI_LCD_INST_INT_IRQN                                     SPI1_INT_IRQn
+#define GPIO_SPI_LCD_PICO_PORT                                            GPIOB
+#define GPIO_SPI_LCD_PICO_PIN                                     DL_GPIO_PIN_8
+#define GPIO_SPI_LCD_IOMUX_PICO                                 (IOMUX_PINCM25)
+#define GPIO_SPI_LCD_IOMUX_PICO_FUNC                 IOMUX_PINCM25_PF_SPI1_PICO
+#define GPIO_SPI_LCD_POCI_PORT                                            GPIOB
+#define GPIO_SPI_LCD_POCI_PIN                                     DL_GPIO_PIN_7
+#define GPIO_SPI_LCD_IOMUX_POCI                                 (IOMUX_PINCM24)
+#define GPIO_SPI_LCD_IOMUX_POCI_FUNC                 IOMUX_PINCM24_PF_SPI1_POCI
+/* GPIO configuration for SPI_LCD */
+#define GPIO_SPI_LCD_SCLK_PORT                                            GPIOB
+#define GPIO_SPI_LCD_SCLK_PIN                                     DL_GPIO_PIN_9
+#define GPIO_SPI_LCD_IOMUX_SCLK                                 (IOMUX_PINCM26)
+#define GPIO_SPI_LCD_IOMUX_SCLK_FUNC                 IOMUX_PINCM26_PF_SPI1_SCLK
 
 
 
@@ -243,6 +262,21 @@ extern "C" {
 /* Defines for PIN_2: GPIOB.2 with pinCMx 15 on package pin 50 */
 #define Gray_Address_PIN_2_PIN                                   (DL_GPIO_PIN_2)
 #define Gray_Address_PIN_2_IOMUX                                 (IOMUX_PINCM15)
+/* Port definition for Pin Group LCD */
+#define LCD_PORT                                                         (GPIOB)
+
+/* Defines for RES: GPIOB.10 with pinCMx 27 on package pin 62 */
+#define LCD_RES_PIN                                             (DL_GPIO_PIN_10)
+#define LCD_RES_IOMUX                                            (IOMUX_PINCM27)
+/* Defines for DC: GPIOB.11 with pinCMx 28 on package pin 63 */
+#define LCD_DC_PIN                                              (DL_GPIO_PIN_11)
+#define LCD_DC_IOMUX                                             (IOMUX_PINCM28)
+/* Defines for CS: GPIOB.14 with pinCMx 31 on package pin 2 */
+#define LCD_CS_PIN                                              (DL_GPIO_PIN_14)
+#define LCD_CS_IOMUX                                             (IOMUX_PINCM31)
+/* Defines for BLK: GPIOB.26 with pinCMx 57 on package pin 28 */
+#define LCD_BLK_PIN                                             (DL_GPIO_PIN_26)
+#define LCD_BLK_IOMUX                                            (IOMUX_PINCM57)
 
 /* clang-format on */
 
@@ -255,6 +289,7 @@ void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
 void SYSCFG_DL_UART_JYIMU_init(void);
+void SYSCFG_DL_SPI_LCD_init(void);
 void SYSCFG_DL_ADC_VOLTAGE_init(void);
 void SYSCFG_DL_DMA_init(void);
 

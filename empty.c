@@ -52,6 +52,10 @@
 #include "No_Mcu_Ganv_Grayscale_Sensor_Config.h"
 #include "keil/USER/Module/Board_Driver/Line_cal.h"
 #include "keil/USER/Module/Board_Driver/run_work.h"
+#include "lcd.h"
+#include "lcd_init.h"
+#include "pic.h"
+
 
 /* 定义任务栈大小和优先级 */
 #define LED_TASK_STACK_SIZE      256
@@ -59,11 +63,13 @@
 #define JY62_TASK_STACK_SIZE     256
 #define GANV_TASK_STACK_SIZE     256
 #define TASK_TASK_STACK_SIZE     256
+#define LCD_TASK_STACK_SIZE     256
 #define LED_TASK_PRIORITY        0
 #define PRINT_TASK_PRIORITY      0
 #define JY62_TASK_PRIORITY       1
 #define GANV_TASK_PRIORITY       0
 #define TASK_TASK_PRIORITY       1
+#define LCD_TASK_PRIORITY        0
 
 /* 静态任务控制块和栈空间 */
 static StaticTask_t led_task_tcb;
@@ -74,6 +80,8 @@ static StaticTask_t GANV_task_tcb;
 static StackType_t GANV_task_stack[GANV_TASK_STACK_SIZE];
 static StaticTask_t TASK_task_tcb;
 static StackType_t TASK_task_stack[TASK_TASK_STACK_SIZE];
+static StaticTask_t LCD_task_tcb;
+static StackType_t LCD_task_stack[LCD_TASK_STACK_SIZE];
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
@@ -87,6 +95,8 @@ static void JY62_QueueReceiveTask(void *pvParameters);
 static void JY62_QueueSendTask(void *pvParameters);
 
 static void vTASKTask(void *pvParameters);
+
+static void vLCDTask(void *pvParameters);
 
 //变量定义
 //unsigned char TASK_Mode = 10;
@@ -176,6 +186,17 @@ int main(void)
         TASK_TASK_PRIORITY,        /* 优先级 */
         TASK_task_stack,           /* 栈内存 */
         &TASK_task_tcb             /* 任务控制块 */
+    );
+		
+		/* 创建静态任务 - 总任务 */
+    xTaskCreateStatic(
+        vLCDTask,                 /* 任务函数 */
+        "LCDTask",                /* 任务名称 */
+        LCD_TASK_STACK_SIZE,      /* 栈深度 */
+        NULL,                       /* 参数 */
+        LCD_TASK_PRIORITY,        /* 优先级 */
+        LCD_task_stack,           /* 栈内存 */
+        &LCD_task_tcb             /* 任务控制块 */
     );
     
     /* 启动调度器 */
@@ -427,6 +448,25 @@ static void vTASKTask(void *pvParameters)
     }
 
 
+}
+
+static void vLCDTask(void *pvParameters)
+{
+		LCD_Task_Init();
+		float t = 0;
+		for (;;)
+			{
+				LCD_ShowChinese(40,0,(const char *)"中景园电子",RED,WHITE,32,0);
+				LCD_ShowString(10,33,"LCD_W:",RED,WHITE,32,0);
+				LCD_ShowIntNum(106,33,LCD_W,3,RED,WHITE,32);
+				LCD_ShowString(10,66,"LCD_H:",RED,WHITE,32,0);
+				LCD_ShowIntNum(106,66,LCD_H,3,RED,WHITE,32);
+				LCD_ShowFloatNum1(10,99,t,4,RED,WHITE,32);
+				t+=0.11;
+				LCD_ShowPicture(160,95,40,40,gImage_1);
+				vTaskDelay(pdMS_TO_TICKS(10));
+			}
+	
 }
 
 

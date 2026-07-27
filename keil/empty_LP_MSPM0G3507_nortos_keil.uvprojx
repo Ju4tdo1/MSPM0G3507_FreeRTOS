@@ -592,6 +592,51 @@
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Driver\run_work.h</FilePath>
             </File>
+            <File>
+              <FileName>LCD.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\LCD.c</FilePath>
+            </File>
+            <File>
+              <FileName>LCD.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\LCD.h</FilePath>
+            </File>
+            <File>
+              <FileName>lcd_init.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\lcd_init.c</FilePath>
+            </File>
+            <File>
+              <FileName>lcd_init.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\lcd_init.h</FilePath>
+            </File>
+            <File>
+              <FileName>lcdfont.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\lcdfont.h</FilePath>
+            </File>
+            <File>
+              <FileName>pic.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\pic.h</FilePath>
+            </File>
+            <File>
+              <FileName>board.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\board.c</FilePath>
+            </File>
+            <File>
+              <FileName>board.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\board.h</FilePath>
+            </File>
+            <File>
+              <FileName>pic.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\pic.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
