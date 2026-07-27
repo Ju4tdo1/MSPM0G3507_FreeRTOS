@@ -173,7 +173,7 @@ void work_2(void)
 
 //			fast_turn(45);
 
-			fast_turn(bais_yaw+180.0f-36.0f-last_err_1*1);
+			fast_turn(bais_yaw+180.0f-36.0f+last_err_1*1);
 					printf("%.2f\r\n",getAngleZ());
 //				work_1_mode += 5;
 //				CarBrake();
@@ -243,7 +243,7 @@ void work_2(void)
 				if(Digtal == 255)
 				{
 //					fast_turn(47);		
-					fast_turn(bais_yaw+35.5f-last_err_2*1);		
+					fast_turn(bais_yaw+35.0f+last_err_2*1);		
 					printf("%.2f\r\n",getAngleZ());
 					CarBrake();
 					work_2_mode += 1;

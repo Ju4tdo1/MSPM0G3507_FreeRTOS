@@ -110,10 +110,17 @@ void Track_line(float speed)
 
 //	printf("%d\n",(int)Fspeed);
 	
-		if(fabs((Fspeed))>fabs((speed)))
-	{
-		Fspeed = 0.8 * speed;
-	}
+float correction_max = 0.8f * fabsf(speed);
+
+if(Fspeed > correction_max)
+{
+    Fspeed = correction_max;
+}
+else if(Fspeed < -correction_max)
+{
+    Fspeed = -correction_max;
+}
+
 	
 	motor_all.Lspeed = speed+Fspeed;
 	motor_all.Rspeed = speed-Fspeed;
