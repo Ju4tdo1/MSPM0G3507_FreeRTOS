@@ -29,7 +29,9 @@ void key_scan(void)
 			if( DL_GPIO_readPins(KEY_KEY4_PORT,KEY_KEY4_PIN) == KEY_KEY4_PIN)  key[2].pin_sta = 1;
 					else   key[2].pin_sta = 0;
 
-
+		key[0].pin_sta = 1;
+		key[1].pin_sta = 1;
+		
 			for(int i = 0;i<Key_num;i++)
 			{
 //				printf("start:%d\r\n",i);
@@ -64,11 +66,12 @@ void key_scan(void)
 					case 2 :
 					{
 //						printf("%d:%d\r\n", i,key[i].pin_sta);
+//						printf("%d:%d\r\n", i,key[i].long_flag);
 						key[i].long_flag ++;
 						if(key[i].pin_sta == 1)
 						{
 //						printf("%d:%d\r\n", i,key[i].pin_sta);
-							if(key[i].long_flag >70)
+							if(key[i].long_flag >50)
 							{
 								key[i].mode = 2;
 								key[i].single_flag = 0;

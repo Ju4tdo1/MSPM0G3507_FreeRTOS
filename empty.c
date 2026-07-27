@@ -377,9 +377,10 @@ static void vGANVTask(void *pvParameters)
 				No_Mcu_Ganv_Sensor_Task_Without_tick(&sensor);
 				//获取传感器数字量结果(只有当有黑白值传入进去了之后才会有这个值！！)
 				Digtal=Get_Digtal_For_User(&sensor);
-				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
-				printf("recv: %s\r\n", (char *)rx_buff);
-				memset(rx_buff,0,256);
+//				sprintf((char *)rx_buff,"Digtal %d-%d-%d-%d-%d-%d-%d-%d\r\n",(Digtal>>0)&0x01,(Digtal>>1)&0x01,(Digtal>>2)&0x01,(Digtal>>3)&0x01,(Digtal>>4)&0x01,(Digtal>>5)&0x01,(Digtal>>6)&0x01,(Digtal>>7)&0x01);
+//				printf("recv: %s\r\n", (char *)rx_buff);
+//				memset(rx_buff,0,256);
+			
 			
 //				//获取传感器模拟量结果(有黑白值初始化后返回1 没有返回 0)
 //				if(Get_Anolog_Value(&sensor,Anolog)){
@@ -412,8 +413,13 @@ static void vTASKTask(void *pvParameters)
 //			printf("bais%.2f\r\n",bais_yaw);
 			if(key[2].mode == 1)
 			{
-				work_1();
+				work_2();
 			}
+//			if(key[2].mode == 2)
+//			{
+//				Gyro_Straight_cm_to_angle(-50,-20,0,bais_yaw+180+40);	
+//				key[2].mode =0;
+//			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }
 

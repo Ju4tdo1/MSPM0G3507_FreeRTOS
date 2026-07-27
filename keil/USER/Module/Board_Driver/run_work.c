@@ -203,6 +203,8 @@ void work_2(void)
 				Gyro_Straight_cm(-190,-20,0);
 //				fast_turn(bais_yaw+180.0f+5);		
 //				Gyro_Straight_cm(-40,-20,0);
+				if(Digtal==255)
+					Gyro_Straight_cm_to_angle(-80,-20,0,bais_yaw+180+130);				
 				work_2_mode += 1;
 			}
 		
@@ -247,6 +249,7 @@ void work_2(void)
 					printf("%.2f\r\n",getAngleZ());
 					CarBrake();
 					work_2_mode += 1;
+					 return;
 				}
 			}
 			
@@ -255,6 +258,8 @@ void work_2(void)
 				Gyro_Straight_cm(-185,-20,0);
 //				fast_turn(bais_yaw-5);		
 //				Gyro_Straight_cm(-15,-20,0);
+				if(Digtal==255)
+					Gyro_Straight_cm_to_angle(-80,-20,0,bais_yaw-130);
 				work_2_mode = 0;
 			}
 

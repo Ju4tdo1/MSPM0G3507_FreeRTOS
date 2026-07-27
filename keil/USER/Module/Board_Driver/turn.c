@@ -251,7 +251,7 @@ float Gyro_cal_line_err(uint8_t Line)
 float last_err_1 =0;
 float last_err_2 =0;
 
-void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根据速度只用绝对值
+void Gyro_Straight_cm(float cm, float speed, float bias_cm)//由距离决定方向走直线前要根据速度只用绝对值
 {
     float start, left, dir;
 
@@ -314,7 +314,7 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//走直线前要根�
 }
 
 
-void Gyro_Straight_cm_with_angle(float cm, float speed, float bias_cm,float target_angle)//走直线前要根据速度只用绝对值
+void Gyro_Straight_cm_to_angle(float cm, float speed, float bias_cm,float target_angle)//由距离决定方向，速度只用绝对值
 {
     float start, left, dir;
 
@@ -344,8 +344,6 @@ void Gyro_Straight_cm_with_angle(float cm, float speed, float bias_cm,float targ
 //			if(Light_key[0].mode ==3){Light_Key_Start =0;break;}
 			if(Digtal!=255)
 			{
-				
-
 				
 				break;
 			}

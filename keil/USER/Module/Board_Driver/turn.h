@@ -33,6 +33,9 @@ void AdCircle(float speed, float radius);
 void angle_update(void);
 
 void Gyro_Straight_cm(float cm, float speed, float bias_cm);
+void Gyro_Straight_cm_to_angle(float cm, float speed, float bias_cm,float target_angle);
+
+
 uint8_t runWithAngle_Aline(float angle_want,float speed);
 
 void fast_turn(float target_angle);
