@@ -413,7 +413,10 @@ static void vTASKTask(void *pvParameters)
 //			printf("bais%.2f\r\n",bais_yaw);
 			if(key[2].mode == 1)
 			{
-				work_2();
+//				work_2;
+//				work_3();
+//				Gyro_Straight_cm(100,20,0);
+				key[2].mode =0;
 			}
 //			if(key[2].mode == 2)
 //			{

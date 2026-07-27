@@ -96,6 +96,15 @@ void Track_line(float speed)
 //		printf("%d\n",(int)Line_cal_get_error());
 //	line_pid_obj.measure = 0;//Ñ­¼£¼ÆËã
 	
+	
+//	printf("mode:%d bitmap:0x%02X lines:%d pos:%.2f err:%.2f\r\n",
+//       Line_cal_get_mode(),
+//       Line_cal_get_bitmap(),
+//       Line_cal_get_line_count(),
+//       Line_cal_get_selected_position(),
+//       line_pid_obj.measure);
+	
+	
 	Fspeed = positional_PID(&line_pid_obj,&line_pid_param);
 	
 	if (Fspeed>=LINE_SPEED_MAX) 

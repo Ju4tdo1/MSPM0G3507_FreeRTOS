@@ -266,3 +266,22 @@ void work_2(void)
 }
 
 
+
+volatile	uint8_t work_3_mode =0;
+volatile	uint8_t test_flag_3=0;
+void work_3(void)
+{
+	switch(work_3_mode)
+	{
+		case 0:
+			Line_cal_set_mode(LINE_CAL_TRACK_RIGHT);
+			motor_all.Cspeed = -20 ;
+			pid_mode_switch(is_Line);
+			break;
+		
+		case 1:
+			
+			break;
+	
+	}
+}

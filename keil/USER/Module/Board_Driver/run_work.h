@@ -20,5 +20,5 @@ extern volatile	uint8_t work_2_mode;
 
 void work_1(void);
 void work_2(void);
-
+void work_3(void);
 #endif

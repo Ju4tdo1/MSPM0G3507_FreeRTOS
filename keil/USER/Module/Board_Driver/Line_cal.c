@@ -382,90 +382,123 @@ LineCalTrackMode Line_cal_get_mode(void)
     return line_cal.mode;
 }
 
+
 float Line_cal_get_error(void)
 {
     LineCalSegment segments[LINE_CAL_MAX_SEGMENT_COUNT];
 
-    /* 1. 获取最新黑线位图，并更新多灯/多段路口标志。 */
+    /* 1. 更新黑线位图、灯数、线段数和路口状态 */
     Line_cal_update_bitmap();
 
     /*
-     * 2. 完全丢线时不制造新的随机误差。
-     *
-     * 暂时保持最近一次有效误差，可以让小车继续朝丢线前的方向寻找黑线。
-     * 是否需要在更长时间丢线后停车，应由上层状态机根据
-     * Line_cal_has_line() 决定。
+     * 2. 完全丢线时暂时保持最近一次有效误差。
+     * 上层状态机应负责长时间丢线后的停车或重新寻线。
      */
-    if (!line_cal.has_line) {
+    if(!line_cal.has_line)
+    {
         line_cal.selected_position = -1.0f;
-        line_cal.raw_error         = line_cal.last_valid_error;
-        line_cal.filtered_error    = line_cal.last_valid_error;
+        line_cal.raw_error         =
+            line_cal.last_valid_error;
+        line_cal.filtered_error    =
+            line_cal.last_valid_error;
+
         return line_cal.filtered_error;
     }
 
-    /* 3. 提取当前所有连续黑线段。宽黑线不会在这里被过滤。 */
+    /* 3. 提取所有连续黑线段 */
     const uint8_t segment_count =
-        Line_cal_extract_segments(line_cal.bitmap,
-                                  segments,
-                                  LINE_CAL_MAX_SEGMENT_COUNT);
+        Line_cal_extract_segments(
+            line_cal.bitmap,
+            segments,
+            LINE_CAL_MAX_SEGMENT_COUNT);
 
-    if (segment_count == 0U) {
+    if(segment_count == 0U)
+    {
         line_cal.selected_position = -1.0f;
-        return line_cal.last_valid_error;
-    }
+        line_cal.raw_error         =
+            line_cal.last_valid_error;
+        line_cal.filtered_error    =
+            line_cal.last_valid_error;
 
-    /* 4. 根据普通/偏左/偏右模式选择本次需要跟随的线。 */
-    line_cal.selected_position =
-        Line_cal_select_position(segments, segment_count);
-
-    if (line_cal.selected_position < 0.0f) {
-        return line_cal.last_valid_error;
+        return line_cal.filtered_error;
     }
 
     /*
-     * 5. 将探头位置归一化为 -1.0 ~ +1.0 左右的误差。
+     * 4. 根据当前模式选线：
      *
-     * position < 3.5：黑线在左侧，误差为负；
-     * position = 3.5：黑线在中心，误差为 0；
-     * position > 3.5：黑线在右侧，误差为正。
-     *
-     * 与现有 Track_line() 配合时：
-     * line_pid_obj.target = 0；
-     * positional_PID() 内部使用 target - measure；
-     * 因此黑线在左侧时会使右轮更快，引导车辆左转。
+     * CENTER：选择最靠近中心的线；
+     * LEFT：选择最左侧线；
+     * RIGHT：选择最右侧线。
      */
+    line_cal.selected_position =
+        Line_cal_select_position(
+            segments,
+            segment_count);
+
+    if(line_cal.selected_position < 0.0f)
+    {
+        line_cal.raw_error      =
+            line_cal.last_valid_error;
+        line_cal.filtered_error =
+            line_cal.last_valid_error;
+
+        return line_cal.filtered_error;
+    }
+
+    /* 5. 将选中的探头位置归一化到-1～+1 */
     line_cal.raw_error =
-        (line_cal.selected_position - LINE_CAL_SENSOR_CENTER) /
+        (line_cal.selected_position -
+         LINE_CAL_SENSOR_CENTER) /
         LINE_CAL_ERROR_SCALE;
 
-    /* 理论范围已经在 -1~+1 内，这里再次限幅以防配置改变。 */
-    if (line_cal.raw_error > 1.0f) {
+    if(line_cal.raw_error > 1.0f)
+    {
         line_cal.raw_error = 1.0f;
-    } else if (line_cal.raw_error < -1.0f) {
+    }
+    else if(line_cal.raw_error < -1.0f)
+    {
         line_cal.raw_error = -1.0f;
     }
 
-    /* 6. 小窗口平均，降低单个通道偶发跳变对转向的影响。
+    /*
+     * 6. 路口处理
      *
-     * 路口场景（全黑宽线或分叉多段线）以及丢线恢复瞬间，
-     * raw_error 可能发生剧烈跳变。此时如果仍然使用滑动平均，
-     * 滤波器的历史值会拖累响应速度，导致车辆继续按旧方向
-     * 行驶数帧，造成过度转向甚至脱线。
-     *
-     * 因此路口或连续黑线段数量发生变化时，直接使用当前
-     * raw_error 并清空滤波历史，确保响应无滞后。
+     * 路口时必须立即使用当前选线误差，
+     * 不能调用Line_cal_reset_error_filter()，
+     * 因为它会把selected_position和raw_error也清零。
      */
-    if (line_cal.junction) {
-        /* 路口：跳过滤波，立即响应 */
-        line_cal.filtered_error = line_cal.raw_error;
-        Line_cal_reset_error_filter();
-    } else {
-        line_cal.filtered_error = Line_cal_filter_error(line_cal.raw_error);
+    if(line_cal.junction)
+    {
+        /* 只清空历史滤波数据 */
+        memset(line_cal.error_history,
+               0,
+               sizeof(line_cal.error_history));
+
+        line_cal.error_history_count = 0U;
+        line_cal.error_history_index = 0U;
+
+        /* 直接使用当前左线/右线误差 */
+        line_cal.filtered_error =
+            line_cal.raw_error;
+
+        line_cal.last_valid_error =
+            line_cal.raw_error;
     }
-    line_cal.last_valid_error = line_cal.filtered_error;
+    else
+    {
+        /* 普通单线路段进行三次误差加权 */
+        line_cal.filtered_error =
+            Line_cal_filter_error(
+                line_cal.raw_error);
+
+        line_cal.last_valid_error =
+            line_cal.filtered_error;
+    }
 
     return line_cal.filtered_error;
 }
+
+
 
 bool Line_cal_is_junction(void)
 {

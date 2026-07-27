@@ -364,7 +364,7 @@ void Gyro_Straight_cm_to_angle(float cm, float speed, float bias_cm,float target
 //            motor_all.Gspeed = dir * slow;
 //        }
 			
-			vTaskDelay(pdMS_TO_TICKS(2));
+			vTaskDelay(pdMS_TO_TICKS(2)); 
     }
 
     CarBrake();        // 停车并清空目标
