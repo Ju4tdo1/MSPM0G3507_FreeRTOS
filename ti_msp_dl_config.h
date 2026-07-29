@@ -147,6 +147,22 @@ extern "C" {
 #define UART_JYIMU_BAUD_RATE                                            (115200)
 #define UART_JYIMU_IBRD_40_MHZ_115200_BAUD                                  (21)
 #define UART_JYIMU_FBRD_40_MHZ_115200_BAUD                                  (45)
+/* Defines for UART_MOTOR */
+#define UART_MOTOR_INST                                                    UART3
+#define UART_MOTOR_INST_FREQUENCY                                       80000000
+#define UART_MOTOR_INST_IRQHandler                              UART3_IRQHandler
+#define UART_MOTOR_INST_INT_IRQN                                  UART3_INT_IRQn
+#define GPIO_UART_MOTOR_RX_PORT                                            GPIOA
+#define GPIO_UART_MOTOR_TX_PORT                                            GPIOA
+#define GPIO_UART_MOTOR_RX_PIN                                    DL_GPIO_PIN_13
+#define GPIO_UART_MOTOR_TX_PIN                                    DL_GPIO_PIN_26
+#define GPIO_UART_MOTOR_IOMUX_RX                                 (IOMUX_PINCM35)
+#define GPIO_UART_MOTOR_IOMUX_TX                                 (IOMUX_PINCM59)
+#define GPIO_UART_MOTOR_IOMUX_RX_FUNC                  IOMUX_PINCM35_PF_UART3_RX
+#define GPIO_UART_MOTOR_IOMUX_TX_FUNC                  IOMUX_PINCM59_PF_UART3_TX
+#define UART_MOTOR_BAUD_RATE                                              (9600)
+#define UART_MOTOR_IBRD_80_MHZ_9600_BAUD                                   (520)
+#define UART_MOTOR_FBRD_80_MHZ_9600_BAUD                                    (53)
 
 
 
@@ -289,6 +305,7 @@ void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
 void SYSCFG_DL_UART_JYIMU_init(void);
+void SYSCFG_DL_UART_MOTOR_init(void);
 void SYSCFG_DL_SPI_LCD_init(void);
 void SYSCFG_DL_ADC_VOLTAGE_init(void);
 void SYSCFG_DL_DMA_init(void);

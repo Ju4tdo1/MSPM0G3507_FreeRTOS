@@ -42,6 +42,7 @@
 
 DL_TimerA_backupConfig gmotor_PWMBackup;
 DL_TimerA_backupConfig gTIM_delay_usBackup;
+DL_UART_Main_backupConfig gUART_MOTORBackup;
 DL_SPI_backupConfig gSPI_LCDBackup;
 
 /*
@@ -59,13 +60,14 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_TIM_delay_ms_init();
     SYSCFG_DL_UART_DEBUG_init();
     SYSCFG_DL_UART_JYIMU_init();
+    SYSCFG_DL_UART_MOTOR_init();
     SYSCFG_DL_SPI_LCD_init();
     SYSCFG_DL_ADC_VOLTAGE_init();
     SYSCFG_DL_DMA_init();
     /* Ensure backup structures have no valid state */
 	gmotor_PWMBackup.backupRdy 	= false;
 	gTIM_delay_usBackup.backupRdy 	= false;
-
+	gUART_MOTORBackup.backupRdy 	= false;
 	gSPI_LCDBackup.backupRdy 	= false;
 
 }
@@ -79,6 +81,7 @@ SYSCONFIG_WEAK bool SYSCFG_DL_saveConfiguration(void)
 
 	retStatus &= DL_TimerA_saveConfiguration(motor_PWM_INST, &gmotor_PWMBackup);
 	retStatus &= DL_TimerA_saveConfiguration(TIM_delay_us_INST, &gTIM_delay_usBackup);
+	retStatus &= DL_UART_Main_saveConfiguration(UART_MOTOR_INST, &gUART_MOTORBackup);
 	retStatus &= DL_SPI_saveConfiguration(SPI_LCD_INST, &gSPI_LCDBackup);
 
     return retStatus;
@@ -91,6 +94,7 @@ SYSCONFIG_WEAK bool SYSCFG_DL_restoreConfiguration(void)
 
 	retStatus &= DL_TimerA_restoreConfiguration(motor_PWM_INST, &gmotor_PWMBackup, false);
 	retStatus &= DL_TimerA_restoreConfiguration(TIM_delay_us_INST, &gTIM_delay_usBackup, false);
+	retStatus &= DL_UART_Main_restoreConfiguration(UART_MOTOR_INST, &gUART_MOTORBackup);
 	retStatus &= DL_SPI_restoreConfiguration(SPI_LCD_INST, &gSPI_LCDBackup);
 
     return retStatus;
@@ -105,6 +109,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerG_reset(TIM_delay_ms_INST);
     DL_UART_Main_reset(UART_DEBUG_INST);
     DL_UART_Main_reset(UART_JYIMU_INST);
+    DL_UART_Main_reset(UART_MOTOR_INST);
     DL_SPI_reset(SPI_LCD_INST);
     DL_ADC12_reset(ADC_VOLTAGE_INST);
 
@@ -116,6 +121,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerG_enablePower(TIM_delay_ms_INST);
     DL_UART_Main_enablePower(UART_DEBUG_INST);
     DL_UART_Main_enablePower(UART_JYIMU_INST);
+    DL_UART_Main_enablePower(UART_MOTOR_INST);
     DL_SPI_enablePower(SPI_LCD_INST);
     DL_ADC12_enablePower(ADC_VOLTAGE_INST);
 
@@ -141,6 +147,10 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
         GPIO_UART_JYIMU_IOMUX_TX, GPIO_UART_JYIMU_IOMUX_TX_FUNC);
     DL_GPIO_initPeripheralInputFunction(
         GPIO_UART_JYIMU_IOMUX_RX, GPIO_UART_JYIMU_IOMUX_RX_FUNC);
+    DL_GPIO_initPeripheralOutputFunction(
+        GPIO_UART_MOTOR_IOMUX_TX, GPIO_UART_MOTOR_IOMUX_TX_FUNC);
+    DL_GPIO_initPeripheralInputFunction(
+        GPIO_UART_MOTOR_IOMUX_RX, GPIO_UART_MOTOR_IOMUX_RX_FUNC);
 
     DL_GPIO_initPeripheralOutputFunction(
         GPIO_SPI_LCD_IOMUX_SCLK, GPIO_SPI_LCD_IOMUX_SCLK_FUNC);
@@ -485,6 +495,38 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_JYIMU_init(void)
 
 
     DL_UART_Main_enable(UART_JYIMU_INST);
+}
+
+static const DL_UART_Main_ClockConfig gUART_MOTORClockConfig = {
+    .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
+    .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1
+};
+
+static const DL_UART_Main_Config gUART_MOTORConfig = {
+    .mode        = DL_UART_MAIN_MODE_NORMAL,
+    .direction   = DL_UART_MAIN_DIRECTION_TX_RX,
+    .flowControl = DL_UART_MAIN_FLOW_CONTROL_NONE,
+    .parity      = DL_UART_MAIN_PARITY_NONE,
+    .wordLength  = DL_UART_MAIN_WORD_LENGTH_8_BITS,
+    .stopBits    = DL_UART_MAIN_STOP_BITS_ONE
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_UART_MOTOR_init(void)
+{
+    DL_UART_Main_setClockConfig(UART_MOTOR_INST, (DL_UART_Main_ClockConfig *) &gUART_MOTORClockConfig);
+
+    DL_UART_Main_init(UART_MOTOR_INST, (DL_UART_Main_Config *) &gUART_MOTORConfig);
+    /*
+     * Configure baud rate by setting oversampling and baud rate divisors.
+     *  Target baud rate: 9600
+     *  Actual baud rate: 9600.1
+     */
+    DL_UART_Main_setOversampling(UART_MOTOR_INST, DL_UART_OVERSAMPLING_RATE_16X);
+    DL_UART_Main_setBaudRateDivisor(UART_MOTOR_INST, UART_MOTOR_IBRD_80_MHZ_9600_BAUD, UART_MOTOR_FBRD_80_MHZ_9600_BAUD);
+
+
+
+    DL_UART_Main_enable(UART_MOTOR_INST);
 }
 
 static const DL_SPI_Config gSPI_LCD_config = {

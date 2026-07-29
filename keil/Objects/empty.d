@@ -101,4 +101,6 @@
   ..\keil\USER\Module\Board_Driver\UART1_JY62.h \
   ..\keil\USER\Module\Board_Driver\Line_cal.h \
   ..\keil\USER\Module\Board_Device\Key.h USER\Module\Board_Device\lcd.h \
-  USER\Module\Board_Device\lcd_init.h USER\Module\Board_Device\pic.h
+  USER\Module\Board_Device\lcd_init.h USER\Module\Board_Device\pic.h \
+  USER\Module\Board_Device\Emm_V5.h \
+  USER\Module\Board_Driver\uart_motor.h USER\Module\Board_Device\move.h
