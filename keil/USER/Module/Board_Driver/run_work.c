@@ -12,16 +12,16 @@ void work_0(void)
 					motor_all.Cspeed = -10 ;
 					vTaskDelay(pdMS_TO_TICKS(1000));					
 					motor_all.Cspeed = -20;
-					test_flag = 1;
+					test_0_flag = 1;
 					motor_all.Distance =0;
 				}
-				else if(test_flag==1 && ((int)motor_all.Distance) == 614)
-				{
-					work_0_mode=1;
-					printf("mode=1");
-					test_0_flag =0;
-//					vTaskDelay(pdMS_TO_TICKS(100));
-				}
+//				else if(test_0_flag==1 && ((int)motor_all.Distance) == 614)
+//				{
+//					work_0_mode=1;
+//					printf("mode=1");
+////					test_0_flag =0;
+////					vTaskDelay(pdMS_TO_TICKS(100));
+//				}
 		}
 
 		if(work_0_mode == 1)  //小车静止，小球从0运动到+5cm，再运动到-5cm并稳定在此，总时间<=5s，误差<=1cm

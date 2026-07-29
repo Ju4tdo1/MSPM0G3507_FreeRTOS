@@ -79,16 +79,16 @@ void motor_set_pwm(uint8_t motor, int32_t pid_out)
 
 void pid_init(void){
 	
-	L0_param.kp = 15;
-	L0_param.ki = 3.5;
+	L0_param.kp = 30;
+	L0_param.ki = 2;
 	L0_param.kd = 0;
 	L0_param.differential_filterK = 0.5f;
 	L0_param.outputMax = MOTOR_PWM_MAX + 100;
 	L0_param.actualMax = 300;
 	
 	
-	R0_param.kp = 25;
-	R0_param.ki = 4;
+	R0_param.kp = 23.5;
+	R0_param.ki = 1.5;
 	R0_param.kd = 0;
 	R0_param.differential_filterK = 0.5f;
 	R0_param.outputMax = MOTOR_PWM_MAX + 100;
@@ -103,9 +103,9 @@ void pid_init(void){
 //	line_pid_param.outputMax = 700;
 
 //speed =20
-	line_pid_param.kp = 5;
-	line_pid_param.ki = 0.1;
-	line_pid_param.kd = 0.2;
+	line_pid_param.kp = 7;
+	line_pid_param.ki = 0;
+	line_pid_param.kd = 20;
 	line_pid_param.differential_filterK=1;
 	line_pid_param.outputMax = 100;
 	line_pid_param.outputMin = -100;

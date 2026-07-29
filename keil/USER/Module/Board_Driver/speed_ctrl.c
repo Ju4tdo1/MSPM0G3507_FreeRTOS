@@ -119,7 +119,7 @@ void Track_line(float speed)
 
 //	printf("%d\n",(int)Fspeed);
 	
-float correction_max = 0.8f * fabsf(speed);
+float correction_max = 0.5f * fabsf(speed);
 
 if(Fspeed > correction_max)
 {

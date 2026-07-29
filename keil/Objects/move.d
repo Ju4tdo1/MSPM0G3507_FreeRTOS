@@ -1,6 +1,6 @@
 ./objects/move.o: USER\Module\Board_Device\move.c \
   USER\Module\Board_Device\move.h USER\Module\Board_Driver\uart_motor.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \
@@ -71,15 +71,16 @@
   ..\..\source\ti\driverlib\dl_wwdt.h \
   ..\..\source\ti\driverlib\m0p\dl_interrupt.h \
   ..\..\source\ti\driverlib\m0p\dl_systick.h \
-  USER\Module\Board_Device\Emm_V5.h FreeRTOS\include\FreeRTOS.h \
-  ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
-  FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
+  USER\Module\Board_Device\Emm_V5.h \
+  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  FreeRTOS\include\FreeRTOS.h ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h \
+  FreeRTOS\include\projdefs.h FreeRTOS\include\portable.h \
+  FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h FreeRTOS\include\task.h \
   FreeRTOS\include\list.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
   USER\Math\pid.h USER\Math\..\Module\Board_Driver\sys.h \
-  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   USER\Module\Board_Driver\motor.h USER\Math\..\Math\pid.h \
   USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\sys.h \
   USER\Module\Board_Driver\gyro.h \

@@ -6,7 +6,7 @@
 #include "task.h"
 #include "semphr.h"
 /* TI includes */
-#include "ti_msp_dl_config.h"
+#include "../../../ti_msp_dl_config.h"
 #include "stdio.h"
 #include "sys.h"
 //#include "board.h"

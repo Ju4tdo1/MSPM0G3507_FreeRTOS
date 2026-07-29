@@ -77,5 +77,4 @@
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
   FreeRTOS\include\list.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h USER\Module\Board_Device\lcd_init.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
   USER\Module\Board_Device\lcdfont.h

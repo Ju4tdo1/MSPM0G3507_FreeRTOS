@@ -38,7 +38,7 @@
 #include "semphr.h"
 
 /* TI includes */
-#include "ti_msp_dl_config.h"
+#include "../../../ti_msp_dl_config.h"
 
 #include "board_led.h"
 #include "tim_delay.h"
@@ -239,7 +239,7 @@ static void vLedBlinkTask(void *pvParameters)
     {
 				board_led_toggle();
         /* 延时500ms */
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelay(pdMS_TO_TICKS(200));
 //					printf(
 //									"yaw=%.2f err=%.2f cmd=%.2f \r\n LT=%.2f LM=%.2f LO=%.0f \r\n RT=%.2f RM=%.2f RO=%.0f\r\n",
 //									getAngleZ(),
@@ -260,7 +260,7 @@ static void vLedBlinkTask(void *pvParameters)
 //        vTaskDelay(pdMS_TO_TICKS(1000));
 //				motor_set_pwm(1, -2000);
 //        vTaskDelay(pdMS_TO_TICKS(1000));
-//							printf("%d,%d,%d,%d\n",(int32_t)motor_L0.measure,(int32_t)motor_L0.target,(int32_t)motor_R0.measure,(int32_t)motor_R0.target);
+//					printf("%d,%d,%d,%d\n",(int32_t)motor_L0.measure,(int32_t)motor_L0.target,(int32_t)motor_R0.measure,(int32_t)motor_R0.target);
 			
 //			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
 //			pid_mode_switch(is_Line);
@@ -470,7 +470,13 @@ static void vTASKTask(void *pvParameters)
 			//KEY4: 启动按键
 			if(key[3].mode == 1)
 			{
+//				motor_set_pwm(0,2000);
+//				motor_set_pwm(1,2000);
 				
+				//				work_0();
+					motor_all.Cspeed = 40;
+					pid_mode_switch(is_Line);
+					key[3].mode = 0;
 			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }

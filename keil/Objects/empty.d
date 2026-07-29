@@ -4,7 +4,7 @@
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
   FreeRTOS\include\list.h FreeRTOS\include\semphr.h \
-  FreeRTOS\include\queue.h ..\ti_msp_dl_config.h \
+  FreeRTOS\include\queue.h FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \
@@ -78,7 +78,6 @@
   USER\Module\Board_Device\board_led.h \
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
   USER\Module\Board_Driver\tim_delay.h \
-  FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\keil\USER\Module\Board_Driver\turn.h \
   ..\keil\USER\Module\Board_Driver\sys.h \
   ..\keil\USER\Module\Board_Driver\gyro.h \

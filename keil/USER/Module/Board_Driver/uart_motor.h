@@ -1,8 +1,8 @@
 #ifndef __UART_MOTOR_H
 #define __UART_MOTOR_H
 
-#include "ti_msp_dl_config.h"
 //#include "stdio.h"
+#include "../../../ti_msp_dl_config.h"
 
 extern uint8_t uart_timer ;
 extern uint8_t uart_flag ;

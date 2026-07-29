@@ -5,7 +5,7 @@
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
   FreeRTOS\include\list.h FreeRTOS\include\semphr.h \
-  FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  FreeRTOS\include\queue.h FreeRTOS\include\..\..\..\ti_msp_dl_config.h \
   ..\..\source\ti\devices\msp\msp.h \
   ..\..\source\ti\devices\DeviceFamily.h \
   ..\..\source\ti\devices\msp\m0p\mspm0g350x.h \
@@ -76,5 +76,4 @@
   ..\..\source\ti\driverlib\dl_wwdt.h \
   ..\..\source\ti\driverlib\m0p\dl_interrupt.h \
   ..\..\source\ti\driverlib\m0p\dl_systick.h \
-  USER\Module\Board_Driver\sys.h \
-  FreeRTOS\include\..\..\..\ti_msp_dl_config.h
+  USER\Module\Board_Driver\sys.h
