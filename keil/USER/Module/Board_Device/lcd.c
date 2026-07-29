@@ -489,6 +489,24 @@ u32 mypow(u8 m,u8 n)
 }
 
 
+void LCD_ShowSignedIntNum(u16 x,u16 y,int16_t num,u8 len,u16 fc,u16 bc,u8 sizey)
+{
+	int32_t abs_num = num;
+	u8 sizex = sizey / 2;
+
+	if(abs_num < 0)
+	{
+		LCD_ShowChar(x,y,'-',fc,bc,sizey,0);
+		abs_num = -abs_num;
+	}
+	else
+	{
+		LCD_ShowChar(x,y,' ',fc,bc,sizey,0);
+	}
+
+	LCD_ShowIntNum(x + sizex,y,(u16)abs_num,len,fc,bc,sizey);
+}
+
 /******************************************************************************
       函数说明：显示整数变量
       入口数据：x,y显示坐标

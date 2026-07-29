@@ -42,7 +42,32 @@ Generating Code (empty.syscfg)...
 Unchanged D:\ti\mspm0_sdk_2_04_00_06\MSPM0G3507_FreeRTOS\ti_msp_dl_config.c...
 Unchanged D:\ti\mspm0_sdk_2_04_00_06\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h...
 Unchanged D:\ti\mspm0_sdk_2_04_00_06\MSPM0G3507_FreeRTOS\Event.dot...
-".\Objects\empty_LP_MSPM0G3507_nortos_keil.axf" - 0 Error(s), 0 Warning(s).
+compiling move.c...
+compiling run_work.c...
+../empty.c(491): warning: passing 'char[6]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  491 |                                 LCD_ShowString(10,33,"Mode:",RED,WHITE,32,0);
+      |                                                      ^~~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(495): warning: passing 'char[11]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  495 |                                 LCD_ShowString(10,66,"Threshold:",RED,WHITE,32,0);
+      |                                                      ^~~~~~~~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(499): warning: passing 'char[10]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  499 |                                 LCD_ShowString(10,99,"Ball_Pos:",RED,WHITE,32,0);
+      |                                                      ^~~~~~~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+3 warnings generated.
+compiling empty.c...
+linking...
+Program Size: Code=33812 RO-data=13940 RW-data=92 ZI-data=21820  
+FromELF: creating hex file...
+".\Objects\empty_LP_MSPM0G3507_nortos_keil.axf" - 0 Error(s), 3 Warning(s).
 
 <h2>Software Packages used:</h2>
 

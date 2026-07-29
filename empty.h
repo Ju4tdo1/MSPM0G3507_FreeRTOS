@@ -11,6 +11,8 @@
 
 extern QueueHandle_t JY62_queue;
 extern int16_t TASK_Mode;
+extern int16_t Threshold;
+extern int16_t Ball_Position;
 extern float bais_yaw ;
 
 

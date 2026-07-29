@@ -15,6 +15,7 @@
 #include "FreeRTOS.h"
 #include "semphr.h"   /* 信号量相关头文件 */
 #include "task.h"     /* 任务管理核心 API 头文件 */
+#include "pid.h"
 
 
 typedef struct
@@ -26,6 +27,8 @@ typedef struct
 } ZDT_Control_define;
 
 extern ZDT_Control_define ZDT_Control;
+extern struct P_pid_obj Balance_pid_obj;
+extern struct PID_param Balance_pid_param;
 
 #define Cmd_delay 		vTaskDelay(pdMS_TO_TICKS(3))
 

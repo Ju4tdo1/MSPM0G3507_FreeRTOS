@@ -1,5 +1,52 @@
 #include "run_work.h"
 
+volatile	uint8_t work_0_mode =0;
+volatile	uint8_t test_0_flag=0;
+void work_0(void)
+{
+		if(work_0_mode == 0)   //从A点顺时针行驶一圈，总时间<=20s，停车偏差<=2cm
+		{
+				if(test_0_flag == 0)
+				{
+					pid_mode_switch(is_Line);
+					motor_all.Cspeed = -10 ;
+					vTaskDelay(pdMS_TO_TICKS(1000));					
+					motor_all.Cspeed = -20;
+					test_flag = 1;
+					motor_all.Distance =0;
+				}
+				else if(test_flag==1 && ((int)motor_all.Distance) == 614)
+				{
+					work_0_mode=1;
+					printf("mode=1");
+					test_0_flag =0;
+//					vTaskDelay(pdMS_TO_TICKS(100));
+				}
+		}
+
+		if(work_0_mode == 1)  //小车静止，小球从0运动到+5cm，再运动到-5cm并稳定在此，总时间<=5s，误差<=1cm
+		{
+				
+		}
+		 
+			
+		if(work_0_mode == 2)  //小车从A运动到B，小球保持在原点位置，总时间<=8s，误差<=1cm
+		{
+			
+		}
+		
+		if(work_0_mode == 3)  //小车从A顺时针运动一圈，小球保持在原点位置，总时间<=30s，误差<=1cm
+		{
+			
+		}
+			
+		if(work_0_mode == 4)  //小车从A顺时针运动一圈，小球保持在指定位置，总时间<=30s，误差<=1cm
+		{
+			
+		}
+
+}
+
 volatile	uint8_t work_1_mode =0;
 volatile	uint8_t test_flag=0;
 

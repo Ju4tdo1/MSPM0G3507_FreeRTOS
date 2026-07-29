@@ -112,7 +112,7 @@ static void vLCDTask(void *pvParameters);
 //变量定义
 int16_t TASK_Mode = 0;
 int16_t Threshold = 0;
-int16_t Ball_Position = 12;
+int16_t Ball_Position = 0;
 
 
 int main(void)
@@ -437,8 +437,6 @@ static void vTASKTask(void *pvParameters)
 	vTaskDelay(pdMS_TO_TICKS(1500));
 	bais_yaw = getAngleZ();
 	vTaskDelay(pdMS_TO_TICKS(500));
-	
-	
 
     for (;;)
     {
@@ -472,32 +470,12 @@ static void vTASKTask(void *pvParameters)
 			//KEY4: 启动按键
 			if(key[3].mode == 1)
 			{
-//			
-				key[3].mode =0;
+				
 			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }
-
-
 }
 
-static void LCD_ShowSignedIntNum(u16 x,u16 y,int16_t num,u8 len,u16 fc,u16 bc,u8 sizey)
-{
-	int32_t abs_num = num;
-	u8 sizex = sizey / 2;
-
-	if(abs_num < 0)
-	{
-		LCD_ShowChar(x,y,'-',fc,bc,sizey,0);
-		abs_num = -abs_num;
-	}
-	else
-	{
-		LCD_ShowChar(x,y,' ',fc,bc,sizey,0);
-	}
-
-	LCD_ShowIntNum(x + sizex,y,(u16)abs_num,len,fc,bc,sizey);
-}
 
 static void vLCDTask(void *pvParameters)
 {
