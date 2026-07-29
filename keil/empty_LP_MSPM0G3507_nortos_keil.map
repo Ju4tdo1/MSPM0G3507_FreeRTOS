@@ -990,17 +990,16 @@ Section Cross References
     uart_motor.o(.ARM.exidx.text.get_usart) refers to uart_motor.o(.text.get_usart) for [Anonymous Symbol]
     uart_motor.o(.text.Clear_RecData) refers to uart_motor.o(.bss.rec_data) for rec_data
     uart_motor.o(.ARM.exidx.text.Clear_RecData) refers to uart_motor.o(.text.Clear_RecData) for [Anonymous Symbol]
+    move.o(.text.Balance) refers to fflti.o(.text) for __aeabi_i2f
     move.o(.text.Balance) refers to pid.o(.text.positional_PID) for positional_PID
     move.o(.text.Balance) refers to fcmplt.o(.text) for __aeabi_fcmplt
     move.o(.text.Balance) refers to fcmpgt.o(.text) for __aeabi_fcmpgt
-    move.o(.text.Balance) refers to fdiv.o(.text) for __aeabi_fdiv
-    move.o(.text.Balance) refers to fmul.o(.text) for __aeabi_fmul
-    move.o(.text.Balance) refers to fcmple.o(.text) for __aeabi_fcmple
-    move.o(.text.Balance) refers to fcmpge.o(.text) for __aeabi_fcmpge
-    move.o(.text.Balance) refers to fadd.o(.text) for __aeabi_fadd
+    move.o(.text.Balance) refers to ffixi.o(.text) for __aeabi_f2iz
+    move.o(.text.Balance) refers to queue.o(.text.xQueueGenericSend) for xQueueGenericSend
     move.o(.text.Balance) refers to move.o(.bss.Balance_pid_obj) for Balance_pid_obj
     move.o(.text.Balance) refers to move.o(.bss.Balance_pid_param) for Balance_pid_param
-    move.o(.text.Balance) refers to speed_ctrl.o(.data.motor_all) for motor_all
+    move.o(.text.Balance) refers to move.o(.bss.ZDT_Control) for ZDT_Control
+    move.o(.text.Balance) refers to empty.o(.bss.ZDT_queue) for ZDT_queue
     move.o(.ARM.exidx.text.Balance) refers to move.o(.text.Balance) for [Anonymous Symbol]
     move.o(.text.ZDT) refers to move.o(.text.Forward) for Forward
     move.o(.text.ZDT) refers to fcmpeq.o(.text) for __aeabi_fcmpeq
@@ -2494,7 +2493,7 @@ Removing Unused input sections from the image.
     Removing uart_motor.o(.bss.Emm_v5_Step2), (4 bytes).
     Removing uart_motor.o(.bss.Step_temp), (4 bytes).
     Removing move.o(.text), (0 bytes).
-    Removing move.o(.text.Balance), (224 bytes).
+    Removing move.o(.text.Balance), (132 bytes).
     Removing move.o(.ARM.exidx.text.Balance), (8 bytes).
     Removing move.o(.ARM.exidx.text.ZDT), (8 bytes).
     Removing move.o(.ARM.exidx.text.Forward), (8 bytes).
@@ -3016,7 +3015,7 @@ Removing Unused input sections from the image.
     Removing dl_sysctl_mspm0g1x0x_g3x0x.o(.text.DL_SYSCTL_getPowerPolicySTANDBY), (40 bytes).
     Removing dl_sysctl_mspm0g1x0x_g3x0x.o(.ARM.exidx.text.DL_SYSCTL_getPowerPolicySTANDBY), (8 bytes).
 
-920 unused section(s) (total 39475 bytes) removed from the image.
+920 unused section(s) (total 39383 bytes) removed from the image.
 
 ==============================================================================
 
@@ -5088,7 +5087,7 @@ Image component sizes
       1706         44          0          0         40       5561   line_cal.o
        296          0          0          0          0       2092   list.o
        548        108          0          0        246       7702   motor.o
-       558          8          0          0          8       2752   move.o
+       558          8          0          0          8       2633   move.o
       1310         48          0         32        177       9760   no_mcu_ganv_grayscale_sensor.o
        666          8          0          0          0       1809   pid.o
        492         48          0          4          0       2532   port.o
@@ -5104,7 +5103,7 @@ Image component sizes
        294         36          0          0         24       5324   uart_motor.o
 
     ----------------------------------------------------------------------
-     26248       1628      13876         84      21820     196647   Object Totals
+     26248       1628      13876         84      21820     196528   Object Totals
          0          0         32          0          0          0   (incl. Generated)
         56          8          4          0         35          0   (incl. Padding)
 
@@ -5198,8 +5197,8 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     33812       2096      13940         92      21820     290173   Grand Totals
-     33812       2096      13940         92      21820     290173   ELF Image Totals
+     33812       2096      13940         92      21820     290054   Grand Totals
+     33812       2096      13940         92      21820     290054   ELF Image Totals
      33812       2096      13940         92          0          0   ROM Totals
 
 ==============================================================================

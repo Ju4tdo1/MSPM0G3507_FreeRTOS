@@ -15,6 +15,7 @@
 #include "FreeRTOS.h"
 #include "semphr.h"   /* 信号量相关头文件 */
 #include "task.h"     /* 任务管理核心 API 头文件 */
+#include "empty.h"
 #include "pid.h"
 
 
@@ -32,6 +33,8 @@ extern struct PID_param Balance_pid_param;
 
 #define Cmd_delay 		vTaskDelay(pdMS_TO_TICKS(3))
 
+
+void Balance(int16_t Ball_Position);
 void ZDT(ZDT_Control_define *ZDT_Control);
 void Forward(int16_t Speed);//速度环的前进
 void Separate_Forward(int16_t L_Speed,int16_t R_Speed);

@@ -7,15 +7,15 @@ ZDT_Control_define ZDT_Control = {0};
 struct P_pid_obj Balance_pid_obj = {0,0,0,0,0,0};
 struct PID_param Balance_pid_param;
 
-#define Balance_SPEED_MAX     300
+#define Balance_SPEED_MAX     30
 
-void Balance(float speed , int16_t Ball_Position)
+void Balance(int16_t Ball_Position)
 {
 
 	float Fspeed;				//经过PID运算后的结果
 //	float weight;
 
-	Balance_pid_obj.target = 0;
+	Balance_pid_obj.target = Ball_Position;
 	
 	Balance_pid_obj.measure = 0;       //通过摄像头返回参数，待定
 
@@ -35,27 +35,13 @@ void Balance(float speed , int16_t Ball_Position)
 	else if (Fspeed<=-Balance_SPEED_MAX) 
 		Fspeed = -Balance_SPEED_MAX;
 
-	// bool sharp_right = (Fspeed <= -LINE_SPEED_MAX);   // -25 意味着 PID 打满了
-
-//	Fspeed *= fabsf(speed)/weight;
-	Fspeed *= fabsf(speed)/10;
-
 //	printf("%d\n",(int)Fspeed);
 	
-float correction_max = 0.8f * fabsf(speed);
+		ZDT_Control.Speed = Fspeed;
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 
-if(Fspeed > correction_max)
-{
-    Fspeed = correction_max;
-}
-else if(Fspeed < -correction_max)
-{
-    Fspeed = -correction_max;
-}
-
-	
-	motor_all.Lspeed = speed+Fspeed;
-	motor_all.Rspeed = speed-Fspeed;
+//	motor_all.Lspeed = Fspeed;
+//	motor_all.Rspeed = Fspeed;
 }
 
 
