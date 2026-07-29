@@ -69,12 +69,12 @@
 #define LCD_TASK_STACK_SIZE      256
 #define ZDT_TASK_STACK_SIZE      256
 #define LED_TASK_PRIORITY        0
-#define PRINT_TASK_PRIORITY      0
-#define JY62_TASK_PRIORITY       1
+#define PRINT_TASK_PRIORITY      3
+#define JY62_TASK_PRIORITY       0
 #define GANV_TASK_PRIORITY       0
-#define TASK_TASK_PRIORITY       1
+#define TASK_TASK_PRIORITY       3
 #define LCD_TASK_PRIORITY        0
-#define ZDT_TASK_PRIORITY       1
+#define ZDT_TASK_PRIORITY        2
 
 
 /* 静态任务控制块和栈空间 */
@@ -110,7 +110,10 @@ static void vTASKTask(void *pvParameters);
 static void vLCDTask(void *pvParameters);
 
 //变量定义
-//unsigned char TASK_Mode = 10;
+int16_t TASK_Mode = 0;
+int16_t Threshold = 0;
+int16_t Ball_Position = 12;
+
 
 int main(void)
 {
@@ -160,16 +163,6 @@ int main(void)
             NULL, /* 传递给任务函数的入口参数 */
             JY62_TASK_PRIORITY,     /* 任务优先级 */
             NULL                          /* 任务句柄输出：不需要操作任务则传 NULL */
-        );
-
-        /* 创建队列发送任务*/
-        xTaskCreate(
-            JY62_QueueSendTask,       //JY62将处理好的数据发送给需要的地方
-            "TX",
-            JY62_TASK_STACK_SIZE,
-            NULL,
-            JY62_TASK_PRIORITY,
-            NULL
         );
 		}
 
@@ -403,16 +396,6 @@ static void JY62_QueueReceiveTask(void *pvParameters)
     }
 }
 
-static void JY62_QueueSendTask(void *pvParameters)    //感觉好像用不到
-{
-	
-	 /* 无限循环 */
-    for (;;)
-    {
-				
-        vTaskDelay(pdMS_TO_TICKS(100));
-    }
-}
 
 /* GANV任务实现 */
 static void vGANVTask(void *pvParameters)
@@ -454,26 +437,66 @@ static void vTASKTask(void *pvParameters)
 	vTaskDelay(pdMS_TO_TICKS(1500));
 	bais_yaw = getAngleZ();
 	vTaskDelay(pdMS_TO_TICKS(500));
+	
+	
 
     for (;;)
     {
-//			printf("bais%.2f\r\n",bais_yaw);
+			//KEY1 : 切换模式 1 ~ 3 +循环
+			if(key[0].mode == 1)
+			{
+				if((TASK_Mode += 1) == 5)  //一共5个模式
+				{
+					TASK_Mode = 0;
+				}
+				key[0].mode =0;
+			}
+			//KEY2 ; 切换阈值  
+			if(key[1].mode == 1)
+			{
+				if((Threshold += 1) == 5)  //阈值待修改
+				{
+					Threshold = 0;
+				}
+				key[1].mode =0;
+			}
+			//KEY3 : 切换小球平衡位置   -13 ~ +13循环
 			if(key[2].mode == 1)
 			{
-//				work_2;
-//				work_3();
-//				Gyro_Straight_cm(100,20,0);
+				if((Ball_Position += 1) == 14)
+				{
+					Ball_Position = -13;
+				}
 				key[2].mode =0;
 			}
-//			if(key[2].mode == 2)
-//			{
-//				Gyro_Straight_cm_to_angle(-50,-20,0,bais_yaw+180+40);	
-//				key[2].mode =0;
-//			}
+			//KEY4: 启动按键
+			if(key[3].mode == 1)
+			{
+//			
+				key[3].mode =0;
+			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }
 
 
+}
+
+static void LCD_ShowSignedIntNum(u16 x,u16 y,int16_t num,u8 len,u16 fc,u16 bc,u8 sizey)
+{
+	int32_t abs_num = num;
+	u8 sizex = sizey / 2;
+
+	if(abs_num < 0)
+	{
+		LCD_ShowChar(x,y,'-',fc,bc,sizey,0);
+		abs_num = -abs_num;
+	}
+	else
+	{
+		LCD_ShowChar(x,y,' ',fc,bc,sizey,0);
+	}
+
+	LCD_ShowIntNum(x + sizex,y,(u16)abs_num,len,fc,bc,sizey);
 }
 
 static void vLCDTask(void *pvParameters)
@@ -482,14 +505,30 @@ static void vLCDTask(void *pvParameters)
 		float t = 0;
 		for (;;)
 			{
-				LCD_ShowChinese(40,0,(const char *)"中景园电子",RED,WHITE,32,0);
-				LCD_ShowString(10,33,"LCD_W:",RED,WHITE,32,0);
-				LCD_ShowIntNum(106,33,LCD_W,3,RED,WHITE,32);
-				LCD_ShowString(10,66,"LCD_H:",RED,WHITE,32,0);
-				LCD_ShowIntNum(106,66,LCD_H,3,RED,WHITE,32);
-				LCD_ShowFloatNum1(10,99,t,4,RED,WHITE,32);
+				int16_t task_mode = TASK_Mode;
+				int16_t threshold = Threshold;
+				int16_t ball_position = Ball_Position;
+
+				//显示当前模式
+				LCD_ShowString(10,33,"Mode:",RED,WHITE,32,0);
+				LCD_ShowIntNum(170,33,(u16)task_mode,3,RED,WHITE,32);
+				
+				//显示阈值
+				LCD_ShowString(10,66,"Threshold:",RED,WHITE,32,0);
+				LCD_ShowIntNum(170,66,(u16)threshold,3,RED,WHITE,32);
+				
+				//显示小球平衡位置
+				LCD_ShowString(10,99,"Ball_Pos:",RED,WHITE,32,0);
+				LCD_ShowSignedIntNum(154,99,ball_position,3,RED,WHITE,32);
+				
+//				LCD_ShowChinese(40,0,(const char *)"中景园电子",RED,WHITE,32,0);
+//				LCD_ShowString(10,33,"LCD_W:",RED,WHITE,32,0);
+				
+//				LCD_ShowIntNum(106,33,LCD_W,3,RED,WHITE,32);
+//				LCD_ShowIntNum(106,66,LCD_H,3,RED,WHITE,32);
+				LCD_ShowFloatNum1(10,165,t,4,RED,WHITE,32);
 				t+=0.11;
-				LCD_ShowPicture(160,95,40,40,gImage_1);
+//				LCD_ShowPicture(160,95,40,40,gImage_1);
 				vTaskDelay(pdMS_TO_TICKS(10));
 			}
 	

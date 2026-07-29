@@ -210,18 +210,22 @@ extern "C" {
 /* Defines for B22: GPIOB.22 with pinCMx 50 on package pin 21 */
 #define LED_B22_PIN                                             (DL_GPIO_PIN_22)
 #define LED_B22_IOMUX                                            (IOMUX_PINCM50)
-/* Defines for KEY2: GPIOB.23 with pinCMx 51 on package pin 22 */
-#define KEY_KEY2_PORT                                                    (GPIOB)
-#define KEY_KEY2_PIN                                            (DL_GPIO_PIN_23)
-#define KEY_KEY2_IOMUX                                           (IOMUX_PINCM51)
-/* Defines for KEY3: GPIOA.29 with pinCMx 4 on package pin 36 */
-#define KEY_KEY3_PORT                                                    (GPIOA)
-#define KEY_KEY3_PIN                                            (DL_GPIO_PIN_29)
-#define KEY_KEY3_IOMUX                                            (IOMUX_PINCM4)
+/* Defines for KEY3: GPIOB.23 with pinCMx 51 on package pin 22 */
+#define KEY_KEY3_PORT                                                    (GPIOB)
+#define KEY_KEY3_PIN                                            (DL_GPIO_PIN_23)
+#define KEY_KEY3_IOMUX                                           (IOMUX_PINCM51)
+/* Defines for KEY2: GPIOA.29 with pinCMx 4 on package pin 36 */
+#define KEY_KEY2_PORT                                                    (GPIOA)
+#define KEY_KEY2_PIN                                            (DL_GPIO_PIN_29)
+#define KEY_KEY2_IOMUX                                            (IOMUX_PINCM4)
 /* Defines for KEY4: GPIOA.7 with pinCMx 14 on package pin 49 */
 #define KEY_KEY4_PORT                                                    (GPIOA)
 #define KEY_KEY4_PIN                                             (DL_GPIO_PIN_7)
 #define KEY_KEY4_IOMUX                                           (IOMUX_PINCM14)
+/* Defines for KEY1: GPIOA.30 with pinCMx 5 on package pin 37 */
+#define KEY_KEY1_PORT                                                    (GPIOA)
+#define KEY_KEY1_PIN                                            (DL_GPIO_PIN_30)
+#define KEY_KEY1_IOMUX                                            (IOMUX_PINCM5)
 /* Defines for Left_0: GPIOB.19 with pinCMx 45 on package pin 16 */
 #define motor_Left_0_PORT                                                (GPIOB)
 #define motor_Left_0_PIN                                        (DL_GPIO_PIN_19)

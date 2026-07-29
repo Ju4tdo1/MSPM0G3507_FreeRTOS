@@ -7,17 +7,17 @@ void LCD_Task_Init(void)
 {
 	  LCD_Init();//LCD≥ı ºªØ
 
-    LCD_Fill(0,0,LCD_W,LCD_H,WHITE);
-    vTaskDelay(pdMS_TO_TICKS(1000));
+//    LCD_Fill(0,0,LCD_W,LCD_H,WHITE);
+//    vTaskDelay(pdMS_TO_TICKS(1000));
 
-    LCD_Fill(0,0,LCD_W,LCD_H,RED);
-    vTaskDelay(pdMS_TO_TICKS(1000));
+//    LCD_Fill(0,0,LCD_W,LCD_H,RED);
+//    vTaskDelay(pdMS_TO_TICKS(1000));
 
-    LCD_Fill(0,0,LCD_W,LCD_H,GREEN);
-    vTaskDelay(pdMS_TO_TICKS(1000));
+//    LCD_Fill(0,0,LCD_W,LCD_H,GREEN);
+//    vTaskDelay(pdMS_TO_TICKS(1000));
 
-    LCD_Fill(0,0,LCD_W,LCD_H,BLUE);
-    vTaskDelay(pdMS_TO_TICKS(1000));
+//    LCD_Fill(0,0,LCD_W,LCD_H,BLUE);
+//    vTaskDelay(pdMS_TO_TICKS(1000));
 
     LCD_Fill(0,0,LCD_W,LCD_H,WHITE);
     vTaskDelay(pdMS_TO_TICKS(1000));

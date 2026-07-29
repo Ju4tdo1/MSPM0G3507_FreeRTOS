@@ -5,7 +5,7 @@
 //#include "stdio.h"
 #include "encoder.h"
 
-#define Key_num 3
+#define Key_num 4
 
 struct keys 
 {
