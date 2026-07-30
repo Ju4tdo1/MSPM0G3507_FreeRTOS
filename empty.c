@@ -125,7 +125,8 @@ int main(void)
 		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
 		ZDT_queue = xQueueCreate(3, sizeof(ZDT_Control_define));
 	
-//		vTaskDelay(pdMS_TO_TICKS(500));
+//		vTaskDelay(pdMS_TO_TICKS(1000));
+	delay_ms(1000);
 
 	
     /* 创建静态任务 - LED闪烁任务 */
@@ -239,7 +240,7 @@ static void vLedBlinkTask(void *pvParameters)
     {
 				board_led_toggle();
         /* 延时500ms */
-        vTaskDelay(pdMS_TO_TICKS(200));
+        vTaskDelay(pdMS_TO_TICKS(50));
 //					printf(
 //									"yaw=%.2f err=%.2f cmd=%.2f \r\n LT=%.2f LM=%.2f LO=%.0f \r\n RT=%.2f RM=%.2f RO=%.0f\r\n",
 //									getAngleZ(),
@@ -255,6 +256,7 @@ static void vLedBlinkTask(void *pvParameters)
 //									motor_R0.output
 //							);	
 //        motor_set_pwm(1, 2000);
+//			        motor_set_pwm(0,0);
 //        vTaskDelay(pdMS_TO_TICKS(1000));			
 //				motor_set_pwm(1, 0);
 //        vTaskDelay(pdMS_TO_TICKS(1000));
@@ -288,13 +290,18 @@ static void vPrintTask(void *pvParameters)
         if(encoder_count_timer>=4){
 		    encoder_update();
             encoder_count_timer=0;
+//					motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
+//																					+ (float)(Right_encoder.count*1 ) ) / 2.0f;
+//									//轮径4.8cm
+//					motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
         }
+
         motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
                                         + (float)(Right_encoder.count*1 ) ) / 2.0f;
                 //轮径4.8cm
         motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
-
-
+				
+				
         encoder_speed_timer++;
 				encoder_count_timer++;
 				key_timer++;
@@ -434,9 +441,9 @@ static void vTASKTask(void *pvParameters)
 {
 //	uint8_t test_flag=0;
 	(void)pvParameters;
-	vTaskDelay(pdMS_TO_TICKS(1500));
+	vTaskDelay(pdMS_TO_TICKS(1000));
 	bais_yaw = getAngleZ();
-	vTaskDelay(pdMS_TO_TICKS(500));
+
 
     for (;;)
     {
@@ -474,9 +481,11 @@ static void vTASKTask(void *pvParameters)
 //				motor_set_pwm(1,2000);
 				
 				//				work_0();
-					motor_all.Cspeed = 40;
+					motor_all.Cspeed = -40;
 					pid_mode_switch(is_Line);
 					key[3].mode = 0;
+//				motor_set_pwm(0, 1500);
+//				motor_set_pwm(1, 0);
 			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }
