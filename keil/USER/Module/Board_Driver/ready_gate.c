@@ -1,79 +1,87 @@
-/**
- * @file    ready_gate.c
- * @brief   NUEDC 启动前 READY 门控实现
- *
- * 检查逻辑（需连续 3 帧全部满足）：
- *   - 观测新鲜 ≤ 200ms
- *   - PING 最近 2s 内成功
- *   - obs.task 一致且在 2..6
- *   - VISION_READY=1, PI_LINK_ALIVE=1, PI_ARMED=1
- *   - TASK_DONE=0
- *   - 分题球条件
- */
-
 #include "ready_gate.h"
+
 #include "Uart_CAM.h"
 #include "nudec_uart_protocol.h"
+#include "vision_command.h"
 
-/*===========================================================================
- * 内部状态
- *===========================================================================*/
-static uint8_t       consecutive_ok = 0U;
-static uint8_t       last_task      = 0U;
-static ReadyStatus   last_reason    = READY_CONSECUTIVE_WAIT;
+#define READY_REQUIRED_FRAMES 3U
+#define READY_START_ABS_TENTH_MM 50
+/* Current calibrated rail is -125.0 .. +125.0 mm. Recheck after final mount. */
+#define READY_SAFE_ABS_TENTH_MM 1250
 
-/*===========================================================================
- * 获取最后一次失败原因
- *===========================================================================*/
+static uint8_t consecutive_ok;
+static uint8_t last_task;
+static uint16_t last_sequence;
+static bool has_sequence;
+static ReadyStatus last_reason = READY_CONSECUTIVE_WAIT;
+
 ReadyStatus ready_gate_last_reason(void)
 {
     return last_reason;
 }
 
-/*===========================================================================
- * 重置连续帧计数
- *===========================================================================*/
+const char *ready_gate_reason_text(ReadyStatus reason)
+{
+    switch (reason)
+    {
+        case READY_OK:               return "OK      ";
+        case READY_NO_OBSERVATION:   return "NO OBS  ";
+        case READY_PING_TIMEOUT:     return "NO PING ";
+        case READY_TASK_MISMATCH:    return "TASK ERR";
+        case READY_VISION_NOT_READY: return "VISION  ";
+        case READY_PI_LINK_DOWN:     return "PI LINK ";
+        case READY_PI_NOT_ARMED:     return "PI ARM  ";
+        case READY_BALL_INVALID:     return "NO BALL ";
+        case READY_BALL_NOT_AT_START:return "BALL POS";
+        case READY_OLD_TASK_DONE:    return "OLD DONE";
+        case READY_LOCAL_NOT_READY:  return "LOCAL   ";
+        case READY_CONSECUTIVE_WAIT: return "WAIT 3  ";
+        default:                     return "UNKNOWN ";
+    }
+}
+
 void ready_gate_reset(void)
 {
     consecutive_ok = 0U;
-    last_task      = 0U;
-    last_reason    = READY_CONSECUTIVE_WAIT;
+    last_task = 0U;
+    last_sequence = 0U;
+    has_sequence = false;
+    last_reason = READY_CONSECUTIVE_WAIT;
 }
 
-/*===========================================================================
- * 单帧检查：返回 true 表示本帧满足所有条件
- *===========================================================================*/
-static bool check_one_frame(void)
+static bool frame_conditions(const CamState *cam, uint8_t expected_task,
+                             bool local_ready, uint32_t now_ms)
 {
-    uint32_t now = Uart_CAM_GetTickMs();
-    uint8_t task;
     uint8_t status;
     int16_t ball_x;
+    uint8_t task;
 
-    /* ---- 观测新鲜度 ---- */
-    if (!g_cam.has_observation)
+    if (!cam->has_observation
+        || (now_ms - cam->last_obs_ms) > UART_CAM_OBS_TIMEOUT_MS)
     {
         last_reason = READY_NO_OBSERVATION;
         return false;
     }
-    if ((now - g_cam.last_obs_ms) > UART_CAM_OBS_TIMEOUT_MS)
+    if (!VisionCommand_PingIsFresh(now_ms))
     {
-        last_reason = READY_NO_OBSERVATION;
+        last_reason = READY_PING_TIMEOUT;
         return false;
     }
 
-    task   = g_cam.latest_obs.task;
-    status = g_cam.latest_obs.status;
-    ball_x = g_cam.latest_obs.ball_x_tenth_mm;
-
-    /* ---- 题号 ---- */
-    if (task < 2U || task > 6U)
+    task = cam->latest_obs.task;
+    status = cam->latest_obs.status;
+    ball_x = cam->latest_obs.ball_x_tenth_mm;
+    if (task < 2U || task > 6U
+        || (expected_task != 0U && task != expected_task))
     {
         last_reason = READY_TASK_MISMATCH;
         return false;
     }
-
-    /* ---- 状态位 ---- */
+    if (!local_ready)
+    {
+        last_reason = READY_LOCAL_NOT_READY;
+        return false;
+    }
     if ((status & NUDEC_FLAG_VISION_READY) == 0U)
     {
         last_reason = READY_VISION_NOT_READY;
@@ -95,85 +103,74 @@ static bool check_one_frame(void)
         return false;
     }
 
-    /* ---- PING: 最近 2s 内成功 ---- */
-    if ((now - g_cam.last_ping_sent_ms) > 2000U)
+    if (task == 2U)
     {
-        last_reason = READY_PING_TIMEOUT;
+        return true;
+    }
+    if ((status & NUDEC_FLAG_BALL_VALID) == 0U)
+    {
+        last_reason = READY_BALL_INVALID;
         return false;
     }
-
-    /* ---- 分题球条件 ---- */
-    switch (task)
+    if (task <= 5U
+        && (ball_x > READY_START_ABS_TENTH_MM
+            || ball_x < -READY_START_ABS_TENTH_MM))
     {
-        case 2U:  /* T2: 不检查球 */
-            break;
-
-        case 3U:
-        case 4U:
-        case 5U:  /* T3/T4/T5: BALL_VALID 且 |ball_x| ≤ 5.0mm (= 50 * 0.1mm) */
-            if ((status & NUDEC_FLAG_BALL_VALID) == 0U)
-            {
-                last_reason = READY_BALL_INVALID;
-                return false;
-            }
-            if (ball_x > 50 || ball_x < -50)
-            {
-                last_reason = READY_BALL_NOT_AT_START;
-                return false;
-            }
-            break;
-
-        case 6U:  /* T6: BALL_VALID 且球在安全范围（±80mm ≈ ±800 * 0.1mm） */
-            if ((status & NUDEC_FLAG_BALL_VALID) == 0U)
-            {
-                last_reason = READY_BALL_INVALID;
-                return false;
-            }
-            if (ball_x > 800 || ball_x < -800)
-            {
-                last_reason = READY_BALL_NOT_AT_START;
-                return false;
-            }
-            break;
-
-        default:
-            break;
+        last_reason = READY_BALL_NOT_AT_START;
+        return false;
     }
-
-    last_reason = READY_OK;
+    if (task == 6U
+        && (ball_x > READY_SAFE_ABS_TENTH_MM
+            || ball_x < -READY_SAFE_ABS_TENTH_MM))
+    {
+        last_reason = READY_BALL_NOT_AT_START;
+        return false;
+    }
     return true;
 }
 
-/*===========================================================================
- * 主检查函数
- *===========================================================================*/
-bool ready_gate_check(void)
+bool ready_gate_check(uint8_t expected_task, bool local_ready)
 {
-    uint8_t current_task;
+    CamState cam;
+    uint32_t now_ms = Uart_CAM_GetTickMs();
+    bool is_new_sequence;
 
-    if (!check_one_frame())
+    Uart_CAM_GetSnapshot(&cam);
+    if (!frame_conditions(&cam, expected_task, local_ready, now_ms))
     {
         consecutive_ok = 0U;
         return false;
     }
 
-    current_task = g_cam.latest_obs.task;
-
-    /* 题号变了 → 重新计数 */
-    if (current_task != last_task)
+    is_new_sequence = !has_sequence
+        || cam.latest_obs.sequence != last_sequence;
+    if (!is_new_sequence)
     {
-        last_task      = current_task;
-        consecutive_ok = 0U;
+        if (consecutive_ok < READY_REQUIRED_FRAMES)
+        {
+            last_reason = READY_CONSECUTIVE_WAIT;
+            return false;
+        }
+        last_reason = READY_OK;
+        return true;
     }
 
-    consecutive_ok++;
-
-    if (consecutive_ok < 3U)
+    has_sequence = true;
+    last_sequence = cam.latest_obs.sequence;
+    if (last_task != cam.latest_obs.task)
+    {
+        last_task = cam.latest_obs.task;
+        consecutive_ok = 0U;
+    }
+    if (consecutive_ok < READY_REQUIRED_FRAMES)
+    {
+        consecutive_ok++;
+    }
+    if (consecutive_ok < READY_REQUIRED_FRAMES)
     {
         last_reason = READY_CONSECUTIVE_WAIT;
         return false;
     }
-
     last_reason = READY_OK;
     return true;
 }

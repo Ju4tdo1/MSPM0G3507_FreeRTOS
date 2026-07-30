@@ -22,8 +22,8 @@ CamState g_cam;
  *===========================================================================*/
 static uint8_t  rx_buf[UART_CAM_RX_BUF_SIZE];
 static volatile uint16_t rx_head = 0U;  /* ISR 写入位置 */
-static uint16_t rx_tail = 0U;           /* 主循环读出位置 */
-static volatile bool rx_overflow = false;
+static volatile uint16_t rx_tail = 0U;  /* 主循环读出，ISR 检查满状态 */
+static volatile uint32_t rx_overflow_events = 0U;
 
 /*===========================================================================
  * 协议解析器
@@ -76,8 +76,6 @@ void Uart_CAM_Init(void)
                                  DL_UART_MAIN_INTERRUPT_OVERRUN_ERROR |
                                  DL_UART_MAIN_INTERRUPT_RX);
     NVIC_SetPriority(UART_CAM_INST_INT_IRQN, 4U);
-    NVIC_ClearPendingIRQ(UART_CAM_INST_INT_IRQN);
-    NVIC_EnableIRQ(UART_CAM_INST_INT_IRQN);
 
     /* ---- FIFO ---- */
     DL_UART_Main_enableFIFOs(UART_CAM_INST);
@@ -90,11 +88,14 @@ void Uart_CAM_Init(void)
     DL_UART_Main_enable(UART_CAM_INST);
 
     /* ---- 软件状态 ---- */
-    rx_head    = 0U;
-    rx_tail    = 0U;
-    rx_overflow = false;
+    rx_head = 0U;
+    rx_tail = 0U;
+    rx_overflow_events = 0U;
     memset(&g_cam, 0, sizeof(g_cam));
     nudec_parser_init(&parser);
+
+    NVIC_ClearPendingIRQ(UART_CAM_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_CAM_INST_INT_IRQN);
 }
 
 /*===========================================================================
@@ -119,7 +120,7 @@ void UART_CAM_INST_IRQHandler(void)
                 }
                 else
                 {
-                    rx_overflow = true;
+                    rx_overflow_events++;
                 }
             }
             break;
@@ -127,7 +128,7 @@ void UART_CAM_INST_IRQHandler(void)
 
         case DL_UART_MAIN_IIDX_OVERRUN_ERROR:
         {
-            rx_overflow = true;
+            rx_overflow_events++;
             while (!DL_UART_Main_isRXFIFOEmpty(UART_CAM_INST))
             {
                 (void)DL_UART_Main_receiveData(UART_CAM_INST);
@@ -182,19 +183,15 @@ void Uart_CAM_Process(void)
 {
     uint8_t byte;
     NudecRxMessage msg;
-    static uint32_t last_discarded = 0U;
-    static uint32_t last_invalid   = 0U;
+    uint32_t overflow_count;
 
     /* 更新本地毫秒时间戳（每次调用按 task delay 10ms 递增，调用方需定期调用） */
     /* 注意：这里用 FreeRTOS tick 直接换算更准确 */
     local_ms = (uint32_t)xTaskGetTickCount();
 
-    /* 处理溢出标记 */
-    if (rx_overflow)
-    {
-        g_cam.rx_overflow_count++;
-        rx_overflow = false;
-    }
+    taskENTER_CRITICAL();
+    overflow_count = rx_overflow_events;
+    taskEXIT_CRITICAL();
 
     /* 排空环形缓冲区 */
     while (ringbuf_pop(&byte))
@@ -204,22 +201,27 @@ void Uart_CAM_Process(void)
             /* 解析出一帧 */
             if (msg.kind == NUDEC_RX_OBSERVATION)
             {
+                taskENTER_CRITICAL();
                 g_cam.latest_obs          = msg.data.observation;
                 g_cam.last_obs_ms         = local_ms;
                 g_cam.last_obs_sequence   = msg.data.observation.sequence;
                 g_cam.has_observation     = true;
-                g_cam.valid_frame_count++;
+                g_cam.observation_count++;
 
                 if ((msg.data.observation.status & NUDEC_FLAG_BALL_VALID) != 0U)
                 {
                     g_cam.last_ball_valid_ms = local_ms;
                 }
+                taskEXIT_CRITICAL();
             }
             else if (msg.kind == NUDEC_RX_ACK)
             {
+                taskENTER_CRITICAL();
                 g_cam.latest_ack = msg.data.ack;
+                g_cam.last_ack_ms = local_ms;
                 g_cam.has_ack    = true;
-                g_cam.valid_frame_count++;
+                g_cam.ack_count++;
+                taskEXIT_CRITICAL();
             }
         }
         else
@@ -228,12 +230,31 @@ void Uart_CAM_Process(void)
         }
     }
 
-    /* 同步 parser 统计（只加增量，避免重复累加） */
-    g_cam.invalid_frame_count += (parser.invalid_frames - last_invalid);
-    last_invalid = parser.invalid_frames;
+    taskENTER_CRITICAL();
+    g_cam.invalid_frame_count = parser.invalid_frames;
+    g_cam.discarded_byte_count = parser.discarded_bytes;
+    g_cam.rx_overflow_count = overflow_count;
+    taskEXIT_CRITICAL();
+}
 
-    g_cam.rx_overflow_count += (parser.discarded_bytes - last_discarded);
-    last_discarded = parser.discarded_bytes;
+void Uart_CAM_GetSnapshot(CamState *snapshot)
+{
+    if (snapshot == NULL)
+    {
+        return;
+    }
+
+    taskENTER_CRITICAL();
+    *snapshot = g_cam;
+    taskEXIT_CRITICAL();
+}
+
+void Uart_CAM_RecordPingOk(uint32_t now_ms)
+{
+    taskENTER_CRITICAL();
+    g_cam.last_ping_ok_ms = now_ms;
+    g_cam.ping_ok_count++;
+    taskEXIT_CRITICAL();
 }
 
 /*===========================================================================
@@ -264,9 +285,11 @@ bool Uart_CAM_SendCommand(uint8_t cmd, uint8_t task, uint16_t request_id,
  *===========================================================================*/
 bool Uart_CAM_IsObservationFresh(void)
 {
+    CamState snapshot;
     uint32_t now = (uint32_t)xTaskGetTickCount();
-    return g_cam.has_observation
-        && ((now - g_cam.last_obs_ms) <= UART_CAM_OBS_TIMEOUT_MS);
+    Uart_CAM_GetSnapshot(&snapshot);
+    return snapshot.has_observation
+        && ((now - snapshot.last_obs_ms) <= UART_CAM_OBS_TIMEOUT_MS);
 }
 
 /*===========================================================================
