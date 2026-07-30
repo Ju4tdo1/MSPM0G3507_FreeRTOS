@@ -32,7 +32,14 @@ void work_0(void)
 			
 		if(work_0_mode == 2)  //小车从A运动到B，小球保持在原点位置，总时间<=8s，误差<=1cm
 		{
-			
+					motor_all.Cspeed = -40;
+					pid_mode_switch(is_Line);
+					line_pid_param.ki = 0;//不用ki
+				if(fabs(motor_all.Distance)>150)
+				{
+						motor_all.Cspeed = 0;
+						motor_all.Distance=0;
+				}
 		}
 		
 		if(work_0_mode == 3)  //小车从A顺时针运动一圈，小球保持在原点位置，总时间<=30s，误差<=1cm

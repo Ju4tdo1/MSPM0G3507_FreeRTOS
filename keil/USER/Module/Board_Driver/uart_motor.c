@@ -44,7 +44,10 @@ void UART_MOTOR_INST_IRQHandler(void)
 void uart_MOTOR_send_char(char ch)
 {
     //当串口0忙的时候等待，不忙的时候再发送传进来的字符
-    while( DL_UART_isBusy(UART_MOTOR_INST) == true );
+    while( DL_UART_isBusy(UART_MOTOR_INST) == true )
+	{
+		  vTaskDelay(pdMS_TO_TICKS(1));
+	}
     //发送单个字符
     DL_UART_Main_transmitData(UART_MOTOR_INST, ch);
 }
@@ -53,7 +56,10 @@ void uart_MOTOR_send_char(char ch)
 void uart_Printf_send_char(char ch)
 {
     //当串口0忙的时候等待，不忙的时候再发送传进来的字符
-    while( DL_UART_isBusy(UART_DEBUG_INST) == true );
+    while( DL_UART_isBusy(UART_DEBUG_INST) == true )
+	{
+		  vTaskDelay(pdMS_TO_TICKS(1));
+	}
     //发送单个字符
     DL_UART_Main_transmitData(UART_DEBUG_INST, ch);
 }
@@ -66,6 +72,7 @@ void uart_MOTOR_send_string(char* str)
     {
         //发送字符串首地址中的字符，并且在发送完成之后首地址自增
         uart_MOTOR_send_char(*str++);
+		 vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
 

@@ -484,7 +484,7 @@ static void vTASKTask(void *pvParameters)
 					motor_all.Cspeed = -40;
 					pid_mode_switch(is_Line);
 					line_pid_param.ki = 0;
-				if(abs(motor_all.Distance)>150)
+				if(fabs(motor_all.Distance)>150)
 				{
 						motor_all.Cspeed = 0;
 						key[3].mode = 0;

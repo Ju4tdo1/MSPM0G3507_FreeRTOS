@@ -3,6 +3,8 @@
 
 //#include "stdio.h"
 #include "../../../ti_msp_dl_config.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
 extern uint8_t uart_timer ;
 extern uint8_t uart_flag ;
