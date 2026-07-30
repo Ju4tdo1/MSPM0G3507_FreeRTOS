@@ -14,24 +14,14 @@ struct PID_param Balance_Angle_pid_param;
 
 void Balance_Angle(float Angle);
 	
-//位置转化为角度
+//小球位置pid转化为电机角度
 void Balance(int16_t Ball_Position)
 {
-
 	float Angle;				//经过PID运算后的结果
-//	float weight;
 
 	Balance_pid_obj.target = Ball_Position;
 	
 	Balance_pid_obj.measure = 0;       //通过摄像头返回参数，待定
-
-	
-//	printf("mode:%d bitmap:0x%02X lines:%d pos:%.2f err:%.2f\r\n",
-//       Line_cal_get_mode(),
-//       Line_cal_get_bitmap(),
-//       Line_cal_get_line_count(),
-//       Line_cal_get_selected_position(),
-//       line_pid_obj.measure);
 	
 	
 	Angle = positional_PID(&Balance_pid_obj,&Balance_pid_param);
@@ -41,46 +31,70 @@ void Balance(int16_t Ball_Position)
 	else if (Angle<=-Balance_SPEED_MAX) 
 		Angle = -Balance_SPEED_MAX;
 
-//	printf("%d\n",(int)Fspeed);
-		Balance_Angle(Angle);
 
-//		ZDT_Control.Speed = Fspeed;
-//		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
-}
-
-//水管角度转化为电机角度
-void Balance_Angle(float Fspeed)
-{
-	Balance_pid_obj.target = Ball_Position;
-	
-	Balance_pid_obj.measure = 0;       //通过摄像头返回参数，待定
-
-	
-//	printf("mode:%d bitmap:0x%02X lines:%d pos:%.2f err:%.2f\r\n",
-//       Line_cal_get_mode(),
-//       Line_cal_get_bitmap(),
-//       Line_cal_get_line_count(),
-//       Line_cal_get_selected_position(),
-//       line_pid_obj.measure);
-	
-	
-	Fspeed = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
-	
-	if (Fspeed>=Balance_SPEED_MAX) 
-		Fspeed = Balance_SPEED_MAX;
-	else if (Fspeed<=-Balance_SPEED_MAX) 
-		Fspeed = -Balance_SPEED_MAX;
+	  if (Angle>=-10) 
+		Angle = -10;
+		else if (Angle<=-26.5) 
+		Angle = -26.5;
 
 //	printf("%d\n",(int)Fspeed);
-	
-		ZDT_Control.angle = Fspeed;
+
+		ZDT_Control.angle = Angle;
 		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 
-//	motor_all.Lspeed = Fspeed;
-//	motor_all.Rspeed = Fspeed;
+		ZDT_Control.Speed = Angle;
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 }
 
-////角度转化为速度
+
+//小球位置pid转化为电机速度
+void Balance_Angle(float Fspeed)
+{
+		Balance_Angle_pid_obj.target = Ball_Position;
+
+		Balance_Angle_pid_obj.measure = 0;      //通过摄像头返回参数，待定
+
+
+		Fspeed = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
+
+		if (Fspeed>=-10) 
+		Fspeed = -10;
+		else if (Fspeed<=-26.5) 
+		Fspeed = -26.5;
+
+
+	ZDT_Control.Speed = Fspeed;
+	xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+}
+
+
+//水管角度无法测量，直接输出电机角度吧
+////水管角度转化为电机角度   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+//void Balance_Angle(float Fspeed)
+//{
+//		Balance_Angle_pid_obj.target = Ball_Position;
+
+//		Balance_Angle_pid_obj.measure = 0;      
+
+
+//		Fspeed = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
+
+//		if (Fspeed>=-10) 
+//		Fspeed = -10;
+//		else if (Fspeed<=-26.5) 
+//		Fspeed = -26.5;
+
+////	printf("%d\n",(int)Fspeed);
+
+//	ZDT_Control.angle = Fspeed;
+//	xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+
+////	motor_all.Lspeed = Fspeed;
+////	motor_all.Rspeed = Fspeed;
+//}
+
+//水管角度无法测量，直接输出电机角度吧
+////水管角度转化为速度
 //void Balance_Angle(float Fspeed)
 //{
 //	Balance_pid_obj.target = Ball_Position;

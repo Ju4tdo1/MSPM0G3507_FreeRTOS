@@ -237,17 +237,18 @@ static void vLedBlinkTask(void *pvParameters)
 		UART_RX_Init();
 		float target = getAngleZ()+30;
 	
-		Emm_V5_Read_Sys_Params(2, S_CPOS);
+	
 	/* 无限循环 */
     for (;;)
     {
-			get_usart();
-			if (Emm_V5_Parse_Current_Position(rec_data,8,1,&motor_pos))
-			{	
-				  printf("DJmotor_task_dt \n");
-					printf("%d,%d\r\n", (int)motor_pos.position_raw, (int)motor_pos.position_deg);
-					Emm_V5_Read_Sys_Params(2, S_CPOS);
-		  }
+//			get_usart();
+//			if (Emm_V5_Parse_Current_Position(rec_data,8,1,&motor_pos))
+//			{	
+//				  printf("DJmotor_task_dt \n");
+//					printf("%d,%d\r\n", (int)motor_pos.position_raw, (int)motor_pos.position_deg);
+//					Emm_V5_Read_Sys_Params(2, S_CPOS);
+//					Emm_V5_Read_Sys_Params(1, S_CPOS);
+//		  }
 			
 				board_led_toggle();
         /* 延时500ms */
@@ -551,6 +552,7 @@ static void vZDTTask(void *pvParameters)
 		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
 		
 //		ZDT_Control.Speed = 5;
+//		ZDT_Control.angle = -26.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 //		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	
 	/* 无限循环 */

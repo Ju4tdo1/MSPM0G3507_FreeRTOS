@@ -36,6 +36,7 @@ void UART_MOTOR_INST_IRQHandler(void)
     //如果产生了串口中断
     switch( 		 DL_UART_getPendingInterrupt(UART_MOTOR_INST) )
     {
+				printf("DJmotor_task_dt \n");
         case DL_UART_IIDX_RX://如果是接收中断
             //接发送过来的数据保存在变量中
             while (!DL_UART_Main_isRXFIFOEmpty(UART_MOTOR_INST))

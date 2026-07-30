@@ -5,6 +5,8 @@
 #include "../../../ti_msp_dl_config.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "Rec_usart.h"
+
 
 extern uint8_t rec_data[20];
 extern volatile uint8_t uart_timer;
