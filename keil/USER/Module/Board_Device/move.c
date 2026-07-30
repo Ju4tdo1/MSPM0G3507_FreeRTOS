@@ -13,6 +13,7 @@ struct PID_param Balance_Angle_pid_param;
 #define BALL_LOSS_HOLD_MS      100U
 #define BALL_RECOVERY_FRAMES   3U
 #define BALL_NEUTRAL_SLEW_DEG  0.02f
+#define BALL_RECOVERY_SLEW_DEG 0.02f
 #define T3_HOLD_ERROR_TENTH_MM 100
 
 #include <stdint.h>
@@ -60,6 +61,7 @@ static uint8_t balance_recovery_frames;
 static uint32_t balance_last_valid_ms;
 static float balance_pipe_angle_deg;
 static const BalanceProfile *balance_active_profile;
+static bool balance_recovering;
 
 static float absolute_float(float value)
 {
@@ -79,6 +81,11 @@ static float slew_toward(float current, float target, float step)
     return target;
 }
 
+static void reset_balance_pid(void)
+{
+    Balance_Angle_pid_obj = (struct P_pid_obj){0,0,0,0,0,0,0};
+}
+
 static void select_balance_profile(const BalanceProfile *profile)
 {
     if (profile == balance_active_profile)
@@ -86,7 +93,7 @@ static void select_balance_profile(const BalanceProfile *profile)
         return;
     }
     balance_active_profile = profile;
-    Balance_Angle_pid_obj = (struct P_pid_obj){0,0,0,0,0,0,0};
+    reset_balance_pid();
     Balance_Angle_pid_param.kp = profile->kp;
     Balance_Angle_pid_param.ki = profile->ki;
     Balance_Angle_pid_param.kd = profile->kd;
@@ -186,6 +193,7 @@ void BalanceVision_Init(void)
     balance_last_valid_ms = Uart_CAM_GetTickMs();
     balance_pipe_angle_deg = 0.0f;
     balance_active_profile = NULL;
+    balance_recovering = true;
     select_balance_profile(&balance_profiles[3]);
 }
 
@@ -197,6 +205,7 @@ void BalanceVision_SetActive(bool active, uint8_t task)
         balance_recovery_frames = 0U;
         balance_last_valid_ms = Uart_CAM_GetTickMs();
         balance_active_profile = NULL;
+        balance_recovering = true;
         if (task >= 3U && task <= 6U)
         {
             select_balance_profile(&balance_profiles[task]);
@@ -234,12 +243,16 @@ void BalanceVision_Process(void)
         if (ball_valid)
         {
             balance_last_valid_ms = now_ms;
-            if (balance_recovery_frames < BALL_RECOVERY_FRAMES)
+            if (balance_recovering
+                && balance_recovery_frames < BALL_RECOVERY_FRAMES)
             {
                 balance_recovery_frames++;
             }
-            if (balance_recovery_frames >= BALL_RECOVERY_FRAMES)
+            if (!balance_recovering
+                || balance_recovery_frames >= BALL_RECOVERY_FRAMES)
             {
+                float pid_target;
+
                 wanted_profile = &balance_profiles[balance_task];
                 if (balance_task == 3U
                     && absolute_float(
@@ -249,17 +262,44 @@ void BalanceVision_Process(void)
                     wanted_profile = &t3_hold_profile;
                 }
                 select_balance_profile(wanted_profile);
-                Balance_Angle(cam.latest_obs.control_error_tenth_mm);
+                if (!balance_recovering)
+                {
+                    Balance_Angle(cam.latest_obs.control_error_tenth_mm);
+                    return;
+                }
+
+                Balance_Angle_pid_obj.target =
+                    (float)cam.latest_obs.control_error_tenth_mm;
+                Balance_Angle_pid_obj.measure = 0.0f;
+                pid_target = positional_PID(&Balance_Angle_pid_obj,
+                                            &Balance_Angle_pid_param);
+                balance_pipe_angle_deg =
+                    slew_toward(balance_pipe_angle_deg, pid_target,
+                                BALL_RECOVERY_SLEW_DEG);
+                (void)pipe_angle_to_motor_angle(balance_pipe_angle_deg);
+                if (balance_pipe_angle_deg == pid_target)
+                {
+                    balance_recovering = false;
+                }
             }
             return;
         }
         balance_recovery_frames = 0U;
+        balance_recovering = true;
+        reset_balance_pid();
     }
 
     /* Hold last command for short dropouts, then return smoothly to neutral. */
     if ((now_ms - balance_last_valid_ms) > BALL_LOSS_HOLD_MS)
     {
         float previous = balance_pipe_angle_deg;
+
+        if (!balance_recovering)
+        {
+            balance_recovering = true;
+            balance_recovery_frames = 0U;
+            reset_balance_pid();
+        }
         balance_pipe_angle_deg =
             slew_toward(balance_pipe_angle_deg, 0.0f,
                         BALL_NEUTRAL_SLEW_DEG);
