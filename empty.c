@@ -425,7 +425,6 @@ static void vPrintTask(void *pvParameters)
 
 }
 
-		
 /* JY62任务实现 */
 static void JY62_QueueReceiveTask(void *pvParameters)
 {
@@ -536,6 +535,7 @@ static void vTASKTask(void *pvParameters)
 static void vLCDTask(void *pvParameters)
 {
 		LCD_Task_Init();
+			vTaskDelay(pdMS_TO_TICKS(2000));
 		for (;;)
 			{
 				// 显示 MaixCAM 题号
@@ -611,12 +611,18 @@ static void vCAMTask(void *pvParameters)
 
 static void vZDTTask(void *pvParameters)
 {
+	//将当前角度清零
+		Emm_V5_Reset_CurPos_To_Zero(1);
+		vTaskDelay(pdMS_TO_TICKS(4)); 
+		Emm_V5_Reset_CurPos_To_Zero(2);
+		vTaskDelay(pdMS_TO_TICKS(4)); 
+	
+	
 		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
 		
 //		ZDT_Control.Speed = 5;
-		ZDT_Control.angle = -0;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
-		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
-	
+//		ZDT_Control.angle = 25;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+//		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	/* 无限循环 */
     for (;;)
     {
