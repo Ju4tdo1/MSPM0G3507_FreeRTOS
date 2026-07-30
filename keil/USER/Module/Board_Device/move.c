@@ -9,7 +9,87 @@ struct P_pid_obj Balance_Angle_pid_obj = {0,0,0,0,0,0};
 struct PID_param Balance_Angle_pid_param;
 
 #define Balance_SPEED_MAX     30
+#define Balance_position     -22
 
+#include <stdint.h>
+
+/* 管道允许的倾角范围，根据实际机构修改 */
+#define PIPE_ANGLE_UP_MAX_DEG       2.18f
+#define PIPE_ANGLE_DOWN_MAX_DEG     -2.18f
+
+/* 电机绝对角度 */
+#define MOTOR_LEVEL_ANGLE_DEG      (-22.0f)
+#define MOTOR_UP_LIMIT_DEG         (-10.0f)
+#define MOTOR_DOWN_LIMIT_DEG       (-26.5f)
+
+/**
+ * @brief 根据管道目标倾角计算电机绝对角度
+ *
+ * @param pipe_angle_deg 管道目标倾角，单位：度
+ *                       0：水平
+ *                       正数：管道向上
+ *                       负数：管道向下
+ *
+ * @return 电机目标绝对角度，范围：-26.5° ~ -10°
+ */
+float pipe_angle_to_motor_angle(float pipe_angle_deg)
+{
+    float motor_angle_deg;
+
+    /* 限制管道目标倾角 */
+    if (pipe_angle_deg > PIPE_ANGLE_UP_MAX_DEG)
+    {
+        pipe_angle_deg = PIPE_ANGLE_UP_MAX_DEG;
+    }
+    else if (pipe_angle_deg < -PIPE_ANGLE_DOWN_MAX_DEG)
+    {
+        pipe_angle_deg = -PIPE_ANGLE_DOWN_MAX_DEG;
+    }
+
+    if (pipe_angle_deg >= 0.0f)
+    {
+        /*
+         * 管道向上：
+         *
+         * pipe = 0°                     -> motor = -22°
+         * pipe = PIPE_ANGLE_UP_MAX_DEG  -> motor = -10°
+         */
+        motor_angle_deg =
+            MOTOR_LEVEL_ANGLE_DEG +
+            pipe_angle_deg *
+            (MOTOR_UP_LIMIT_DEG - MOTOR_LEVEL_ANGLE_DEG) /
+            PIPE_ANGLE_UP_MAX_DEG;
+    }
+    else
+    {
+        /*
+         * 管道向下：
+         *
+         * pipe = 0°                       -> motor = -22°
+         * pipe = -PIPE_ANGLE_DOWN_MAX_DEG -> motor = -26.5°
+         */
+        motor_angle_deg =
+            MOTOR_LEVEL_ANGLE_DEG +
+            pipe_angle_deg *
+            (MOTOR_LEVEL_ANGLE_DEG - MOTOR_DOWN_LIMIT_DEG) /
+            PIPE_ANGLE_DOWN_MAX_DEG;
+    }
+
+    /* 再次限制电机角度，防止浮点误差或参数异常 */
+    if (motor_angle_deg > MOTOR_UP_LIMIT_DEG)
+    {
+        motor_angle_deg = MOTOR_UP_LIMIT_DEG;
+    }
+    else if (motor_angle_deg < MOTOR_DOWN_LIMIT_DEG)
+    {
+        motor_angle_deg = MOTOR_DOWN_LIMIT_DEG;
+    }
+		
+		ZDT_Control.angle = motor_angle_deg;
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处
+
+    return motor_angle_deg;
+}
 
 ////水管角度转化为电机角度   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 //小球位置pid转化为电机角度
@@ -22,7 +102,7 @@ void Balance_Angle(int16_t Ball_Position)
 	Balance_Angle_pid_obj.measure = g_cam.latest_obs.control_error_tenth_mm;
 	
 	
-	Angle = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
+	Angle = Balance_position + positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
 
 	  if (Angle>=-10) 
 		Angle = -10;
@@ -243,9 +323,9 @@ void turn_angle(float angle)
 //					Cmd_delay;
 //			Emm_V5_Pos_Control(2,0,80,200,Step,0,1);
 //					Cmd_delay;
-			Emm_V5_Pos_Control(1,0,80,200,Step,0,1);   //角度角度
+			Emm_V5_Pos_Control(1,0,80,200,Step,1,1);   //绝对角度
 					Cmd_delay;
-			Emm_V5_Pos_Control(2,0,80,200,Step,0,1);
+			Emm_V5_Pos_Control(2,0,80,200,Step,1,1);
 					Cmd_delay;
 			Emm_V5_Synchronous_motion(0);
 	}

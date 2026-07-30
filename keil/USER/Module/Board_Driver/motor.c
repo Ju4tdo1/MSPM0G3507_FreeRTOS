@@ -138,9 +138,9 @@ void pid_init(void){
 	Balance_pid_param.kp = 0;
 	Balance_pid_param.ki = 0;
 	Balance_pid_param.kd = 0;
-	Balance_pid_param.differential_filterK = 0;
-	Balance_pid_param.outputMax = 0;
-	Balance_pid_param.outputMin = 0;
+	Balance_pid_param.differential_filterK = 1;
+	Balance_pid_param.outputMax = 100;
+	Balance_pid_param.outputMin = -100;
 	
 	
 	Balance_Angle_pid_param.kp = 0;

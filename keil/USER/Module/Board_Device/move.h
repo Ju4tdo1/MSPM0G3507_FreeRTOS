@@ -38,7 +38,7 @@ extern struct PID_param Balance_Angle_pid_param;
 
 #define Cmd_delay 		vTaskDelay(pdMS_TO_TICKS(3))
 
-
+float pipe_angle_to_motor_angle(float pipe_angle_deg);
 void Balance(int16_t Ball_Position);
 void ZDT(ZDT_Control_define *ZDT_Control);
 void Forward(int16_t Speed);//速度环的前进

@@ -255,7 +255,10 @@ static void vLedBlinkTask(void *pvParameters)
     encoder_init();
 		pid_init();
 		UART_RX_Init();
+//		vTaskDelay(pdMS_TO_TICKS(1000));
 	
+//		pipe_angle_to_motor_angle(-5);
+//	
 		float target = getAngleZ()+30;
 	
 	
@@ -611,8 +614,8 @@ static void vZDTTask(void *pvParameters)
 		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
 		
 //		ZDT_Control.Speed = 5;
-//		ZDT_Control.angle = -26.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
-//		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+		ZDT_Control.angle = -0;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	
 	/* 无限循环 */
     for (;;)
