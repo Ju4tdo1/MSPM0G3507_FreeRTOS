@@ -566,53 +566,53 @@ static void vLCDTask(void *pvParameters)
 				reason = ready_gate_last_reason();
 				elapsed = Competition_ElapsedMs();
 
-				LCD_ShowString(5,5,"TASK",RED,WHITE,24,0);
+				LCD_ShowString(5,5,(const u8 *)"TASK",RED,WHITE,24,0);
 				if (cam.has_observation)
 					LCD_ShowIntNum(75,5, cam.latest_obs.task, 1, RED,WHITE,24);
 				else
-					LCD_ShowString(75,5,"-",RED,WHITE,24,0);
+					LCD_ShowString(75,5,(const u8 *)"-",RED,WHITE,24,0);
 
-				LCD_ShowString(5,35,"STATE",RED,WHITE,24,0);
+				LCD_ShowString(5,35,(const u8 *)"STATE",RED,WHITE,24,0);
 				if (competition.state == COMPETITION_RUNNING)
-					LCD_ShowString(90,35,"RUN    ",GREEN,WHITE,24,0);
+					LCD_ShowString(90,35,(const u8 *)"RUN    ",GREEN,WHITE,24,0);
 				else if (competition.state == COMPETITION_FINISHED)
-					LCD_ShowString(90,35,"DONE   ",GREEN,WHITE,24,0);
+					LCD_ShowString(90,35,(const u8 *)"DONE   ",GREEN,WHITE,24,0);
 				else if (competition.state == COMPETITION_T3_TIMEOUT)
-					LCD_ShowString(90,35,"TIMEOUT",RED,WHITE,24,0);
+					LCD_ShowString(90,35,(const u8 *)"TIMEOUT",RED,WHITE,24,0);
 				else if (competition.state == COMPETITION_ABORTED)
-					LCD_ShowString(90,35,"ABORT  ",RED,WHITE,24,0);
+					LCD_ShowString(90,35,(const u8 *)"ABORT  ",RED,WHITE,24,0);
 				else if (Competition_IsReady())
-					LCD_ShowString(90,35,"READY  ",GREEN,WHITE,24,0);
+					LCD_ShowString(90,35,(const u8 *)"READY  ",GREEN,WHITE,24,0);
 				else
-					LCD_ShowString(90,35,"NOT RDY",RED,WHITE,24,0);
+					LCD_ShowString(90,35,(const u8 *)"NOT RDY",RED,WHITE,24,0);
 
-				LCD_ShowString(5,65,"WHY",RED,WHITE,24,0);
+				LCD_ShowString(5,65,(const u8 *)"WHY",RED,WHITE,24,0);
 				LCD_ShowString(65,65,
 					(const u8 *)ready_gate_reason_text(reason),
 					RED,WHITE,16,0);
-				LCD_ShowString(210,65,"F",RED,WHITE,24,0);
+				LCD_ShowString(210,65,(const u8 *)"F",RED,WHITE,24,0);
 				LCD_ShowIntNum(235,65,competition.fault_flags,2,RED,WHITE,24);
 
-				LCD_ShowString(5,95,"BALL",RED,WHITE,24,0);
+				LCD_ShowString(5,95,(const u8 *)"BALL",RED,WHITE,24,0);
 				LCD_ShowSignedIntNum(85,95,
 					cam.latest_obs.ball_x_tenth_mm,5,RED,WHITE,24);
-				LCD_ShowString(180,95,"ERR",RED,WHITE,24,0);
+				LCD_ShowString(180,95,(const u8 *)"ERR",RED,WHITE,24,0);
 				LCD_ShowSignedIntNum(235,95,
 					cam.latest_obs.control_error_tenth_mm,4,RED,WHITE,24);
 
-				LCD_ShowString(5,125,"UART",RED,WHITE,24,0);
+				LCD_ShowString(5,125,(const u8 *)"UART",RED,WHITE,24,0);
 				if (Uart_CAM_IsObservationFresh())
-					LCD_ShowString(85,125,"OK  ",GREEN,WHITE,24,0);
+					LCD_ShowString(85,125,(const u8 *)"OK  ",GREEN,WHITE,24,0);
 				else
-					LCD_ShowString(85,125,"LOST",RED,WHITE,24,0);
-				LCD_ShowString(165,125,"RX",RED,WHITE,24,0);
+					LCD_ShowString(85,125,(const u8 *)"LOST",RED,WHITE,24,0);
+				LCD_ShowString(165,125,(const u8 *)"RX",RED,WHITE,24,0);
 				LCD_ShowIntNum(210,125,
 					(uint16_t)cam.observation_count,5,RED,WHITE,24);
 
-				LCD_ShowString(5,155,"TIME",RED,WHITE,24,0);
+				LCD_ShowString(5,155,(const u8 *)"TIME",RED,WHITE,24,0);
 				LCD_ShowIntNum(85,155,
 					(uint16_t)(elapsed / 10U),5,RED,WHITE,24);
-				LCD_ShowString(190,155,"x10ms",RED,WHITE,16,0);
+				LCD_ShowString(190,155,(const u8 *)"x10ms",RED,WHITE,16,0);
 
 				vTaskDelay(pdMS_TO_TICKS(100));
 			}
