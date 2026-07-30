@@ -59,6 +59,7 @@
 #include "uart_motor.h"
 #include "move.h"
 #include "uart_motor.h"
+#include "Uart_CAM.h"
 
 
 
@@ -123,6 +124,7 @@ int main(void)
     JY62_uart_init();
 		GANV_Init();
 		Line_cal_init();
+    Uart_CAM_Init();
 		/* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
 		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
 		ZDT_queue = xQueueCreate(3, sizeof(ZDT_Control_define));
@@ -235,6 +237,7 @@ static void vLedBlinkTask(void *pvParameters)
     encoder_init();
 		pid_init();
 		UART_RX_Init();
+	
 		float target = getAngleZ()+30;
 	
 	
@@ -249,6 +252,12 @@ static void vLedBlinkTask(void *pvParameters)
 //					Emm_V5_Read_Sys_Params(2, S_CPOS);
 //					Emm_V5_Read_Sys_Params(1, S_CPOS);
 //		  }
+			
+			
+				// 从环形缓冲区取字节送入解析器，更新 g_cam。
+				Uart_CAM_Process();
+			
+			
 			
 				board_led_toggle();
         /* 延时500ms */
@@ -280,7 +289,6 @@ static void vLedBlinkTask(void *pvParameters)
 //			pid_mode_switch(is_Line);
 //			motor_all.Cspeed = 0;
 //			printf("L_output:%d,R_output:%d\n",(int32_t)motor_L0.output,(int32_t)motor_R0.output);
-
     }
 }
 

@@ -92,4 +92,6 @@
   USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
   USER\Module\Board_Driver\ADC.h USER\Module\Board_Driver\Line_cal.h \
   USER\Math\pid.h USER\Module\Board_Driver\speed_ctrl.h \
-  ..\..\MSPM0G3507_FreeRTOS\empty.h USER\Module\Board_Device\move.h
+  ..\..\MSPM0G3507_FreeRTOS\empty.h USER\Module\Board_Device\move.h \
+  USER\Module\Board_Driver\Uart_CAM.h \
+  USER\Module\Board_Driver\nudec_uart_protocol.h

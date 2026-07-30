@@ -12,19 +12,17 @@ struct PID_param Balance_Angle_pid_param;
 
 #define Balance_SPEED_MAX     30
 
-void Balance_Angle(float Angle);
-	
 //小球位置pid转化为电机角度
-void Balance(int16_t Ball_Position)
+void Balance_Angle(int16_t Ball_Position)
 {
 	float Angle;				//经过PID运算后的结果
 
-	Balance_pid_obj.target = Ball_Position;
+	Balance_Angle_pid_obj.target = Ball_Position;
 	
-	Balance_pid_obj.measure = 0;       //通过摄像头返回参数，待定
+	Balance_Angle_pid_obj.measure =  g_cam.latest_obs.ball_x_tenth_mm * 10;       //通过摄像头返回参数，待定
 	
 	
-	Angle = positional_PID(&Balance_pid_obj,&Balance_pid_param);
+	Angle = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
 	
 	if (Angle>=Balance_SPEED_MAX) 
 		Angle = Balance_SPEED_MAX;
@@ -41,29 +39,30 @@ void Balance(int16_t Ball_Position)
 
 		ZDT_Control.angle = Angle;
 		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
-
-		ZDT_Control.Speed = Angle;
-		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 }
 
 
 //小球位置pid转化为电机速度
-void Balance_Angle(float Fspeed)
+void Balance(int16_t Ball_Position)
 {
-		Balance_Angle_pid_obj.target = Ball_Position;
+		float Speed;				//经过PID运算后的结果
+		
+		Balance_pid_obj.target = Ball_Position;
 
-		Balance_Angle_pid_obj.measure = 0;      //通过摄像头返回参数，待定
-
-
-		Fspeed = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
-
-		if (Fspeed>=-10) 
-		Fspeed = -10;
-		else if (Fspeed<=-26.5) 
-		Fspeed = -26.5;
+		Balance_pid_obj.measure = 0;      //通过摄像头返回参数，待定
 
 
-	ZDT_Control.Speed = Fspeed;
+		Speed = positional_PID(&Balance_pid_obj,&Balance_pid_param);
+
+		if (Speed>=-10)     //参数待调整
+		Speed = -10;
+		else if (Speed<=-26.5) 
+		Speed = -26.5;
+		
+		//还要有角度的读取和限制运动范围
+
+
+	ZDT_Control.Speed = Speed;
 	xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 }
 

@@ -17,7 +17,7 @@
 #include "task.h"     /* 任务管理核心 API 头文件 */
 #include "empty.h"
 #include "pid.h"
-
+#include "Uart_CAM.h"
 
 typedef struct
 {
