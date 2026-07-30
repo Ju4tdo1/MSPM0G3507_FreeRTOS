@@ -32,7 +32,18 @@ typedef enum {
 	S_ORG   = 16,     /* 读取正在回零/回零失败状态标志位 */
 }SysParams_t;
 
+typedef struct
+{
+    int32_t position_raw;
+    float position_deg;
+    bool valid;
+} EmmPosition_t;
 
+extern EmmPosition_t motor_pos;
+bool Emm_V5_Parse_Current_Position(const uint8_t *data,
+                                   uint16_t length,
+                                   uint8_t expected_addr,
+                                   EmmPosition_t *result);
 /**********************************************************
 *** 注意：每个函数的参数的具体说明，请查阅对应函数的注释说明
 **********************************************************/

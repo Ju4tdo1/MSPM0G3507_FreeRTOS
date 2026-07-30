@@ -28,8 +28,13 @@ typedef struct
 } ZDT_Control_define;
 
 extern ZDT_Control_define ZDT_Control;
+
 extern struct P_pid_obj Balance_pid_obj;
 extern struct PID_param Balance_pid_param;
+
+extern struct P_pid_obj Balance_Angle_pid_obj;
+extern struct PID_param Balance_Angle_pid_param;
+
 
 #define Cmd_delay 		vTaskDelay(pdMS_TO_TICKS(3))
 

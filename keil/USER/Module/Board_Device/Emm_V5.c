@@ -1,5 +1,50 @@
 #include "Emm_V5.h"
 
+EmmPosition_t motor_pos;
+
+bool Emm_V5_Parse_Current_Position(const uint8_t *data,
+                                   uint16_t length,
+                                   uint8_t expected_addr,
+                                   EmmPosition_t *result)
+{
+    if ((data == NULL) || (result == NULL) || (length < 8U))
+    {
+        return false;
+    }
+
+    if ((data[0] != expected_addr) ||
+        (data[1] != 0x36U) ||
+        (data[7] != 0x6BU))
+    {
+        result->valid = false;
+        return false;
+    }
+
+    uint32_t magnitude =
+        ((uint32_t)data[3] << 24) |
+        ((uint32_t)data[4] << 16) |
+        ((uint32_t)data[5] << 8)  |
+        ((uint32_t)data[6]);
+
+    int32_t position;
+
+    if (data[2] == 0x01U)
+    {
+        position = -(int32_t)magnitude;
+    }
+    else
+    {
+        position = (int32_t)magnitude;
+    }
+
+    result->position_raw = position;
+    result->position_deg =
+        (float)position * 360.0f / 65536.0f;
+    result->valid = true;
+
+    return true;
+}
+
 /**********************************************************
 ***	Emm_V5.0步进闭环控制例程
 ***	编写作者：ZHANGDATOU
@@ -57,6 +102,8 @@ void Emm_V5_Read_Sys_Params(uint8_t addr, SysParams_t s)
 {
   uint8_t i = 0;
   uint8_t cmd[16] = {0};
+
+  UART_MOTOR_BeginReceive();
   
   // 装载命令
   cmd[i] = addr; ++i;                   // 地址

@@ -4,14 +4,30 @@
 uint8_t rec_data[20];
 uint8_t rec_buf;
 
-uint8_t uart_flag = 0;
+volatile uint8_t uart_flag = 0;
 uint8_t uart_recConunt = 0;
-uint8_t uart_timer = 0;
+volatile uint8_t uart_timer = 0;
 
 
 int32_t Emm_v5_Step1 = 0;
 int32_t Emm_v5_Step2 = 0;
 uint32_t Step_temp =0;
+
+void UART_MOTOR_BeginReceive(void)
+{
+    uart_flag = 0U;
+    uart_recConunt = 0U;
+    uart_timer = 0U;
+    Clear_RecData();
+
+    while (!DL_UART_Main_isRXFIFOEmpty(UART_MOTOR_INST))
+    {
+        (void)DL_UART_Main_receiveData(UART_MOTOR_INST);
+    }
+
+    NVIC_ClearPendingIRQ(UART_MOTOR_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_MOTOR_INST_INT_IRQN);
+}
 
 
 //串口的中断服务函数
@@ -22,15 +38,24 @@ void UART_MOTOR_INST_IRQHandler(void)
     {
         case DL_UART_IIDX_RX://如果是接收中断
             //接发送过来的数据保存在变量中
-            rec_buf = DL_UART_Main_receiveData(UART_MOTOR_INST);
-				
-							uart_timer = 0;
-							uart_flag = 1;
-							if (uart_recConunt < 20) {
-								rec_data[uart_recConunt++] = rec_buf;
-							} else {
-								uart_recConunt = 0; 
-							}
+            while (!DL_UART_Main_isRXFIFOEmpty(UART_MOTOR_INST))
+            {
+                rec_buf = (uint8_t)DL_UART_Main_receiveData(UART_MOTOR_INST);
+
+                uart_timer = 0U;
+                if (uart_recConunt < sizeof(rec_data))
+                {
+                    rec_data[uart_recConunt++] = rec_buf;
+                    uart_flag = 1U;
+                }
+                else
+                {
+                    uart_recConunt = 0U;
+                    uart_flag = 0U;
+                    uart_timer = 0U;
+                    Clear_RecData();
+                }
+            }
             //将保存的数据再发送出去
 //            uart_MOTOR_send_char(rec_buf);
             break;
@@ -91,7 +116,36 @@ void get_usart(void)
 	if(uart_flag)
 	{
 	
-			if(uart_timer > 2)
+            if (uart_timer < 255U)
+            {
+                uart_timer++;
+            }
+
+            /* 数据还在接收中（ISR 持续重置 uart_timer），先不处理 */
+            if (uart_timer <= 2U)
+            {
+                return;
+            }
+
+            if ((uart_recConunt >= 2U) && (rec_data[1] == 0x36U))
+            {
+                if (uart_recConunt >= 8U)
+                {
+                    return;
+                }
+
+                if (uart_timer <= 2U)
+                {
+                    return;
+                }
+
+                Clear_RecData();
+                uart_recConunt = 0U;
+                uart_flag = 0U;
+                return;
+            }
+
+			if(uart_timer > 2U)
 			{
 				//接收完数据做逻辑判断
 //					data = rec_data[0] - 48;
@@ -156,7 +210,7 @@ void get_usart(void)
 
 void Clear_RecData(void)
 {
-	for(int i = 0;i<20;i++)
+	for(int i = 0;i<(int)sizeof(rec_data);i++)
 	{
 		rec_data[i] = 0;
 	}

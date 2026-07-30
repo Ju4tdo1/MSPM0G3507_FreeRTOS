@@ -58,6 +58,8 @@
 #include "Emm_V5.h"
 #include "uart_motor.h"
 #include "move.h"
+#include "uart_motor.h"
+
 
 
 /* 定义任务栈大小和优先级 */
@@ -233,11 +235,20 @@ static void vLedBlinkTask(void *pvParameters)
     encoder_init();
 		pid_init();
 		UART_RX_Init();
-					float target = getAngleZ()+30;
-
+		float target = getAngleZ()+30;
+	
+		Emm_V5_Read_Sys_Params(2, S_CPOS);
 	/* 无限循环 */
     for (;;)
     {
+			get_usart();
+			if (Emm_V5_Parse_Current_Position(rec_data,8,1,&motor_pos))
+			{	
+				  printf("DJmotor_task_dt \n");
+					printf("%d,%d\r\n", (int)motor_pos.position_raw, (int)motor_pos.position_deg);
+					Emm_V5_Read_Sys_Params(2, S_CPOS);
+		  }
+			
 				board_led_toggle();
         /* 延时500ms */
         vTaskDelay(pdMS_TO_TICKS(50));
@@ -475,7 +486,7 @@ static void vTASKTask(void *pvParameters)
 				key[2].mode =0;
 			}
 			//KEY4: 启动按键
-			if(key[3].mode == 1)
+			if(key[3].mode == 100000000000)
 			{
 //				motor_set_pwm(0,2000);
 //				motor_set_pwm(1,2000);
@@ -539,9 +550,9 @@ static void vZDTTask(void *pvParameters)
 {
 		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
 		
-		ZDT_Control.Speed = 5;
-		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
-		
+//		ZDT_Control.Speed = 5;
+//		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+	
 	/* 无限循环 */
     for (;;)
     {

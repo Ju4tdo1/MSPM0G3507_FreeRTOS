@@ -288,6 +288,7 @@ UART2.rxPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
 UART2.rxPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric8";
 
 UART3.$name                            = "UART_MOTOR";
+UART3.enabledInterrupts                = ["RX"];
 UART3.peripheral.$assign               = "UART3";
 UART3.peripheral.rxPin.$assign         = "PA13";
 UART3.peripheral.txPin.$assign         = "PA26";

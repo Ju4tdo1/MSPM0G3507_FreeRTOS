@@ -421,6 +421,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_TIM_delay_ms_init(void) {
 }
 
 
+
 static const DL_UART_Main_ClockConfig gUART_DEBUGClockConfig = {
     .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
     .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_4
@@ -463,6 +464,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_DEBUG_init(void)
 
     DL_UART_Main_enable(UART_DEBUG_INST);
 }
+
 static const DL_UART_Main_ClockConfig gUART_JYIMUClockConfig = {
     .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
     .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1
@@ -498,6 +500,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_JYIMU_init(void)
 
     DL_UART_Main_enable(UART_JYIMU_INST);
 }
+
 static const DL_UART_Main_ClockConfig gUART_MOTORClockConfig = {
     .clockSel    = DL_UART_MAIN_CLOCK_BUSCLK,
     .divideRatio = DL_UART_MAIN_CLOCK_DIVIDE_RATIO_1
@@ -525,6 +528,10 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_MOTOR_init(void)
     DL_UART_Main_setOversampling(UART_MOTOR_INST, DL_UART_OVERSAMPLING_RATE_16X);
     DL_UART_Main_setBaudRateDivisor(UART_MOTOR_INST, UART_MOTOR_IBRD_80_MHZ_9600_BAUD, UART_MOTOR_FBRD_80_MHZ_9600_BAUD);
 
+
+    /* Configure Interrupts */
+    DL_UART_Main_enableInterrupt(UART_MOTOR_INST,
+                                 DL_UART_MAIN_INTERRUPT_RX);
 
 
     DL_UART_Main_enable(UART_MOTOR_INST);

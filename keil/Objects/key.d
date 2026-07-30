@@ -90,4 +90,6 @@
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
   USER\Module\Board_Device\Jy62.h USER\Module\Board_Driver\UART1_JY62.h \
-  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\Line_cal.h
+  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\Line_cal.h \
+  USER\Module\Board_Device\move.h USER\Module\Board_Driver\uart_motor.h \
+  USER\Module\Board_Device\Emm_V5.h
