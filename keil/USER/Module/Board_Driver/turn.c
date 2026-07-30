@@ -279,16 +279,16 @@ void Gyro_Straight_cm(float cm, float speed, float bias_cm)//由距离决定方�
     {
 //			if(Turn_Check == 1) {break;}//表示应该转弯了
 //			if(Light_key[0].mode ==3){Light_Key_Start =0;break;}
-			if(Digtal!=255)
-			{
-				if(work_2_mode == 2)
-					last_err_1 = Gyro_cal_line_err(Digtal);	
-				if(work_2_mode == 5)
-					last_err_2 = Gyro_cal_line_err(Digtal);	
+//			if(Digtal!=255)
+//			{
+//				if(work_2_mode == 2)
+//					last_err_1 = Gyro_cal_line_err(Digtal);	
+//				if(work_2_mode == 5)
+//					last_err_2 = Gyro_cal_line_err(Digtal);	
 
-				
-				break;
-			}
+//				
+//				break;
+//			}
 			
 			
 //        // 剩余路程（>=0）

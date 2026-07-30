@@ -290,16 +290,16 @@ static void vPrintTask(void *pvParameters)
         if(encoder_count_timer>=4){
 		    encoder_update();
             encoder_count_timer=0;
-//					motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
-//																					+ (float)(Right_encoder.count*1 ) ) / 2.0f;
-//									//轮径4.8cm
-//					motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
+					motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
+																					+ (float)(Right_encoder.count*1 ) ) / 2.0f;
+									//轮径4.8cm
+					motor_all.Distance += (motor_all.encoder_avg * 8.5f * PI *0.502f) /390.0f;
         }
 
-        motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
-                                        + (float)(Right_encoder.count*1 ) ) / 2.0f;
-                //轮径4.8cm
-        motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
+//        motor_all.encoder_avg = (float)((float)(Left_encoder.count*(+1) ) 
+//                                        + (float)(Right_encoder.count*1 ) ) / 2.0f;
+//                //轮径4.8cm
+//        motor_all.Distance += (motor_all.encoder_avg * 4.8f * PI *0.35f) /520.0f;
 				
 				
         encoder_speed_timer++;
@@ -483,7 +483,15 @@ static void vTASKTask(void *pvParameters)
 				//				work_0();
 					motor_all.Cspeed = -40;
 					pid_mode_switch(is_Line);
-					key[3].mode = 0;
+					line_pid_param.ki = 0;
+				if(abs(motor_all.Distance)>150)
+				{
+						motor_all.Cspeed = 0;
+						key[3].mode = 0;
+						motor_all.Distance=0;
+				}
+					
+//				Gyro_Straight_cm(-150,40,0);
 //				motor_set_pwm(0, 1500);
 //				motor_set_pwm(1, 0);
 			}
