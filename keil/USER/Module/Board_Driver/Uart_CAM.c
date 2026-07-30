@@ -9,6 +9,7 @@
  */
 
 #include "Uart_CAM.h"
+#include "uart_cam_ack_fifo.h"
 
 #include <string.h>
 
@@ -29,6 +30,7 @@ static volatile uint32_t rx_overflow_events = 0U;
  * 协议解析器
  *===========================================================================*/
 static NudecFrameParser parser;
+static UartCamAckFifo ack_fifo;
 
 /*===========================================================================
  * 本地毫秒计数器（在主循环中递增）
@@ -92,6 +94,7 @@ void Uart_CAM_Init(void)
     rx_tail = 0U;
     rx_overflow_events = 0U;
     memset(&g_cam, 0, sizeof(g_cam));
+    UartCamAckFifo_Init(&ack_fifo);
     nudec_parser_init(&parser);
 
     NVIC_ClearPendingIRQ(UART_CAM_INST_INT_IRQN);
@@ -221,6 +224,10 @@ void Uart_CAM_Process(void)
                 g_cam.last_ack_ms = local_ms;
                 g_cam.has_ack    = true;
                 g_cam.ack_count++;
+                if (!UartCamAckFifo_Push(&ack_fifo, &msg.data.ack))
+                {
+                    g_cam.ack_queue_overflow_count++;
+                }
                 taskEXIT_CRITICAL();
             }
         }
@@ -247,6 +254,21 @@ void Uart_CAM_GetSnapshot(CamState *snapshot)
     taskENTER_CRITICAL();
     *snapshot = g_cam;
     taskEXIT_CRITICAL();
+}
+
+bool Uart_CAM_PopAck(NudecAck *ack)
+{
+    bool popped;
+
+    if (ack == NULL)
+    {
+        return false;
+    }
+
+    taskENTER_CRITICAL();
+    popped = UartCamAckFifo_Pop(&ack_fifo, ack);
+    taskEXIT_CRITICAL();
+    return popped;
 }
 
 void Uart_CAM_RecordPingOk(uint32_t now_ms)

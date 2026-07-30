@@ -15,13 +15,12 @@ typedef struct {
     uint32_t first_send_ms;
     uint32_t last_send_ms;
     uint32_t last_ping_request_ms;
-    uint32_t seen_ack_count;
     bool active;
 } VisionCommandContext;
 
 static VisionCommandContext g_command;
 
-static uint16_t next_nonzero(uint16_t *value)
+static uint16_t next_request_id(uint16_t *value)
 {
     uint16_t result = *value;
     (*value)++;
@@ -32,12 +31,19 @@ static uint16_t next_nonzero(uint16_t *value)
     return result;
 }
 
+static uint16_t next_sequence(uint16_t *value)
+{
+    uint16_t result = *value;
+    *value = (uint16_t)(*value + 1U);
+    return result;
+}
+
 static void transmit_pending(uint32_t now_ms)
 {
     if (Uart_CAM_SendCommand(g_command.public_status.command,
                              g_command.public_status.task,
                              g_command.public_status.request_id,
-                             next_nonzero(&g_command.next_sequence)))
+                             next_sequence(&g_command.next_sequence)))
     {
         g_command.public_status.attempts++;
         g_command.last_send_ms = now_ms;
@@ -67,7 +73,7 @@ static bool begin_command(uint8_t command, uint8_t task, uint32_t now_ms)
     g_command.public_status.ack_result = NUDEC_ACK_UNSUPPORTED;
     g_command.public_status.attempts = 0U;
     g_command.public_status.request_id =
-        next_nonzero(&g_command.next_request_id);
+        next_request_id(&g_command.next_request_id);
     g_command.public_status.result = VISION_CMD_WAITING;
     g_command.public_status.completed_ms = 0U;
     transmit_pending(now_ms);
@@ -88,7 +94,6 @@ void VisionCommand_Init(void)
     g_command.first_send_ms = 0U;
     g_command.last_send_ms = 0U;
     g_command.last_ping_request_ms = 0U;
-    g_command.seen_ack_count = 0U;
     g_command.active = false;
 }
 
@@ -116,27 +121,23 @@ bool VisionCommand_Request(uint8_t command, uint8_t task)
 
 void VisionCommand_Process(uint8_t current_task)
 {
-    CamState cam;
+    NudecAck ack;
     uint32_t now_ms = Uart_CAM_GetTickMs();
 
-    Uart_CAM_GetSnapshot(&cam);
-
-    if (cam.ack_count != g_command.seen_ack_count)
+    while (Uart_CAM_PopAck(&ack))
     {
-        g_command.seen_ack_count = cam.ack_count;
         if (g_command.active
-            && cam.latest_ack.command == g_command.public_status.command
-            && cam.latest_ack.task == g_command.public_status.task
-            && cam.latest_ack.request_id
-               == g_command.public_status.request_id)
+            && ack.command == g_command.public_status.command
+            && ack.task == g_command.public_status.task
+            && ack.request_id == g_command.public_status.request_id)
         {
-            g_command.public_status.ack_result = cam.latest_ack.result;
+            g_command.public_status.ack_result = ack.result;
             g_command.public_status.completed_ms = now_ms;
             g_command.public_status.result =
-                (cam.latest_ack.result == NUDEC_ACK_OK)
+                (ack.result == NUDEC_ACK_OK)
                 ? VISION_CMD_ACK_OK : VISION_CMD_ACK_REJECTED;
-            if (cam.latest_ack.result == NUDEC_ACK_OK
-                && cam.latest_ack.command == NUDEC_COMMAND_PING)
+            if (ack.result == NUDEC_ACK_OK
+                && ack.command == NUDEC_COMMAND_PING)
             {
                 Uart_CAM_RecordPingOk(now_ms);
             }

@@ -69,6 +69,7 @@ typedef struct {
     uint32_t         invalid_frame_count;
     uint32_t         discarded_byte_count;
     uint32_t         rx_overflow_count;
+    uint32_t         ack_queue_overflow_count;
     bool             has_observation;
     bool             has_ack;
 } CamState;
@@ -90,6 +91,8 @@ void Uart_CAM_Process(void);
 
 /** 原子获取供其他 FreeRTOS 任务读取的一致状态快照。 */
 void Uart_CAM_GetSnapshot(CamState *snapshot);
+
+bool Uart_CAM_PopAck(NudecAck *ack);
 
 /** 由命令管理器在收到精确匹配且 result=OK 的 PING ACK 后调用。 */
 void Uart_CAM_RecordPingOk(uint32_t now_ms);

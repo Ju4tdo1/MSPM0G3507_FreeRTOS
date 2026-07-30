@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "nudec_uart_protocol.h"
+#include "uart_cam_ack_fifo.h"
 #define UART_CAM_OBS_TIMEOUT_MS 200U
 #define UART_CAM_PING_INTERVAL_MS 1000U
 #define UART_CAM_CMD_RETRY_INTERVAL_MS 20U
@@ -21,11 +22,13 @@ typedef struct {
     uint32_t invalid_frame_count;
     uint32_t discarded_byte_count;
     uint32_t rx_overflow_count;
+    uint32_t ack_queue_overflow_count;
     bool has_observation;
     bool has_ack;
 } CamState;
 extern CamState g_cam;
 void Uart_CAM_GetSnapshot(CamState *snapshot);
+bool Uart_CAM_PopAck(NudecAck *ack);
 void Uart_CAM_RecordPingOk(uint32_t now_ms);
 bool Uart_CAM_SendCommand(uint8_t cmd, uint8_t task, uint16_t request_id,
                           uint16_t sequence);
