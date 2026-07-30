@@ -687,6 +687,26 @@
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Driver\ready_gate.h</FilePath>
             </File>
+            <File>
+              <FileName>vision_command.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\vision_command.c</FilePath>
+            </File>
+            <File>
+              <FileName>vision_command.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\vision_command.h</FilePath>
+            </File>
+            <File>
+              <FileName>competition_control.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\competition_control.c</FilePath>
+            </File>
+            <File>
+              <FileName>competition_control.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\competition_control.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

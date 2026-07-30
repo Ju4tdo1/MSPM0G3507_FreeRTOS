@@ -31,6 +31,7 @@
  */
 /* Standard includes. */
 #include <stdio.h>
+#include <math.h>
 
 /* Kernel includes. */
 #include "FreeRTOS.h"
@@ -61,6 +62,7 @@
 #include "uart_motor.h"
 #include "ready_gate.h"
 #include "Uart_CAM.h"
+#include "competition_control.h"
 
 
 
@@ -134,6 +136,8 @@ int main(void)
 		/* 创建队列：指定队列深度 单个元素的字节大小，返回队列句柄 */
 		JY62_queue = xQueueCreate(1, sizeof(JY62_package));    //长度设为1，由于后面使用xQueueOverwriteFromISR新数据覆盖旧数据必须如此
 		ZDT_queue = xQueueCreate(3, sizeof(ZDT_Control_define));
+		Competition_Init();
+		BalanceVision_Init();
 	
 //		vTaskDelay(pdMS_TO_TICKS(1000));
 	delay_ms(1000);
@@ -478,7 +482,8 @@ static void vGANVTask(void *pvParameters)
 float bais_yaw = 0;
 static void vTASKTask(void *pvParameters)
 {
-//	uint8_t test_flag=0;
+	CompetitionStatus competition;
+	CompetitionRunState previous_state = COMPETITION_IDLE;
 	(void)pvParameters;
 	vTaskDelay(pdMS_TO_TICKS(1000));
 	bais_yaw = getAngleZ();
@@ -486,47 +491,61 @@ static void vTASKTask(void *pvParameters)
 
     for (;;)
     {
-			// 题号来源改为 MaixCAM 观测帧，KEY1 不再手动切换
-			// (保留按键检测以清零 mode，避免卡键)
+			Competition_GetStatus(&competition);
+			TASK_Mode = competition.task;
+
+			/* 题号和 T6 目标均只来自 MaixCAM；本地调节键不再改写。 */
 			if(key[0].mode == 1) { key[0].mode = 0; }
-			/* 从 MaixCAM 读取当前题号 */
-			if (g_cam.has_observation && g_cam.latest_obs.task >= 2
-			    && g_cam.latest_obs.task <= 6)
-			{
-				TASK_Mode = g_cam.latest_obs.task;
-			}
-			//KEY2 ; 切换阈值  
-			if(key[1].mode == 1)
-			{
-				if((Threshold += 1) == 5)  //阈值待修改
-				{
-					Threshold = 0;
-				}
-				key[1].mode =0;
-			}
-			//KEY3 : 切换小球平衡位置   -13 ~ +13循环
-			if(key[2].mode == 1)
-			{
-				if((Ball_Position += 1) == 14)
-				{
-					Ball_Position = -13;
-				}
-				key[2].mode =0;
-			}
-			//KEY4: 启动按键（短按触发）
+			if(key[1].mode == 1) { key[1].mode = 0; }
+			if(key[2].mode == 1) { key[2].mode = 0; }
+
+			/* KEY4: READY 时启动；运行中再次按下作为本地紧急停止。 */
 			if(key[3].mode == 1)
 			{
 				key[3].mode = 0;
-				// TODO: 接入 READY 门控后再启动
-				motor_all.Cspeed = -40;
-				pid_mode_switch(is_Line);
-				line_pid_param.ki = 0;
-				if(fabs(motor_all.Distance)>150)
+				if (competition.state == COMPETITION_RUNNING)
 				{
-					motor_all.Cspeed = 0;
-					motor_all.Distance=0;
+					CarBrake();
+					Competition_EmergencyStop();
+					BalanceVision_SetActive(false, competition.task);
+				}
+				else if (competition.state == COMPETITION_IDLE
+				         && Competition_TryStart(ZDT_queue != NULL))
+				{
+					/*
+					 * START has already been transmitted and the local timer
+					 * started. Route code starts in the same key event.
+					 */
+					work_0_mode = (uint8_t)(TASK_Mode - 2);
+					test_0_flag = 0U;
+					motor_all.Distance = 0;
+					BalanceVision_SetActive(TASK_Mode >= 3, (uint8_t)TASK_Mode);
 				}
 			}
+
+			Competition_GetStatus(&competition);
+			if (competition.state == COMPETITION_RUNNING)
+			{
+				bool route_done_after_call =
+					competition.task == 4U
+					&& fabs(motor_all.Distance) > 150.0f;
+				/*
+				 * Existing route implementation remains owned by the vehicle
+				 * team. T2/T4 have partial code; T3/T5/T6 still need routes.
+				 */
+				work_0();
+				if (route_done_after_call)
+				{
+					Competition_NotifyRouteDone();
+				}
+			}
+			Competition_GetStatus(&competition);
+			if (previous_state == COMPETITION_RUNNING
+			    && competition.state != COMPETITION_RUNNING)
+			{
+				CarBrake();
+			}
+			previous_state = competition.state;
       vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
@@ -534,43 +553,68 @@ static void vTASKTask(void *pvParameters)
 
 static void vLCDTask(void *pvParameters)
 {
+		CamState cam;
+		CompetitionStatus competition;
+		ReadyStatus reason;
+		uint32_t elapsed;
 		LCD_Task_Init();
 			vTaskDelay(pdMS_TO_TICKS(2000));
 		for (;;)
 			{
-				// 显示 MaixCAM 题号
-				LCD_ShowString(10,33,"Task:",RED,WHITE,32,0);
-				if (g_cam.has_observation)
-					LCD_ShowIntNum(170,33, g_cam.latest_obs.task, 1, RED,WHITE,32);
+				Uart_CAM_GetSnapshot(&cam);
+				Competition_GetStatus(&competition);
+				reason = ready_gate_last_reason();
+				elapsed = Competition_ElapsedMs();
+
+				LCD_ShowString(5,5,(const u8 *)"TASK",RED,WHITE,24,0);
+				if (cam.has_observation)
+					LCD_ShowIntNum(75,5, cam.latest_obs.task, 1, RED,WHITE,24);
 				else
-					LCD_ShowString(170,33,"-",RED,WHITE,32,0);
+					LCD_ShowString(75,5,(const u8 *)"-",RED,WHITE,24,0);
 
-				// 显示钢珠坐标 (0.1mm → mm)
-				LCD_ShowString(10,66,"BallX:",RED,WHITE,32,0);
-				LCD_ShowFloatNum1(170,66,
-					(float)g_cam.latest_obs.ball_x_tenth_mm / 10.0f, 3, RED,WHITE,32);
+				LCD_ShowString(5,35,(const u8 *)"STATE",RED,WHITE,24,0);
+				if (competition.state == COMPETITION_RUNNING)
+					LCD_ShowString(90,35,(const u8 *)"RUN    ",GREEN,WHITE,24,0);
+				else if (competition.state == COMPETITION_FINISHED)
+					LCD_ShowString(90,35,(const u8 *)"DONE   ",GREEN,WHITE,24,0);
+				else if (competition.state == COMPETITION_T3_TIMEOUT)
+					LCD_ShowString(90,35,(const u8 *)"TIMEOUT",RED,WHITE,24,0);
+				else if (competition.state == COMPETITION_ABORTED)
+					LCD_ShowString(90,35,(const u8 *)"ABORT  ",RED,WHITE,24,0);
+				else if (Competition_IsReady())
+					LCD_ShowString(90,35,(const u8 *)"READY  ",GREEN,WHITE,24,0);
+				else
+					LCD_ShowString(90,35,(const u8 *)"NOT RDY",RED,WHITE,24,0);
 
-				// 显示控制误差 (0.1mm)
-				LCD_ShowString(10,99,"Err:",RED,WHITE,32,0);
-				LCD_ShowSignedIntNum(170,99,
-					g_cam.latest_obs.control_error_tenth_mm, 4, RED,WHITE,32);
+				LCD_ShowString(5,65,(const u8 *)"WHY",RED,WHITE,24,0);
+				LCD_ShowString(65,65,
+					(const u8 *)ready_gate_reason_text(reason),
+					RED,WHITE,16,0);
+				LCD_ShowString(210,65,(const u8 *)"F",RED,WHITE,24,0);
+				LCD_ShowIntNum(235,65,competition.fault_flags,2,RED,WHITE,24);
 
-				// 显示 UART 状态: 有效帧数 / 无效帧数
-				LCD_ShowString(10,132,"Rx:",RED,WHITE,32,0);
-				LCD_ShowIntNum(70,132,
-					(uint16_t)g_cam.valid_frame_count, 5, RED,WHITE,32);
-				LCD_ShowString(190,132,"/",RED,WHITE,32,0);
-				LCD_ShowIntNum(210,132,
-					(uint16_t)g_cam.invalid_frame_count, 3, RED,WHITE,32);
+				LCD_ShowString(5,95,(const u8 *)"BALL",RED,WHITE,24,0);
+				LCD_ShowSignedIntNum(85,95,
+					cam.latest_obs.ball_x_tenth_mm,5,RED,WHITE,24);
+				LCD_ShowString(180,95,(const u8 *)"ERR",RED,WHITE,24,0);
+				LCD_ShowSignedIntNum(235,95,
+					cam.latest_obs.control_error_tenth_mm,4,RED,WHITE,24);
 
-				// 显示观测新鲜度
-				LCD_ShowString(10,165,"Fresh:",RED,WHITE,32,0);
+				LCD_ShowString(5,125,(const u8 *)"UART",RED,WHITE,24,0);
 				if (Uart_CAM_IsObservationFresh())
-					LCD_ShowString(130,165,"OK ",GREEN,WHITE,32,0);
+					LCD_ShowString(85,125,(const u8 *)"OK  ",GREEN,WHITE,24,0);
 				else
-					LCD_ShowString(130,165,"LOST",RED,WHITE,32,0);
+					LCD_ShowString(85,125,(const u8 *)"LOST",RED,WHITE,24,0);
+				LCD_ShowString(165,125,(const u8 *)"RX",RED,WHITE,24,0);
+				LCD_ShowIntNum(210,125,
+					(uint16_t)cam.observation_count,5,RED,WHITE,24);
 
-				vTaskDelay(pdMS_TO_TICKS(10));
+				LCD_ShowString(5,155,(const u8 *)"TIME",RED,WHITE,24,0);
+				LCD_ShowIntNum(85,155,
+					(uint16_t)(elapsed / 10U),5,RED,WHITE,24);
+				LCD_ShowString(190,155,(const u8 *)"x10ms",RED,WHITE,16,0);
+
+				vTaskDelay(pdMS_TO_TICKS(100));
 			}
 	
 }
@@ -579,32 +623,12 @@ static void vLCDTask(void *pvParameters)
 static void vCAMTask(void *pvParameters)
 {
 	(void)pvParameters;
-	uint16_t cmd_sequence = 1U;
-	uint16_t ping_request_id = 1U;
-	uint32_t last_ping_ms = 0U;
 
 	for (;;)
 	{
-		uint32_t now = xTaskGetTickCount();
-
-		/* 解析收到的数据 */
 		Uart_CAM_Process();
-
-		/* 每秒发送一次 PING */
-		if ((now - last_ping_ms) >= UART_CAM_PING_INTERVAL_MS)
-		{
-			uint8_t task = g_cam.has_observation
-			               ? g_cam.latest_obs.task : 2U;
-
-			Uart_CAM_SendCommand(NUDEC_COMMAND_PING, task,
-			                     ping_request_id, cmd_sequence++);
-			g_cam.last_ping_sent_ms = now;
-
-			/* request_id 递增，跳过 0 */
-			ping_request_id++;
-			if (ping_request_id == 0U) { ping_request_id = 1U; }
-		}
-
+		Competition_Process(ZDT_queue != NULL);
+		BalanceVision_Process();
 		vTaskDelay(pdMS_TO_TICKS(10));
 	}
 }

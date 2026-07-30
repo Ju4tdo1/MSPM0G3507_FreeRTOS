@@ -33,13 +33,17 @@ typedef enum {
 
 /** 获取最后一次检查的具体原因（供 LCD 显示） */
 ReadyStatus ready_gate_last_reason(void);
+const char *ready_gate_reason_text(ReadyStatus reason);
 
 /**
  * 检查是否就绪。
- * 调用方需周期性调用（例如每收到一帧观测后调用一次）。
+ * 调用方周期性调用；实现只对新的 sequence 计数，不会把同一帧重复
+ * 调用三次误判为连续三帧。
+ * @param expected_task 本地准备执行的题号；0 表示从首个有效观测锁定
+ * @param local_ready   TI 端零点、电池、循迹等本地准备条件
  * @return true 表示连续 3 帧满足所有条件，可以启动
  */
-bool ready_gate_check(void);
+bool ready_gate_check(uint8_t expected_task, bool local_ready);
 
 /** 重置连续帧计数（选题切换时调用） */
 void ready_gate_reset(void);

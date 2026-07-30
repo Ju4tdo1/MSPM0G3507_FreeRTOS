@@ -40,6 +40,17 @@ extern struct PID_param Balance_Angle_pid_param;
 
 float pipe_angle_to_motor_angle(float pipe_angle_deg);
 void Balance(int16_t Ball_Position);
+void Balance_Angle(int16_t control_error_tenth_mm);
+
+/**
+ * Vision outer loop. Call from the CAM task after parsing new observations.
+ * PID is evaluated only once per new valid sequence. Ball loss holds the last
+ * command for 100 ms, then slews back to the configured neutral angle.
+ */
+void BalanceVision_Init(void);
+void BalanceVision_SetActive(bool active, uint8_t task);
+void BalanceVision_Process(void);
+
 void ZDT(ZDT_Control_define *ZDT_Control);
 void Forward(int16_t Speed);//速度环的前进
 void Separate_Forward(int16_t L_Speed,int16_t R_Speed);
