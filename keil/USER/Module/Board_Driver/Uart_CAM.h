@@ -6,7 +6,6 @@
  *       RX = PA22 (PINCM47),  TX = PA21 (PINCM46)
  *       115200 baud, 8N1, 40MHz BUSCLK
  */
-
 #ifndef __UART_CAM_H
 #define __UART_CAM_H
 
@@ -90,9 +89,11 @@ void Uart_CAM_Process(void);
  * @param cmd        命令码，参见 NUDEC_COMMAND_*
  * @param task       题号 2..6
  * @param request_id 非零请求 ID（同一物理动作复用相同 ID）
+ * @param sequence   帧序号，自然回绕
  * @return 帧编码成功且已送入 UART TX
  */
-bool Uart_CAM_SendCommand(uint8_t cmd, uint8_t task, uint16_t request_id);
+bool Uart_CAM_SendCommand(uint8_t cmd, uint8_t task, uint16_t request_id,
+                          uint16_t sequence);
 
 /** 最近一次有效观测是否在 200 ms 以内 */
 bool Uart_CAM_IsObservationFresh(void);

@@ -76,6 +76,8 @@ void Uart_CAM_Init(void)
                                  DL_UART_MAIN_INTERRUPT_OVERRUN_ERROR |
                                  DL_UART_MAIN_INTERRUPT_RX);
     NVIC_SetPriority(UART_CAM_INST_INT_IRQN, 4U);
+    NVIC_ClearPendingIRQ(UART_CAM_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_CAM_INST_INT_IRQN);
 
     /* ---- FIFO ---- */
     DL_UART_Main_enableFIFOs(UART_CAM_INST);
@@ -180,6 +182,8 @@ void Uart_CAM_Process(void)
 {
     uint8_t byte;
     NudecRxMessage msg;
+    static uint32_t last_discarded = 0U;
+    static uint32_t last_invalid   = 0U;
 
     /* 更新本地毫秒时间戳（每次调用按 task delay 10ms 递增，调用方需定期调用） */
     /* 注意：这里用 FreeRTOS tick 直接换算更准确 */
@@ -224,20 +228,24 @@ void Uart_CAM_Process(void)
         }
     }
 
-    /* 同步 parser 统计 */
-    g_cam.invalid_frame_count = parser.invalid_frames;
-    g_cam.rx_overflow_count  += parser.discarded_bytes;
+    /* 同步 parser 统计（只加增量，避免重复累加） */
+    g_cam.invalid_frame_count += (parser.invalid_frames - last_invalid);
+    last_invalid = parser.invalid_frames;
+
+    g_cam.rx_overflow_count += (parser.discarded_bytes - last_discarded);
+    last_discarded = parser.discarded_bytes;
 }
 
 /*===========================================================================
  * 发送命令帧
  *===========================================================================*/
-bool Uart_CAM_SendCommand(uint8_t cmd, uint8_t task, uint16_t request_id)
+bool Uart_CAM_SendCommand(uint8_t cmd, uint8_t task, uint16_t request_id,
+                          uint16_t sequence)
 {
     uint8_t frame[NUDEC_FRAME_SIZE];
     NudecCommand command;
 
-    command.sequence   = 0U;   /* 由上层维护序号 */
+    command.sequence   = sequence;
     command.command    = cmd;
     command.task       = task;
     command.request_id = request_id;

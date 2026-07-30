@@ -26,6 +26,7 @@
 ".\objects\uart_motor.o"
 ".\objects\move.o"
 ".\objects\uart_cam.o"
+".\objects\ready_gate.o"
 ".\objects\croutine.o"
 ".\objects\event_groups.o"
 ".\objects\list.o"

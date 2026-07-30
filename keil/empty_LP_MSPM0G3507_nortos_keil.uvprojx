@@ -677,6 +677,16 @@
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Driver\Uart_CAM.h</FilePath>
             </File>
+            <File>
+              <FileName>ready_gate.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\ready_gate.c</FilePath>
+            </File>
+            <File>
+              <FileName>ready_gate.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\ready_gate.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

@@ -59,6 +59,7 @@
 #include "uart_motor.h"
 #include "move.h"
 #include "uart_motor.h"
+#include "ready_gate.h"
 #include "Uart_CAM.h"
 
 
@@ -78,6 +79,8 @@
 #define TASK_TASK_PRIORITY       3
 #define LCD_TASK_PRIORITY        0
 #define ZDT_TASK_PRIORITY        2
+#define CAM_TASK_STACK_SIZE      512
+#define CAM_TASK_PRIORITY        1
 
 
 /* 静态任务控制块和栈空间 */
@@ -93,6 +96,8 @@ static StaticTask_t LCD_task_tcb;
 static StackType_t LCD_task_stack[LCD_TASK_STACK_SIZE];
 static StaticTask_t ZDT_task_tcb;
 static StackType_t ZDT_task_stack[ZDT_TASK_STACK_SIZE];
+static StaticTask_t CAM_task_tcb;
+static StackType_t CAM_task_stack[CAM_TASK_STACK_SIZE];
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
@@ -103,6 +108,7 @@ static void vLedBlinkTask(void *pvParameters);
 static void vPrintTask(void *pvParameters);
 static void vGANVTask(void *pvParameters);
 static void vZDTTask(void *pvParameters);
+static void vCAMTask(void *pvParameters);
 
 
 static void JY62_QueueReceiveTask(void *pvParameters);
@@ -223,6 +229,18 @@ int main(void)
         &ZDT_task_tcb             /* 任务控制块 */
     );
     
+		/* 创建静态任务 - CAM 链路任务 */
+		/* UART2: RX=PA22 TX=PA21, 115200, MaixCAM 协议 */
+    xTaskCreateStatic(
+        vCAMTask,                  /* 任务函数 */
+        "CAMTask",                 /* 任务名称 */
+        CAM_TASK_STACK_SIZE,       /* 栈深度 */
+        NULL,                      /* 参数 */
+        CAM_TASK_PRIORITY,         /* 优先级 */
+        CAM_task_stack,            /* 栈内存 */
+        &CAM_task_tcb              /* 任务控制块 */
+    );
+
     /* 启动调度器 */
     vTaskStartScheduler();
 }
@@ -254,8 +272,7 @@ static void vLedBlinkTask(void *pvParameters)
 //		  }
 			
 			
-				// 从环形缓冲区取字节送入解析器，更新 g_cam。
-				Uart_CAM_Process();
+				/* CAM 处理已移至 vCAMTask */
 			
 			
 			
@@ -467,14 +484,14 @@ static void vTASKTask(void *pvParameters)
 
     for (;;)
     {
-			//KEY1 : 切换模式 1 ~ 3 +循环
-			if(key[0].mode == 1)
+			// 题号来源改为 MaixCAM 观测帧，KEY1 不再手动切换
+			// (保留按键检测以清零 mode，避免卡键)
+			if(key[0].mode == 1) { key[0].mode = 0; }
+			/* 从 MaixCAM 读取当前题号 */
+			if (g_cam.has_observation && g_cam.latest_obs.task >= 2
+			    && g_cam.latest_obs.task <= 6)
 			{
-				if((TASK_Mode += 1) == 5)  //一共5个模式
-				{
-					TASK_Mode = 0;
-				}
-				key[0].mode =0;
+				TASK_Mode = g_cam.latest_obs.task;
 			}
 			//KEY2 ; 切换阈值  
 			if(key[1].mode == 1)
@@ -494,26 +511,19 @@ static void vTASKTask(void *pvParameters)
 				}
 				key[2].mode =0;
 			}
-			//KEY4: 启动按键
-			if(key[3].mode == 100000000000)
+			//KEY4: 启动按键（短按触发）
+			if(key[3].mode == 1)
 			{
-//				motor_set_pwm(0,2000);
-//				motor_set_pwm(1,2000);
-				
-				//				work_0();
-					motor_all.Cspeed = -40;
-					pid_mode_switch(is_Line);
-					line_pid_param.ki = 0;
+				key[3].mode = 0;
+				// TODO: 接入 READY 门控后再启动
+				motor_all.Cspeed = -40;
+				pid_mode_switch(is_Line);
+				line_pid_param.ki = 0;
 				if(fabs(motor_all.Distance)>150)
 				{
-						motor_all.Cspeed = 0;
-						key[3].mode = 0;
-						motor_all.Distance=0;
+					motor_all.Cspeed = 0;
+					motor_all.Distance=0;
 				}
-					
-//				Gyro_Straight_cm(-150,40,0);
-//				motor_set_pwm(0, 1500);
-//				motor_set_pwm(1, 0);
 			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }
@@ -523,36 +533,77 @@ static void vTASKTask(void *pvParameters)
 static void vLCDTask(void *pvParameters)
 {
 		LCD_Task_Init();
-		float t = 0;
 		for (;;)
 			{
-				int16_t task_mode = TASK_Mode;
-				int16_t threshold = Threshold;
-				int16_t ball_position = Ball_Position;
+				// 显示 MaixCAM 题号
+				LCD_ShowString(10,33,"Task:",RED,WHITE,32,0);
+				if (g_cam.has_observation)
+					LCD_ShowIntNum(170,33, g_cam.latest_obs.task, 1, RED,WHITE,32);
+				else
+					LCD_ShowString(170,33,"-",RED,WHITE,32,0);
 
-				//显示当前模式
-				LCD_ShowString(10,33,"Mode:",RED,WHITE,32,0);
-				LCD_ShowIntNum(170,33,(u16)task_mode,3,RED,WHITE,32);
-				
-				//显示阈值
-				LCD_ShowString(10,66,"Threshold:",RED,WHITE,32,0);
-				LCD_ShowIntNum(170,66,(u16)threshold,3,RED,WHITE,32);
-				
-				//显示小球平衡位置
-				LCD_ShowString(10,99,"Ball_Pos:",RED,WHITE,32,0);
-				LCD_ShowSignedIntNum(154,99,ball_position,3,RED,WHITE,32);
-				
-//				LCD_ShowChinese(40,0,(const char *)"中景园电子",RED,WHITE,32,0);
-//				LCD_ShowString(10,33,"LCD_W:",RED,WHITE,32,0);
-				
-//				LCD_ShowIntNum(106,33,LCD_W,3,RED,WHITE,32);
-//				LCD_ShowIntNum(106,66,LCD_H,3,RED,WHITE,32);
-				LCD_ShowFloatNum1(10,165,t,4,RED,WHITE,32);
-				t+=0.11;
-//				LCD_ShowPicture(160,95,40,40,gImage_1);
+				// 显示钢珠坐标 (0.1mm → mm)
+				LCD_ShowString(10,66,"BallX:",RED,WHITE,32,0);
+				LCD_ShowFloatNum1(170,66,
+					(float)g_cam.latest_obs.ball_x_tenth_mm / 10.0f, 3, RED,WHITE,32);
+
+				// 显示控制误差 (0.1mm)
+				LCD_ShowString(10,99,"Err:",RED,WHITE,32,0);
+				LCD_ShowSignedIntNum(170,99,
+					g_cam.latest_obs.control_error_tenth_mm, 4, RED,WHITE,32);
+
+				// 显示 UART 状态: 有效帧数 / 无效帧数
+				LCD_ShowString(10,132,"Rx:",RED,WHITE,32,0);
+				LCD_ShowIntNum(70,132,
+					(uint16_t)g_cam.valid_frame_count, 5, RED,WHITE,32);
+				LCD_ShowString(190,132,"/",RED,WHITE,32,0);
+				LCD_ShowIntNum(210,132,
+					(uint16_t)g_cam.invalid_frame_count, 3, RED,WHITE,32);
+
+				// 显示观测新鲜度
+				LCD_ShowString(10,165,"Fresh:",RED,WHITE,32,0);
+				if (Uart_CAM_IsObservationFresh())
+					LCD_ShowString(130,165,"OK ",GREEN,WHITE,32,0);
+				else
+					LCD_ShowString(130,165,"LOST",RED,WHITE,32,0);
+
 				vTaskDelay(pdMS_TO_TICKS(10));
 			}
 	
+}
+
+/* CAM 链路任务：UART RX 解析 + PING 发送 */
+static void vCAMTask(void *pvParameters)
+{
+	(void)pvParameters;
+	uint16_t cmd_sequence = 1U;
+	uint16_t ping_request_id = 1U;
+	uint32_t last_ping_ms = 0U;
+
+	for (;;)
+	{
+		uint32_t now = xTaskGetTickCount();
+
+		/* 解析收到的数据 */
+		Uart_CAM_Process();
+
+		/* 每秒发送一次 PING */
+		if ((now - last_ping_ms) >= UART_CAM_PING_INTERVAL_MS)
+		{
+			uint8_t task = g_cam.has_observation
+			               ? g_cam.latest_obs.task : 2U;
+
+			Uart_CAM_SendCommand(NUDEC_COMMAND_PING, task,
+			                     ping_request_id, cmd_sequence++);
+			g_cam.last_ping_sent_ms = now;
+
+			/* request_id 递增，跳过 0 */
+			ping_request_id++;
+			if (ping_request_id == 0U) { ping_request_id = 1U; }
+		}
+
+		vTaskDelay(pdMS_TO_TICKS(10));
+	}
 }
 
 static void vZDTTask(void *pvParameters)

@@ -42,11 +42,80 @@ Generating Code (empty.syscfg)...
 Unchanged D:\ti\mspm0_sdk_2_04_00_06\MSPM0G3507_FreeRTOS\ti_msp_dl_config.c...
 Unchanged D:\ti\mspm0_sdk_2_04_00_06\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h...
 Unchanged D:\ti\mspm0_sdk_2_04_00_06\MSPM0G3507_FreeRTOS\Event.dot...
+../empty.c(539): warning: passing 'char[6]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  539 |                                 LCD_ShowString(10,33,"Task:",RED,WHITE,32,0);
+      |                                                      ^~~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(543): warning: passing 'char[2]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  543 |                                         LCD_ShowString(170,33,"-",RED,WHITE,32,0);
+      |                                                               ^~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(546): warning: passing 'char[7]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  546 |                                 LCD_ShowString(10,66,"BallX:",RED,WHITE,32,0);
+      |                                                      ^~~~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(551): warning: passing 'char[5]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  551 |                                 LCD_ShowString(10,99,"Err:",RED,WHITE,32,0);
+      |                                                      ^~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(556): warning: passing 'char[4]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  556 |                                 LCD_ShowString(10,132,"Rx:",RED,WHITE,32,0);
+      |                                                       ^~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(559): warning: passing 'char[2]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  559 |                                 LCD_ShowString(190,132,"/",RED,WHITE,32,0);
+      |                                                        ^~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(564): warning: passing 'char[7]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  564 |                                 LCD_ShowString(10,165,"Fresh:",RED,WHITE,32,0);
+      |                                                       ^~~~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(566): warning: passing 'char[4]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  566 |                                         LCD_ShowString(130,165,"OK ",GREEN,WHITE,32,0);
+      |                                                                ^~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+../empty.c(568): warning: passing 'char[5]' to parameter of type 'const u8 *' (aka 'const unsigned char *') converts between pointers to integer types where one is of the unique plain 'char' type and the other is not [-Wpointer-sign]
+  568 |                                         LCD_ShowString(130,165,"LOST",RED,WHITE,32,0);
+      |                                                                ^~~~~~
+./USER/Module/Board_Device\lcd.h(30): note: passing argument to parameter 'p' here
+   30 | void LCD_ShowString(u16 x,u16 y,const u8 *p,u16 fc,u16 bc,u8 sizey,u8 mode);//<CF><D4>ʾ<D7>ַ<FB><B4><AE>
+      |                                           ^
+9 warnings generated.
+compiling empty.c...
+compiling motor.c...
+compiling ready_gate.c...
+compiling uart_motor.c...
+compiling Line_cal.c...
+compiling Key.c...
+compiling turn.c...
+compiling encoder.c...
+compiling Emm_V5.c...
 compiling Uart_CAM.c...
+compiling Rec_usart.c...
+compiling run_work.c...
+compiling move.c...
+compiling speed_ctrl.c...
+compiling pid.c...
 linking...
-Program Size: Code=37092 RO-data=13940 RW-data=92 ZI-data=22244  
+Program Size: Code=38068 RO-data=13964 RW-data=92 ZI-data=24396  
 FromELF: creating hex file...
-".\Objects\empty_LP_MSPM0G3507_nortos_keil.axf" - 0 Error(s), 0 Warning(s).
+".\Objects\empty_LP_MSPM0G3507_nortos_keil.axf" - 0 Error(s), 9 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -58,7 +127,7 @@ Package Vendor: TexasInstruments
 <h2>Collection of Component include folders:</h2>
 
 <h2>Collection of Component Files used:</h2>
-Build Time Elapsed:  00:00:04
+Build Time Elapsed:  00:00:05
 </pre>
 </body>
 </html>

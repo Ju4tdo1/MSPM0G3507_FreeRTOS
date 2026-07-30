@@ -1,8 +1,6 @@
 #include "move.h"
 
-
 //命令之间要延时
-
 ZDT_Control_define ZDT_Control = {0};
 struct P_pid_obj Balance_pid_obj = {0,0,0,0,0,0};
 struct PID_param Balance_pid_param;
@@ -12,30 +10,24 @@ struct PID_param Balance_Angle_pid_param;
 
 #define Balance_SPEED_MAX     30
 
+
+////水管角度转化为电机角度   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 //小球位置pid转化为电机角度
 void Balance_Angle(int16_t Ball_Position)
 {
 	float Angle;				//经过PID运算后的结果
 
-	Balance_Angle_pid_obj.target = Ball_Position;
-	
-	Balance_Angle_pid_obj.measure =  g_cam.latest_obs.ball_x_tenth_mm * 10;       //通过摄像头返回参数，待定
+	/* 视觉外环直接使用 MaixCAM 发来的控制误差（单位 0.1mm） */
+	Balance_Angle_pid_obj.target = 0;
+	Balance_Angle_pid_obj.measure = g_cam.latest_obs.control_error_tenth_mm;
 	
 	
 	Angle = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);
-	
-	if (Angle>=Balance_SPEED_MAX) 
-		Angle = Balance_SPEED_MAX;
-	else if (Angle<=-Balance_SPEED_MAX) 
-		Angle = -Balance_SPEED_MAX;
-
 
 	  if (Angle>=-10) 
 		Angle = -10;
 		else if (Angle<=-26.5) 
 		Angle = -26.5;
-
-//	printf("%d\n",(int)Fspeed);
 
 		ZDT_Control.angle = Angle;
 		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
@@ -54,16 +46,17 @@ void Balance(int16_t Ball_Position)
 
 		Speed = positional_PID(&Balance_pid_obj,&Balance_pid_param);
 
-		if (Speed>=-10)     //参数待调整
-		Speed = -10;
-		else if (Speed<=-26.5) 
-		Speed = -26.5;
+		if (Speed>=-Balance_SPEED_MAX)     //参数待调整
+		Speed = -Balance_SPEED_MAX;
+		else if (Speed<=-Balance_SPEED_MAX) 
+		Speed = -Balance_SPEED_MAX;
 		
 		//还要有角度的读取和限制运动范围
+		
+		
 
-
-	ZDT_Control.Speed = Speed;
-	xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+		ZDT_Control.Speed = Speed;
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 }
 
 
