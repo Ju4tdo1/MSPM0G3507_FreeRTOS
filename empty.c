@@ -71,6 +71,7 @@
 #define TASK_TASK_STACK_SIZE     256
 #define LCD_TASK_STACK_SIZE      256
 #define ZDT_TASK_STACK_SIZE      256
+#define CAM_LINK_TASK_STACK_SIZE 256
 #define LED_TASK_PRIORITY        0
 #define PRINT_TASK_PRIORITY      3
 #define JY62_TASK_PRIORITY       0
@@ -78,6 +79,7 @@
 #define TASK_TASK_PRIORITY       3
 #define LCD_TASK_PRIORITY        0
 #define ZDT_TASK_PRIORITY        2
+#define CAM_LINK_TASK_PRIORITY   1
 
 
 /* 静态任务控制块和栈空间 */
@@ -93,6 +95,8 @@ static StaticTask_t LCD_task_tcb;
 static StackType_t LCD_task_stack[LCD_TASK_STACK_SIZE];
 static StaticTask_t ZDT_task_tcb;
 static StackType_t ZDT_task_stack[ZDT_TASK_STACK_SIZE];
+static StaticTask_t cam_link_task_tcb;
+static StackType_t cam_link_task_stack[CAM_LINK_TASK_STACK_SIZE];
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
@@ -103,6 +107,7 @@ static void vLedBlinkTask(void *pvParameters);
 static void vPrintTask(void *pvParameters);
 static void vGANVTask(void *pvParameters);
 static void vZDTTask(void *pvParameters);
+static void vCamLinkTask(void *pvParameters);
 
 
 static void JY62_QueueReceiveTask(void *pvParameters);
@@ -223,6 +228,16 @@ int main(void)
         &ZDT_task_tcb             /* 任务控制块 */
     );
     
+    xTaskCreateStatic(
+        vCamLinkTask,
+        "CamLink",
+        CAM_LINK_TASK_STACK_SIZE,
+        NULL,
+        CAM_LINK_TASK_PRIORITY,
+        cam_link_task_stack,
+        &cam_link_task_tcb
+    );
+
     /* 启动调度器 */
     vTaskStartScheduler();
 }
@@ -255,10 +270,6 @@ static void vLedBlinkTask(void *pvParameters)
 			
 			
 				// 从环形缓冲区取字节送入解析器，更新 g_cam。
-				Uart_CAM_Process();
-			
-			
-			
 				board_led_toggle();
         /* 延时500ms */
         vTaskDelay(pdMS_TO_TICKS(50));
@@ -289,6 +300,18 @@ static void vLedBlinkTask(void *pvParameters)
 //			pid_mode_switch(is_Line);
 //			motor_all.Cspeed = 0;
 //			printf("L_output:%d,R_output:%d\n",(int32_t)motor_L0.output,(int32_t)motor_R0.output);
+    }
+}
+
+static void vCamLinkTask(void *pvParameters)
+{
+    (void)pvParameters;
+
+    for (;;)
+    {
+        Uart_CAM_Process();
+        Uart_CAM_Service();
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 
@@ -495,8 +518,17 @@ static void vTASKTask(void *pvParameters)
 				key[2].mode =0;
 			}
 			//KEY4: 启动按键
-			if(key[3].mode == 100000000000)
+			if(key[3].mode == 1)
 			{
+				if (Uart_CAM_IsReady()) {
+					cam_start_accepted = true;
+					cam_official_start_ms = Uart_CAM_GetTickMs();
+					(void)Uart_CAM_RequestStart(Uart_CAM_GetTask());
+				}
+				key[3].mode = 0;
+				/* Vehicle start remains intentionally disabled until the next stage. */
+				if (0)
+				{
 //				motor_set_pwm(0,2000);
 //				motor_set_pwm(1,2000);
 				
@@ -514,6 +546,13 @@ static void vTASKTask(void *pvParameters)
 //				Gyro_Straight_cm(-150,40,0);
 //				motor_set_pwm(0, 1500);
 //				motor_set_pwm(1, 0);
+			}
+			}
+			if (cam_start_accepted && Uart_CAM_GetTask() == 3U &&
+				(Uart_CAM_IsTaskDone() ||
+				 (Uart_CAM_GetTickMs() - cam_official_start_ms >= 5000U)))
+			{
+				if (Uart_CAM_RequestStop(3U)) cam_start_accepted = false;
 			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }

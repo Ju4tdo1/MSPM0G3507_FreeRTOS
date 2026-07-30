@@ -93,4 +93,7 @@
   USER\Math\pid.h USER\Module\Board_Driver\speed_ctrl.h \
   ..\..\MSPM0G3507_FreeRTOS\empty.h USER\Module\Board_Device\move.h \
   USER\Module\Board_Device\Emm_V5.h USER\Module\Board_Driver\Uart_CAM.h \
-  USER\Module\Board_Driver\nudec_uart_protocol.h
+  USER\Module\Board_Driver\nudec_uart_protocol.h \
+  USER\Module\Board_Driver\cam_link_state.h \
+  USER\Module\Board_Driver\cam_command_manager.h \
+  USER\Module\Board_Driver\cam_ready_gate.h

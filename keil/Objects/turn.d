@@ -89,6 +89,9 @@
   USER\Module\Board_Driver\Rec_usart.h USER\Math\pid.h \
   USER\Module\Board_Device\Emm_V5.h USER\Module\Board_Driver\Uart_CAM.h \
   USER\Module\Board_Driver\nudec_uart_protocol.h \
+  USER\Module\Board_Driver\cam_link_state.h \
+  USER\Module\Board_Driver\cam_command_manager.h \
+  USER\Module\Board_Driver\cam_ready_gate.h \
   USER\Module\Board_Driver\..\..\Math\..\..\..\ti_msp_dl_config.h \
   USER\Module\Board_Driver\encoder.h USER\Module\Board_Driver\run_work.h \
   USER\Module\Board_Device\Key.h USER\Module\Board_Device\Jy62.h \

@@ -1,4 +1,5 @@
 #include "move.h"
+#include "cam_ball_safety.h"
 
 
 //命令之间要延时
@@ -9,6 +10,7 @@ struct PID_param Balance_pid_param;
 
 struct P_pid_obj Balance_Angle_pid_obj = {0,0,0,0,0,0};
 struct PID_param Balance_Angle_pid_param;
+static CamBallSafety cam_ball_safety;
 
 #define Balance_SPEED_MAX     30
 
@@ -16,6 +18,20 @@ struct PID_param Balance_Angle_pid_param;
 void Balance_Angle(int16_t Ball_Position)
 {
 	float Angle;				//经过PID运算后的结果
+	CamBallSafetyAction safety_action;
+
+	if (g_cam.latest_obs.task >= 3U && g_cam.latest_obs.task <= 6U)
+	{
+		safety_action = CamBallSafety_Update(
+			&cam_ball_safety,
+			(g_cam.latest_obs.status & NUDEC_FLAG_BALL_VALID) != 0U,
+			Uart_CAM_IsObservationFresh(),
+			Uart_CAM_GetTickMs());
+		if (safety_action != CAM_BALL_SAFETY_CLOSED_LOOP)
+		{
+			return;
+		}
+	}
 
 	Balance_Angle_pid_obj.target = Ball_Position;
 	

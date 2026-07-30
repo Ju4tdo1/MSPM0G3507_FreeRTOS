@@ -94,4 +94,7 @@
   USER\Module\Board_Driver\uart_motor.h \
   USER\Module\Board_Device\Emm_V5.h USER\Module\Board_Driver\Uart_CAM.h \
   USER\Module\Board_Driver\nudec_uart_protocol.h \
+  USER\Module\Board_Driver\cam_link_state.h \
+  USER\Module\Board_Driver\cam_command_manager.h \
+  USER\Module\Board_Driver\cam_ready_gate.h \
   USER\Module\Board_Driver\..\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h

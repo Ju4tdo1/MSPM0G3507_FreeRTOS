@@ -11,9 +11,13 @@
 #define __UART_CAM_H
 
 #include "nudec_uart_protocol.h"
+#include "cam_link_state.h"
+#include "cam_command_manager.h"
+#include "cam_ready_gate.h"
 #include "../../../ti_msp_dl_config.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "Rec_usart.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -84,6 +88,9 @@ void Uart_CAM_Init(void);
  * 从环形缓冲区取字节送入解析器，更新 g_cam。
  */
 void Uart_CAM_Process(void);
+void Uart_CAM_Service(void);
+
+bool Uart_CAM_ReadSnapshot(CamLinkSnapshot *snapshot);
 
 /**
  * 发送一条命令帧（START / STOP / PING）。
@@ -96,6 +103,13 @@ bool Uart_CAM_SendCommand(uint8_t cmd, uint8_t task, uint16_t request_id);
 
 /** 最近一次有效观测是否在 200 ms 以内 */
 bool Uart_CAM_IsObservationFresh(void);
+bool Uart_CAM_IsReady(void);
+uint8_t Uart_CAM_GetTask(void);
+extern volatile bool cam_start_accepted;
+extern volatile uint32_t cam_official_start_ms;
+bool Uart_CAM_RequestStart(uint8_t task);
+bool Uart_CAM_RequestStop(uint8_t task);
+bool Uart_CAM_IsTaskDone(void);
 
 /** 获得当前系统毫秒时间戳（供上层使用） */
 uint32_t Uart_CAM_GetTickMs(void);
