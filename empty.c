@@ -279,7 +279,9 @@ static void vLedBlinkTask(void *pvParameters)
     (void) pvParameters;
     encoder_init();
 		pid_init();
+//		Screw_PID_Init();
 		UART_RX_Init();
+		Screw_ResetZero();
 	
 		float target = getAngleZ()+30;
 	
@@ -569,12 +571,15 @@ static void vTASKTask(void *pvParameters)
     for (;;)
     {
 			//KEY1 : 切换模式 1 ~ 3 +循环
-			if(0 && key[0].mode == 1)
+			if(key[0].mode == 1)
 			{
-				if((TASK_Mode += 1) == 5)  //一共5个模式
-				{
-					TASK_Mode = 0;
-				}
+				ZDT_Control.angle = 26.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+	
+//				if((TASK_Mode += 1) == 5)  //一共5个模式
+//				{
+//					TASK_Mode = 0;
+//				}
 				key[0].mode =0;
 			}
 			//KEY2 ; 切换阈值  
@@ -587,17 +592,21 @@ static void vTASKTask(void *pvParameters)
 				key[1].mode =0;
 			}
 			//KEY3 : 切换小球平衡位置   -13 ~ +13循环
-			if(0 && key[2].mode == 1)
+			if(key[2].mode == 1)
 			{
-				if((Ball_Position += 1) == 14)
-				{
-					Ball_Position = -13;
-				}
+				ZDT_Control.angle = -26.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+	
+//				if((Ball_Position += 1) == 14)
+//				{
+//					Ball_Position = -13;
+//				}
 				key[2].mode =0;
 			}
 			//KEY4: 启动按键
 			if(key[3].mode == 1)
 			{
+				/* START 必须等待 CAM READY，不能绕过协议状态门槛。 */
 				if (Uart_CAM_IsReady()) {
 					if (Uart_CAM_RequestStart(Uart_CAM_GetTask())) {
 						cam_start_accepted = true;
@@ -606,32 +615,28 @@ static void vTASKTask(void *pvParameters)
 				}
 				key[3].mode = 0;
 				/* Vehicle start remains intentionally disabled until the next stage. */
-				if (0)
-				{
-//				motor_set_pwm(0,2000);
-//				motor_set_pwm(1,2000);
+
+//					motor_all.Cspeed = -40;
+//					pid_mode_switch(is_Line);
+//					line_pid_param.ki = 0;
+//					if(fabs(motor_all.Distance)>150)
+//					{
+//							motor_all.Cspeed = 0;
+//							key[3].mode = 0;
+//							motor_all.Distance=0;
+//					}
 				
-				//				work_0();
-					motor_all.Cspeed = -40;
-					pid_mode_switch(is_Line);
-					line_pid_param.ki = 0;
-				if(fabs(motor_all.Distance)>150)
-				{
-						motor_all.Cspeed = 0;
-						key[3].mode = 0;
-						motor_all.Distance=0;
-				}
-					
-//				Gyro_Straight_cm(-150,40,0);
-//				motor_set_pwm(0, 1500);
-//				motor_set_pwm(1, 0);
-			}
 			}
 			if (cam_start_accepted && Uart_CAM_GetTask() == 3U &&
 				(Uart_CAM_IsTaskDone() ||
 				 (Uart_CAM_GetTickMs() - cam_official_start_ms >= 5000U)))
 			{
 				if (Uart_CAM_RequestStop(3U)) cam_start_accepted = false;
+			}
+			if (cam_start_accepted && Uart_CAM_GetTask() >= 3U &&
+				Uart_CAM_GetTask() <= 6U)
+			{
+//				Screw_PID_Control();
 			}
       vTaskDelay(pdMS_TO_TICKS(10));
     }
@@ -684,6 +689,7 @@ static void vZDTTask(void *pvParameters)
 	/* 无限循环 */
     for (;;)
     {
+			  Balance_Angle(Ball_Position);
 				xQueueReceive(ZDT_queue, &ZDT_Control_Copy, portMAX_DELAY);  
 				ZDT(&ZDT_Control_Copy);
 				vTaskDelay(pdMS_TO_TICKS(10));     

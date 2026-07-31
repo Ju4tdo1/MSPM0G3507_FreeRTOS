@@ -133,6 +133,14 @@ void StepperMotor_SetLimitCallback(
 StepperMotorStatus StepperMotor_GetStatus(void);
 
 /**
+ * @brief 将当前位置重新定义为软件零点。
+ *
+ * 该接口不驱动电机，也不会执行回零动作；仅把当前位置计数清零。
+ * 调用方应只在确认机械当前位置可以作为零点时调用。
+ */
+void StepperMotor_ResetPositionZero(void);
+
+/**
  * @brief 查询电机是否处于加速、匀速或减速状态。
  * @return 正在运动返回 true，否则返回 false。
  */

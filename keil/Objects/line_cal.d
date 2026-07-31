@@ -98,4 +98,5 @@
   USER\Module\Board_Driver\cam_command_manager.h \
   USER\Module\Board_Driver\cam_ready_gate.h \
   USER\Module\Board_Driver\cam_input_mapping.h \
+  USER\Module\Board_Device\stepper_motor.h \
   USER\Module\Board_Driver\..\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h

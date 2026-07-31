@@ -475,6 +475,14 @@ StepperMotorStatus StepperMotor_GetStatus(void)
     return snapshot;
 }
 
+void StepperMotor_ResetPositionZero(void)
+{
+    uint32_t key = StepperMotorPort_EnterCritical();
+
+    gStepper.status.position_steps = 0;
+    StepperMotorPort_ExitCritical(key);
+}
+
 bool StepperMotor_IsBusy(void)
 {
     return StepperMotor_IsMotionState(StepperMotor_GetStatus().state);

@@ -7,6 +7,8 @@
 typedef struct {
     int16_t task_mode;
     int16_t ball_position_tenth_mm;
+    /* CAM 不直接发送目标位置；由实时位置加控制误差推导。 */
+    int16_t target_position_tenth_mm;
 } CamInputMapping;
 
 void CamInputMapping_FromObservation(const NudecObservation *observation,

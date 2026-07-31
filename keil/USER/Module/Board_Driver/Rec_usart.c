@@ -176,6 +176,23 @@ void UART_DataProcess(const uint8_t *data,uint16_t length)
 						motor_all.Cspeed = rec_data;
 						printf("Cspeed = %.3f\n", motor_all.Cspeed);
 					}
+						else if (data[0] == 'P' && data[1] == 'B'&& data[2] == '0')
+					{
+						Balance_pid_param.kp = rec_data;
+						printf("B_KP = %.3f\n", Balance_pid_param.kp);
+					}
+					else if (data[0] == 'I' && data[1] == 'B'&& data[2] == '0')
+					{
+						Balance_pid_param.ki = rec_data;
+						printf("B_KI = %.3f\n", Balance_pid_param.ki);
+					}
+
+					else if (data[0] == 'D' && data[1] == 'B'&& data[2] == '0')
+					{
+						Balance_pid_param.kd = rec_data;
+						printf("B_Kd = %.3f\n", Balance_pid_param.kd);
+					}
+
 				
 				}
 		

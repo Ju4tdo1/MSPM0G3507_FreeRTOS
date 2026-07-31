@@ -96,6 +96,7 @@
   USER\Module\Board_Driver\cam_command_manager.h \
   USER\Module\Board_Driver\cam_ready_gate.h \
   USER\Module\Board_Driver\cam_input_mapping.h \
+  USER\Module\Board_Device\stepper_motor.h \
   ..\keil\USER\Module\Board_Driver\..\..\Math\..\..\..\ti_msp_dl_config.h \
   ..\keil\USER\Module\Board_Driver\motor.h \
   ..\keil\USER\Module\Board_Driver\encoder.h \
@@ -108,5 +109,4 @@
   ..\keil\USER\Module\Board_Driver\Line_cal.h \
   ..\keil\USER\Module\Board_Device\Key.h USER\Module\Board_Device\lcd.h \
   USER\Module\Board_Device\lcd_init.h USER\Module\Board_Device\pic.h \
-  USER\Module\Board_Device\stepper_motor.h \
   USER\Module\Board_Device\stepper_motor_config.h

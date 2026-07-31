@@ -272,6 +272,25 @@ static void test_distance_conversion_uses_configured_mechanics(void)
         StepperMotor_MoveMicrometers(0, 200U));
 }
 
+static void test_reset_position_zero_rebases_software_position(void)
+{
+    StepperMotorStatus status;
+
+    FakeStepperPort_Reset();
+    StepperMotor_Init();
+    (void) StepperMotor_Enable();
+    CHECK_EQ_U32(STEPPER_MOTOR_RESULT_OK,
+        StepperMotor_MoveSteps(
+            STEPPER_MOTOR_DIRECTION_FORWARD, 5U, 200U));
+    run_until_idle(8U);
+    CHECK_TRUE(StepperMotor_GetStatus().position_steps == 5);
+
+    StepperMotor_ResetPositionZero();
+    status = StepperMotor_GetStatus();
+    CHECK_TRUE(status.position_steps == 0);
+    CHECK_EQ_U32(STEPPER_MOTOR_STATE_HOLDING, status.state);
+}
+
 static void test_limit_stops_only_the_blocked_direction(void)
 {
     LimitState limits = {false, false};
@@ -316,6 +335,7 @@ int main(void)
     test_continuous_speed_change_and_smooth_stop();
     test_hold_release_and_disable_outputs();
     test_distance_conversion_uses_configured_mechanics();
+    test_reset_position_zero_rebases_software_position();
     test_limit_stops_only_the_blocked_direction();
 
     if (gFailures == 0U) {
