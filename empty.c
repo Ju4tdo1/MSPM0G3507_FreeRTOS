@@ -302,7 +302,7 @@ static void vLedBlinkTask(void *pvParameters)
 				// 从环形缓冲区取字节送入解析器，更新 g_cam。
 				board_led_toggle();
         /* 延时500ms */
-        vTaskDelay(pdMS_TO_TICKS(50));
+        vTaskDelay(pdMS_TO_TICKS(150));
 //					printf(
 //									"yaw=%.2f err=%.2f cmd=%.2f \r\n LT=%.2f LM=%.2f LO=%.0f \r\n RT=%.2f RM=%.2f RO=%.0f\r\n",
 //									getAngleZ(),
@@ -325,8 +325,9 @@ static void vLedBlinkTask(void *pvParameters)
 //				motor_set_pwm(1, -2000);
 //        vTaskDelay(pdMS_TO_TICKS(1000));
 					
-					printf("%.2f,%.2f,%.2f\n",(float)Balance_pid_obj.measure,(float)Balance_pid_obj.target,(float)Balance_pid_obj.output);
-			
+//					printf("%.2f,%.2f,%.2f\n",(float)Balance_pid_obj.measure,(float)Balance_pid_obj.target,(float)Balance_pid_obj.output);
+printf("10,0,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f\n",Balance_pid_obj.measure,Balance_pid_obj.output,Balance_pid_obj.measure,Balance_pid_param.kp,Balance_pid_param.ki,Balance_pid_param.kd);
+
 //			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
 //			pid_mode_switch(is_Line);
 //			motor_all.Cspeed = 0;

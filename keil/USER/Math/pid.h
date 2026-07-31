@@ -4,6 +4,7 @@
 #include "../Module/Board_Driver/sys.h"
 #include "motor.h"
 #include "../../../ti_msp_dl_config.h"
+#include "move.h"
 
 struct I_pid_obj {
 	float output;					//Êä³ö

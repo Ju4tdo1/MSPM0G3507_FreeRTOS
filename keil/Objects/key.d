@@ -74,25 +74,26 @@
   USER\Module\Board_Driver\encoder.h USER\Module\Board_Driver\motor.h \
   USER\Math\..\Math\pid.h USER\Math\..\Math\..\Module\Board_Driver\sys.h \
   USER\Math\..\Math\..\..\..\ti_msp_dl_config.h \
-  USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\sys.h \
-  USER\Module\Board_Driver\gyro.h \
-  USER\Module\Board_Driver\..\..\Math\pid.h \
-  USER\Module\Board_Driver\run_work.h \
-  USER\Module\Board_Driver\Rec_usart.h FreeRTOS\include\FreeRTOS.h \
-  ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h FreeRTOS\include\projdefs.h \
-  FreeRTOS\include\portable.h FreeRTOS\include\deprecated_definitions.h \
+  USER\Module\Board_Device\move.h USER\Module\Board_Driver\uart_motor.h \
+  FreeRTOS\include\FreeRTOS.h ..\..\MSPM0G3507_FreeRTOS\FreeRTOSConfig.h \
+  FreeRTOS\include\projdefs.h FreeRTOS\include\portable.h \
+  FreeRTOS\include\deprecated_definitions.h \
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\task.h \
-  FreeRTOS\include\list.h USER\Math\pid.h \
-  USER\Module\Board_Driver\speed_ctrl.h \
+  FreeRTOS\include\list.h USER\Module\Board_Driver\Rec_usart.h \
+  USER\Math\pid.h USER\Module\Board_Driver\turn.h \
+  USER\Module\Board_Driver\sys.h USER\Module\Board_Driver\gyro.h \
+  USER\Module\Board_Driver\..\..\Math\pid.h \
+  USER\Module\Board_Driver\run_work.h USER\Module\Board_Device\Jy62.h \
+  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  USER\Module\Board_Driver\UART1_JY62.h \
+  FreeRTOS\include\..\..\..\empty.h FreeRTOS\include\semphr.h \
+  FreeRTOS\include\queue.h \
   USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
-  USER\Module\Board_Driver\ADC.h \
-  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h FreeRTOS\include\semphr.h \
-  FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
-  USER\Module\Board_Device\Jy62.h USER\Module\Board_Driver\UART1_JY62.h \
-  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\Line_cal.h \
-  USER\Module\Board_Device\move.h USER\Module\Board_Driver\uart_motor.h \
-  USER\Module\Board_Device\Emm_V5.h USER\Module\Board_Driver\Uart_CAM.h \
+  USER\Module\Board_Driver\ADC.h USER\Module\Board_Driver\Line_cal.h \
+  USER\Module\Board_Driver\speed_ctrl.h \
+  ..\..\MSPM0G3507_FreeRTOS\empty.h USER\Module\Board_Device\Emm_V5.h \
+  USER\Module\Board_Driver\Uart_CAM.h \
   USER\Module\Board_Driver\nudec_uart_protocol.h \
   USER\Module\Board_Driver\cam_link_state.h \
   USER\Module\Board_Driver\cam_command_manager.h \

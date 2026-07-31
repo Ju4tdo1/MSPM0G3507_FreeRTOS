@@ -100,4 +100,5 @@
   USER\Module\Board_Driver\cam_input_mapping.h \
   USER\Module\Board_Device\stepper_motor.h \
   USER\Module\Board_Driver\cam_ball_safety.h \
-  USER\Module\Board_Device\stepper_motor_config.h
+  USER\Module\Board_Device\stepper_motor_config.h \
+  USER\Module\Board_Driver\zdt_ball_control.h

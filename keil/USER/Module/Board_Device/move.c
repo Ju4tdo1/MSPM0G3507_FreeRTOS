@@ -1,6 +1,7 @@
 #include "move.h"
 #include "cam_ball_safety.h"
 #include "stepper_motor_config.h"
+#include "zdt_ball_control.h"
 
 /* 上电清零后的机械中性位置，单位：微米。 */
 #define SCREW_NEUTRAL_POSITION_UM         (0)
@@ -27,6 +28,8 @@ struct PID_param Balance_Angle_pid_param;
 struct P_pid_obj Screw_PID_obj = {0,0,0,0,0,0};
 struct PID_param Screw_PID_param;
 static CamBallSafety cam_ball_safety;
+static ZdtBallControl zdt_ball_control;
+static float zdt_ball_pid_correction_deg;
 
 #define Balance_SPEED_MAX     30
 
@@ -95,6 +98,7 @@ void Screw_PID_Control(void)
 //小球位置pid转化为电机角度
 void Balance_Angle(int16_t Ball_Position)
 {
+	(void)Ball_Position;
 //	CamBallSafetyAction safety_action;
 
 //	if (g_cam.latest_obs.task >= 3U && g_cam.latest_obs.task <= 6U)
@@ -117,16 +121,27 @@ void Balance_Angle(int16_t Ball_Position)
 	
 	
 		
-		Balance_pid_obj.target = 0;
+		/* New camera frames arrive every 50 ms; do not integrate duplicates. */
+		if (ZdtBallControl_IsNewSequence(&zdt_ball_control,
+			g_cam.latest_obs.sequence)) {
+			Balance_pid_obj.target = 0.0f;
 
 		/* CAM 不直接发送目标位置：target = ball_x + control_error。 */
-		Balance_pid_obj.measure = g_cam.latest_obs.control_error_tenth_mm / 100;
+			/* CAM error unit is 0.1 mm, so keep the fractional millimetres. */
+			Balance_pid_obj.measure =
+				(float)g_cam.latest_obs.control_error_tenth_mm / 100.0f;
 		
-		Angle = positional_PID(&Balance_pid_obj,&Balance_pid_param);
+			zdt_ball_pid_correction_deg = positional_PID(
+				&Balance_pid_obj, &Balance_pid_param);
+		}
 
-		if (Angle>=20) Angle = 20;
-		else if (Angle<=10) Angle = 10;
+		/* ball_x provides velocity; positive camera motion lowers angle by default. */
+		Angle = ZdtBallControl_Update(&zdt_ball_control,
+			g_cam.latest_obs.sequence, g_cam.latest_obs.ball_x_tenth_mm,
+			zdt_ball_pid_correction_deg, ZDT_BALL_VELOCITY_FEEDFORWARD_K);
 
+		ZDT_Control.Speed = 0;
+		ZDT_Control.stop = 0;
 		ZDT_Control.angle = Angle;
 		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 }
@@ -323,8 +338,8 @@ void Stop(void)
 
 void turn_angle(float angle)
 {
-	#define  ZDT_Speed   40
-	#define  ZDT_VVS     225
+	#define  ZDT_Speed   20
+	#define  ZDT_VVS     120
 	uint32_t Step = (fabs(angle))*(1850.0/90.0);
 	if(angle>=0)
 	{
