@@ -281,7 +281,7 @@ static void vLedBlinkTask(void *pvParameters)
 		pid_init();
 //		Screw_PID_Init();
 		UART_RX_Init();
-		Screw_ResetZero();
+//		Screw_ResetZero();
 	
 		float target = getAngleZ()+30;
 	
@@ -324,7 +324,8 @@ static void vLedBlinkTask(void *pvParameters)
 //        vTaskDelay(pdMS_TO_TICKS(1000));
 //				motor_set_pwm(1, -2000);
 //        vTaskDelay(pdMS_TO_TICKS(1000));
-//					printf("%d,%d,%d,%d\n",(int32_t)motor_L0.measure,(int32_t)motor_L0.target,(int32_t)motor_R0.measure,(int32_t)motor_R0.target);
+					
+					printf("%.2f,%.2f,%.2f\n",(float)Balance_pid_obj.measure,(float)Balance_pid_obj.target,(float)Balance_pid_obj.output);
 			
 //			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
 //			pid_mode_switch(is_Line);
@@ -680,10 +681,11 @@ static void vLCDTask(void *pvParameters)
 
 static void vZDTTask(void *pvParameters)
 {
+		Emm_V5_Reset_CurPos_To_Zero(2);
 		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
 		
 //		ZDT_Control.Speed = 5;
-//		ZDT_Control.angle = -26.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+//		ZDT_Control.angle = 15;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 //		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	
 	/* 无限循环 */

@@ -19,7 +19,7 @@
 //命令之间要延时
 
 ZDT_Control_define ZDT_Control = {0};
-struct I_pid_obj Balance_pid_obj = {0,0,0,0,0,0};
+struct P_pid_obj Balance_pid_obj = {0,0,0,0,0,0};
 struct PID_param Balance_pid_param;
 
 struct P_pid_obj Balance_Angle_pid_obj = {0,0,0,0,0,0};
@@ -114,23 +114,18 @@ void Balance_Angle(int16_t Ball_Position)
 //	Screw_PID_Control();
 	
 		float Angle;				//经过PID运算后的结果
+	
+	
 		
-		Balance_pid_obj.target = Ball_Position;
+		Balance_pid_obj.target = 0;
 
 		/* CAM 不直接发送目标位置：target = ball_x + control_error。 */
-		Balance_pid_obj.measure = (float)g_cam.latest_obs.ball_x_tenth_mm +
-			(float)g_cam.latest_obs.control_error_tenth_mm;
-
-
-		incremental_PID(&Balance_pid_obj,&Balance_pid_param);
+		Balance_pid_obj.measure = g_cam.latest_obs.control_error_tenth_mm / 100;
 		
-		Angle = Balance_pid_obj.output;
+		Angle = positional_PID(&Balance_pid_obj,&Balance_pid_param);
 
-		if (Angle>=20)     //参数待调整
-		Angle = 20;
-		else if (Angle<=1) 
-		Angle = 1;
-		
+		if (Angle>=20) Angle = 20;
+		else if (Angle<=10) Angle = 10;
 
 		ZDT_Control.angle = Angle;
 		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
@@ -328,6 +323,8 @@ void Stop(void)
 
 void turn_angle(float angle)
 {
+	#define  ZDT_Speed   40
+	#define  ZDT_VVS     225
 	uint32_t Step = (fabs(angle))*(1850.0/90.0);
 	if(angle>=0)
 	{
@@ -335,9 +332,10 @@ void turn_angle(float angle)
 //					Cmd_delay;
 //			Emm_V5_Pos_Control(2,1,80,200,Step,0,1);
 //					Cmd_delay;
-			Emm_V5_Pos_Control(1,1,80,200,Step,1,1);   //绝对角度
-					Cmd_delay;
-			Emm_V5_Pos_Control(2,1,80,200,Step,1,1);
+//			Emm_V5_Pos_Control(1,1,80,200,Step,1,1);   //绝对角度
+//					Cmd_delay;
+		Cmd_delay;
+			Emm_V5_Pos_Control(2,1,ZDT_Speed,ZDT_VVS,Step,1,1);
 					Cmd_delay;
 			Emm_V5_Synchronous_motion(0);
 	}
@@ -347,9 +345,10 @@ void turn_angle(float angle)
 //					Cmd_delay;
 //			Emm_V5_Pos_Control(2,0,80,200,Step,0,1);
 //					Cmd_delay;
-			Emm_V5_Pos_Control(1,0,80,200,Step,0,1);   //角度角度
-					Cmd_delay;
-			Emm_V5_Pos_Control(2,0,80,200,Step,0,1);
+//			Emm_V5_Pos_Control(1,0,80,200,Step,0,1);   //角度角度
+//					Cmd_delay;
+		Cmd_delay;
+			Emm_V5_Pos_Control(2,0,ZDT_Speed,ZDT_VVS,Step,0,1);
 					Cmd_delay;
 			Emm_V5_Synchronous_motion(0);
 	}
