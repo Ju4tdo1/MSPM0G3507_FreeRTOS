@@ -14,6 +14,7 @@
 #include "cam_link_state.h"
 #include "cam_command_manager.h"
 #include "cam_ready_gate.h"
+#include "cam_input_mapping.h"
 #include "../../../ti_msp_dl_config.h"
 #include "FreeRTOS.h"
 #include "task.h"
@@ -26,6 +27,7 @@ extern "C" {
 /*===========================================================================
  * 硬件定义 — UART2
  *===========================================================================*/
+/* MaixCAM UART1 TX(A19)->PA22，RX(A18)<-PA21；两端使用 3.3 V TTL 并共地。 */
 #define UART_CAM_INST                       UART2
 #define UART_CAM_INST_INT_IRQN              UART2_INT_IRQn
 #define UART_CAM_INST_IRQHandler            UART2_IRQHandler
@@ -52,6 +54,7 @@ extern "C" {
 /*===========================================================================
  * 超时与定时 (ms)
  *===========================================================================*/
+/* 观测超过 200 ms 即失效，不能用于 READY 判断和钢球安全保护。 */
 #define UART_CAM_OBS_TIMEOUT_MS             200U
 #define UART_CAM_PING_INTERVAL_MS           1000U
 #define UART_CAM_CMD_RETRY_INTERVAL_MS      20U
@@ -107,6 +110,7 @@ bool Uart_CAM_IsReady(void);
 uint8_t Uart_CAM_GetTask(void);
 extern volatile bool cam_start_accepted;
 extern volatile uint32_t cam_official_start_ms;
+/* 创建一次 START/STOP 事务：立即发送，未收到匹配 ACK 时最多重发三次。 */
 bool Uart_CAM_RequestStart(uint8_t task);
 bool Uart_CAM_RequestStop(uint8_t task);
 bool Uart_CAM_IsTaskDone(void);

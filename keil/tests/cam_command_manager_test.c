@@ -41,5 +41,10 @@ int main(void)
     assert(!CamCommandManager_ShouldRetry(&manager, 5060u));
     assert(CamCommandManager_Expire(&manager, 5060u));
     assert(!CamCommandManager_GetPending(&manager, &request));
+
+    CamCommandManager_Begin(&manager, NUDEC_COMMAND_PING, 3u, 6000u);
+    assert(CamCommandManager_CancelPendingPing(&manager));
+    assert(!CamCommandManager_GetPending(&manager, &request));
+    assert(!CamCommandManager_CancelPendingPing(&manager));
     return 0;
 }

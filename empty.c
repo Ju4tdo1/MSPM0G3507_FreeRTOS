@@ -60,6 +60,8 @@
 #include "move.h"
 #include "uart_motor.h"
 #include "Uart_CAM.h"
+#include "stepper_motor.h"
+#include "stepper_motor_config.h"
 
 
 
@@ -72,6 +74,7 @@
 #define LCD_TASK_STACK_SIZE      256
 #define ZDT_TASK_STACK_SIZE      256
 #define CAM_LINK_TASK_STACK_SIZE 256
+#define STEPPER_TASK_STACK_SIZE  256
 #define LED_TASK_PRIORITY        0
 #define PRINT_TASK_PRIORITY      3
 #define JY62_TASK_PRIORITY       0
@@ -80,6 +83,10 @@
 #define LCD_TASK_PRIORITY        0
 #define ZDT_TASK_PRIORITY        2
 #define CAM_LINK_TASK_PRIORITY   1
+#define STEPPER_TASK_PRIORITY    1
+
+#define STEPPER_STATUS_POLL_MS   10U
+#define STEPPER_ENDPOINT_HOLD_MS 250U
 
 
 /* 静态任务控制块和栈空间 */
@@ -97,6 +104,10 @@ static StaticTask_t ZDT_task_tcb;
 static StackType_t ZDT_task_stack[ZDT_TASK_STACK_SIZE];
 static StaticTask_t cam_link_task_tcb;
 static StackType_t cam_link_task_stack[CAM_LINK_TASK_STACK_SIZE];
+#if (STEPPER_MOTOR_DIAGNOSTIC_MODE != 0U)
+static StaticTask_t stepper_task_tcb;
+static StackType_t stepper_task_stack[STEPPER_TASK_STACK_SIZE];
+#endif
 
 /* 创建队列 */
 QueueHandle_t JY62_queue = NULL;
@@ -108,6 +119,10 @@ static void vPrintTask(void *pvParameters);
 static void vGANVTask(void *pvParameters);
 static void vZDTTask(void *pvParameters);
 static void vCamLinkTask(void *pvParameters);
+#if (STEPPER_MOTOR_DIAGNOSTIC_MODE != 0U)
+static void vStepperTestTask(void *pvParameters);
+static bool StepperWaitForMove(StepperMotorResult result);
+#endif
 
 
 static void JY62_QueueReceiveTask(void *pvParameters);
@@ -126,6 +141,7 @@ int16_t Ball_Position = 0;
 int main(void)
 {
     SYSCFG_DL_init();
+    StepperMotor_Init();
     JY62_uart_init();
 		GANV_Init();
 		Line_cal_init();
@@ -238,6 +254,18 @@ int main(void)
         &cam_link_task_tcb
     );
 
+#if (STEPPER_MOTOR_DIAGNOSTIC_MODE != 0U)
+    xTaskCreateStatic(
+        vStepperTestTask,
+        "Stepper",
+        STEPPER_TASK_STACK_SIZE,
+        NULL,
+        STEPPER_TASK_PRIORITY,
+        stepper_task_stack,
+        &stepper_task_tcb
+    );
+#endif
+
     /* 启动调度器 */
     vTaskStartScheduler();
 }
@@ -314,6 +342,56 @@ static void vCamLinkTask(void *pvParameters)
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
+
+#if (STEPPER_MOTOR_DIAGNOSTIC_MODE != 0U)
+static bool StepperWaitForMove(StepperMotorResult result)
+{
+    if (result != STEPPER_MOTOR_RESULT_OK) {
+        return false;
+    }
+
+    while (StepperMotor_IsBusy()) {
+        vTaskDelay(pdMS_TO_TICKS(STEPPER_STATUS_POLL_MS));
+    }
+    return true;
+}
+
+static void vStepperTestTask(void *pvParameters)
+{
+    bool success;
+    uint32_t round_trip;
+
+    (void) pvParameters;
+
+    /* 调度器启动后再等待一秒，确保电源和机械机构稳定。 */
+    vTaskDelay(pdMS_TO_TICKS(1000U));
+    success = (StepperMotor_Enable() == STEPPER_MOTOR_RESULT_OK);
+
+    for (round_trip = 0U;
+         (round_trip < STEPPER_MOTOR_TEST_ROUND_TRIPS) && success;
+         round_trip++) {
+        success = StepperWaitForMove(StepperMotor_MoveSteps(
+            STEPPER_MOTOR_DIRECTION_FORWARD, STEPPER_MOTOR_TEST_STEPS,
+            STEPPER_MOTOR_TEST_SPEED_SPS));
+        if (!success) {
+            break;
+        }
+        vTaskDelay(pdMS_TO_TICKS(STEPPER_ENDPOINT_HOLD_MS));
+
+        success = StepperWaitForMove(StepperMotor_MoveSteps(
+            STEPPER_MOTOR_DIRECTION_REVERSE, STEPPER_MOTOR_TEST_STEPS,
+            STEPPER_MOTOR_TEST_SPEED_SPS));
+        if (success &&
+            ((round_trip + 1U) < STEPPER_MOTOR_TEST_ROUND_TRIPS)) {
+            vTaskDelay(pdMS_TO_TICKS(STEPPER_ENDPOINT_HOLD_MS));
+        }
+    }
+
+    vTaskDelay(pdMS_TO_TICKS(STEPPER_ENDPOINT_HOLD_MS));
+    StepperMotor_Release();
+    vTaskSuspend(NULL);
+}
+#endif
 
 /* 底层驱动任务实现 */
 static void vPrintTask(void *pvParameters)
@@ -491,7 +569,7 @@ static void vTASKTask(void *pvParameters)
     for (;;)
     {
 			//KEY1 : 切换模式 1 ~ 3 +循环
-			if(key[0].mode == 1)
+			if(0 && key[0].mode == 1)
 			{
 				if((TASK_Mode += 1) == 5)  //一共5个模式
 				{
@@ -509,7 +587,7 @@ static void vTASKTask(void *pvParameters)
 				key[1].mode =0;
 			}
 			//KEY3 : 切换小球平衡位置   -13 ~ +13循环
-			if(key[2].mode == 1)
+			if(0 && key[2].mode == 1)
 			{
 				if((Ball_Position += 1) == 14)
 				{
@@ -521,9 +599,10 @@ static void vTASKTask(void *pvParameters)
 			if(key[3].mode == 1)
 			{
 				if (Uart_CAM_IsReady()) {
-					cam_start_accepted = true;
-					cam_official_start_ms = Uart_CAM_GetTickMs();
-					(void)Uart_CAM_RequestStart(Uart_CAM_GetTask());
+					if (Uart_CAM_RequestStart(Uart_CAM_GetTask())) {
+						cam_start_accepted = true;
+						cam_official_start_ms = Uart_CAM_GetTickMs();
+					}
 				}
 				key[3].mode = 0;
 				/* Vehicle start remains intentionally disabled until the next stage. */

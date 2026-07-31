@@ -23,6 +23,8 @@ static uint16_t tx_sequence;
 static CamReadyGate ready_gate;
 volatile bool cam_start_accepted;
 volatile uint32_t cam_official_start_ms;
+extern int16_t TASK_Mode;
+extern int16_t Ball_Position;
 
 /*===========================================================================
  * 环形缓冲区（RX）
@@ -217,6 +219,8 @@ void Uart_CAM_Process(void)
             /* 解析出一帧 */
             if (msg.kind == NUDEC_RX_OBSERVATION)
             {
+                CamInputMapping input_mapping;
+
                 g_cam.latest_obs          = msg.data.observation;
                 g_cam.last_obs_ms         = local_ms;
                 g_cam.last_obs_sequence   = msg.data.observation.sequence;
@@ -225,6 +229,10 @@ void Uart_CAM_Process(void)
                 CamLinkState_PublishObservation(&cam_link_state,
                                                 &msg.data.observation,
                                                 local_ms);
+                CamInputMapping_FromObservation(&msg.data.observation,
+                                                &input_mapping);
+                TASK_Mode = input_mapping.task_mode;
+                Ball_Position = input_mapping.ball_position_tenth_mm;
                 CamReadyGate_Update(&ready_gate, &msg.data.observation,
                                     true, CamCommandManager_IsPingHealthy(&command_manager, local_ms));
 
@@ -288,6 +296,7 @@ bool Uart_CAM_RequestStart(uint8_t task)
     CamCommandRequest request;
     uint32_t now = Uart_CAM_GetTickMs();
 
+    (void)CamCommandManager_CancelPendingPing(&command_manager);
     if (command_manager.pending_valid || task < 2U || task > 6U) return false;
     CamCommandManager_Begin(&command_manager, NUDEC_COMMAND_START, task, now);
     (void)CamCommandManager_GetPending(&command_manager, &request);
@@ -298,6 +307,7 @@ bool Uart_CAM_RequestStop(uint8_t task)
 {
     CamCommandRequest request;
     uint32_t now = Uart_CAM_GetTickMs();
+    (void)CamCommandManager_CancelPendingPing(&command_manager);
     if (command_manager.pending_valid || task < 2U || task > 6U) return false;
     CamCommandManager_Begin(&command_manager, NUDEC_COMMAND_STOP, task, now);
     (void)CamCommandManager_GetPending(&command_manager, &request);

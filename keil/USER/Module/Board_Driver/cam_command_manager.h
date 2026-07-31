@@ -32,6 +32,7 @@ bool CamCommandManager_GetPending(const CamCommandManager *manager,
 bool CamCommandManager_ShouldRetry(const CamCommandManager *manager,
                                    uint32_t now_ms);
 bool CamCommandManager_Expire(CamCommandManager *manager, uint32_t now_ms);
+bool CamCommandManager_CancelPendingPing(CamCommandManager *manager);
 bool CamCommandManager_RecordRetry(CamCommandManager *manager, uint32_t now_ms);
 bool CamCommandManager_ConsumeAck(CamCommandManager *manager,
                                   const NudecAck *ack, uint32_t now_ms);

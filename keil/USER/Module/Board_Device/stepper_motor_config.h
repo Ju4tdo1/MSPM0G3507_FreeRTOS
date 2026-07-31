@@ -1,0 +1,83 @@
+#ifndef STEPPER_MOTOR_CONFIG_H
+#define STEPPER_MOTOR_CONFIG_H
+
+/*
+ * 以下机械参数必须按实际电机和丝杆修改。
+ * 当前值仅作为可编译、可低速试机的保守默认值。
+ */
+#ifndef STEPPER_MOTOR_STEPS_PER_REV
+#define STEPPER_MOTOR_STEPS_PER_REV             (200U)
+#endif
+#ifndef STEPPER_MOTOR_SCREW_LEAD_UM_PER_REV
+#define STEPPER_MOTOR_SCREW_LEAD_UM_PER_REV     (8000U)
+#endif
+
+#ifndef STEPPER_MOTOR_START_SPEED_SPS
+#define STEPPER_MOTOR_START_SPEED_SPS           STEPPER_MOTOR_TEST_SPEED_SPS
+#endif
+#ifndef STEPPER_MOTOR_MAX_SPEED_SPS
+#define STEPPER_MOTOR_MAX_SPEED_SPS             (1000U)
+#endif
+#ifndef STEPPER_MOTOR_ACCELERATION_SPS2
+#define STEPPER_MOTOR_ACCELERATION_SPS2         (50U)
+#endif
+
+/* 设为 1 可交换软件定义的正反方向，不需要改变接线。 */
+#ifndef STEPPER_MOTOR_REVERSE_DIRECTION
+#define STEPPER_MOTOR_REVERSE_DIRECTION         (0U)
+#endif
+
+/* FreeRTOS 示例使用的保守试机参数。 */
+#ifndef STEPPER_MOTOR_DIAGNOSTIC_MODE
+#define STEPPER_MOTOR_DIAGNOSTIC_MODE           (1U)
+#endif
+#ifndef STEPPER_MOTOR_DIAGNOSTIC_WAVE_DRIVE
+#define STEPPER_MOTOR_DIAGNOSTIC_WAVE_DRIVE     (1U)
+#endif
+#ifndef STEPPER_MOTOR_TEST_SPEED_SPS
+#define STEPPER_MOTOR_TEST_SPEED_SPS            (300U)
+#endif
+#ifndef STEPPER_MOTOR_TEST_STEPS
+#define STEPPER_MOTOR_TEST_STEPS                (100U)
+#endif
+#ifndef STEPPER_MOTOR_TEST_ROUND_TRIPS
+#define STEPPER_MOTOR_TEST_ROUND_TRIPS          (10U)
+#endif
+#ifndef STEPPER_MOTOR_TEST_DISTANCE_UM
+#define STEPPER_MOTOR_TEST_DISTANCE_UM           (1000)
+#endif
+
+#if (STEPPER_MOTOR_STEPS_PER_REV == 0U)
+#error "STEPPER_MOTOR_STEPS_PER_REV must be greater than zero"
+#endif
+
+#if (STEPPER_MOTOR_SCREW_LEAD_UM_PER_REV == 0U)
+#error "STEPPER_MOTOR_SCREW_LEAD_UM_PER_REV must be greater than zero"
+#endif
+
+#if (STEPPER_MOTOR_START_SPEED_SPS == 0U)
+#error "STEPPER_MOTOR_START_SPEED_SPS must be greater than zero"
+#endif
+
+#if (STEPPER_MOTOR_MAX_SPEED_SPS < STEPPER_MOTOR_START_SPEED_SPS)
+#error "STEPPER_MOTOR_MAX_SPEED_SPS must not be below start speed"
+#endif
+
+#if (STEPPER_MOTOR_ACCELERATION_SPS2 == 0U)
+#error "STEPPER_MOTOR_ACCELERATION_SPS2 must be greater than zero"
+#endif
+
+#if ((STEPPER_MOTOR_TEST_SPEED_SPS < STEPPER_MOTOR_START_SPEED_SPS) || \
+     (STEPPER_MOTOR_TEST_SPEED_SPS > STEPPER_MOTOR_MAX_SPEED_SPS))
+#error "STEPPER_MOTOR_TEST_SPEED_SPS is outside the configured speed range"
+#endif
+
+#if (STEPPER_MOTOR_DIAGNOSTIC_WAVE_DRIVE > 1U)
+#error "STEPPER_MOTOR_DIAGNOSTIC_WAVE_DRIVE must be 0 or 1"
+#endif
+
+#if (STEPPER_MOTOR_TEST_ROUND_TRIPS == 0U)
+#error "STEPPER_MOTOR_TEST_ROUND_TRIPS must be greater than zero"
+#endif
+
+#endif

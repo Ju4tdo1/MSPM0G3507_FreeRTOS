@@ -58,6 +58,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_motor_PWM_init();
     SYSCFG_DL_TIM_delay_us_init();
     SYSCFG_DL_TIM_delay_ms_init();
+    SYSCFG_DL_STEPPER_TIMER_init();
     SYSCFG_DL_UART_DEBUG_init();
     SYSCFG_DL_UART_JYIMU_init();
     SYSCFG_DL_UART_MOTOR_init();
@@ -107,6 +108,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerA_reset(motor_PWM_INST);
     DL_TimerA_reset(TIM_delay_us_INST);
     DL_TimerG_reset(TIM_delay_ms_INST);
+    DL_TimerG_reset(STEPPER_TIMER_INST);
     DL_UART_Main_reset(UART_DEBUG_INST);
     DL_UART_Main_reset(UART_JYIMU_INST);
     DL_UART_Main_reset(UART_MOTOR_INST);
@@ -119,6 +121,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerA_enablePower(motor_PWM_INST);
     DL_TimerA_enablePower(TIM_delay_us_INST);
     DL_TimerG_enablePower(TIM_delay_ms_INST);
+    DL_TimerG_enablePower(STEPPER_TIMER_INST);
     DL_UART_Main_enablePower(UART_DEBUG_INST);
     DL_UART_Main_enablePower(UART_JYIMU_INST);
     DL_UART_Main_enablePower(UART_MOTOR_INST);
@@ -156,8 +159,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
         GPIO_SPI_LCD_IOMUX_SCLK, GPIO_SPI_LCD_IOMUX_SCLK_FUNC);
     DL_GPIO_initPeripheralOutputFunction(
         GPIO_SPI_LCD_IOMUX_PICO, GPIO_SPI_LCD_IOMUX_PICO_FUNC);
-    DL_GPIO_initPeripheralInputFunction(
-        GPIO_SPI_LCD_IOMUX_POCI, GPIO_SPI_LCD_IOMUX_POCI_FUNC);
 
     DL_GPIO_initDigitalOutputFeatures(LED_B22_IOMUX,
 		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_DOWN,
@@ -217,10 +218,22 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
 
     DL_GPIO_initDigitalOutput(LCD_BLK_IOMUX);
 
+    DL_GPIO_initDigitalOutput(GPIO_STEPPER_A_AIN1_IOMUX);
+
+    DL_GPIO_initDigitalOutput(GPIO_STEPPER_A_BIN2_IOMUX);
+
+    DL_GPIO_initDigitalOutput(GPIO_STEPPER_B_AIN2_IOMUX);
+
+    DL_GPIO_initDigitalOutput(GPIO_STEPPER_B_BIN1_IOMUX);
+
     DL_GPIO_clearPins(GPIOA, motor_Right_0_PIN |
-		motor_Right_1_PIN);
+		motor_Right_1_PIN |
+		GPIO_STEPPER_A_AIN1_PIN |
+		GPIO_STEPPER_A_BIN2_PIN);
     DL_GPIO_enableOutput(GPIOA, motor_Right_0_PIN |
-		motor_Right_1_PIN);
+		motor_Right_1_PIN |
+		GPIO_STEPPER_A_AIN1_PIN |
+		GPIO_STEPPER_A_BIN2_PIN);
     DL_GPIO_setLowerPinsPolarity(GPIOA, DL_GPIO_PIN_14_EDGE_RISE);
     DL_GPIO_setUpperPinsPolarity(GPIOA, DL_GPIO_PIN_16_EDGE_RISE);
     DL_GPIO_clearInterruptStatus(GPIOA, GPIO_Encoder_R_Right_A_PIN |
@@ -236,7 +249,9 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
 		LCD_RES_PIN |
 		LCD_DC_PIN |
 		LCD_CS_PIN |
-		LCD_BLK_PIN);
+		LCD_BLK_PIN |
+		GPIO_STEPPER_B_AIN2_PIN |
+		GPIO_STEPPER_B_BIN1_PIN);
     DL_GPIO_enableOutput(GPIOB, LED_B22_PIN |
 		motor_Left_0_PIN |
 		motor_Left_1_PIN |
@@ -246,7 +261,9 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
 		LCD_RES_PIN |
 		LCD_DC_PIN |
 		LCD_CS_PIN |
-		LCD_BLK_PIN);
+		LCD_BLK_PIN |
+		GPIO_STEPPER_B_AIN2_PIN |
+		GPIO_STEPPER_B_BIN1_PIN);
     DL_GPIO_setUpperPinsPolarity(GPIOB, DL_GPIO_PIN_23_EDGE_RISE |
 		DL_GPIO_PIN_25_EDGE_RISE |
 		DL_GPIO_PIN_20_EDGE_RISE);
@@ -413,6 +430,43 @@ SYSCONFIG_WEAK void SYSCFG_DL_TIM_delay_ms_init(void) {
     DL_TimerG_initTimerMode(TIM_delay_ms_INST,
         (DL_TimerG_TimerConfig *) &gTIM_delay_msTimerConfig);
     DL_TimerG_enableClock(TIM_delay_ms_INST);
+
+
+
+
+
+}
+
+/*
+ * Timer clock configuration to be sourced by BUSCLK /  (80000000 Hz)
+ * timerClkFreq = (timerClkSrc / (timerClkDivRatio * (timerClkPrescale + 1)))
+ *   80000000 Hz = 80000000 Hz / (1 * (0 + 1))
+ */
+static const DL_TimerG_ClockConfig gSTEPPER_TIMERClockConfig = {
+    .clockSel    = DL_TIMER_CLOCK_BUSCLK,
+    .divideRatio = DL_TIMER_CLOCK_DIVIDE_1,
+    .prescale    = 0U,
+};
+
+/*
+ * Timer load value (where the counter starts from) is calculated as (timerPeriod * timerClockFreq) - 1
+ * STEPPER_TIMER_INST_LOAD_VALUE = (20 ms * 80000000 Hz) - 1
+ */
+static const DL_TimerG_TimerConfig gSTEPPER_TIMERTimerConfig = {
+    .period     = STEPPER_TIMER_INST_LOAD_VALUE,
+    .timerMode  = DL_TIMER_TIMER_MODE_PERIODIC,
+    .startTimer = DL_TIMER_STOP,
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_STEPPER_TIMER_init(void) {
+
+    DL_TimerG_setClockConfig(STEPPER_TIMER_INST,
+        (DL_TimerG_ClockConfig *) &gSTEPPER_TIMERClockConfig);
+
+    DL_TimerG_initTimerMode(STEPPER_TIMER_INST,
+        (DL_TimerG_TimerConfig *) &gSTEPPER_TIMERTimerConfig);
+    DL_TimerG_enableInterrupt(STEPPER_TIMER_INST , DL_TIMERG_INTERRUPT_ZERO_EVENT);
+    DL_TimerG_enableClock(STEPPER_TIMER_INST);
 
 
 

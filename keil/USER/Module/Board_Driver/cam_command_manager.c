@@ -54,6 +54,13 @@ bool CamCommandManager_Expire(CamCommandManager *manager, uint32_t now_ms)
     return true;
 }
 
+bool CamCommandManager_CancelPendingPing(CamCommandManager *manager)
+{
+    if (!manager->pending_valid || manager->pending.command != NUDEC_COMMAND_PING) return false;
+    manager->pending_valid = false;
+    return true;
+}
+
 bool CamCommandManager_RecordRetry(CamCommandManager *manager, uint32_t now_ms)
 {
     if (!CamCommandManager_ShouldRetry(manager, now_ms)) return false;

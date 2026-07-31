@@ -112,6 +112,11 @@ extern "C" {
 #define TIM_delay_ms_INST_IRQHandler                            TIMG0_IRQHandler
 #define TIM_delay_ms_INST_INT_IRQN                              (TIMG0_INT_IRQn)
 #define TIM_delay_ms_INST_LOAD_VALUE                                        (1U)
+/* Defines for STEPPER_TIMER */
+#define STEPPER_TIMER_INST                                              (TIMG12)
+#define STEPPER_TIMER_INST_IRQHandler                          TIMG12_IRQHandler
+#define STEPPER_TIMER_INST_INT_IRQN                            (TIMG12_INT_IRQn)
+#define STEPPER_TIMER_INST_LOAD_VALUE                                 (1599999U)
 
 
 
@@ -175,10 +180,6 @@ extern "C" {
 #define GPIO_SPI_LCD_PICO_PIN                                     DL_GPIO_PIN_8
 #define GPIO_SPI_LCD_IOMUX_PICO                                 (IOMUX_PINCM25)
 #define GPIO_SPI_LCD_IOMUX_PICO_FUNC                 IOMUX_PINCM25_PF_SPI1_PICO
-#define GPIO_SPI_LCD_POCI_PORT                                            GPIOB
-#define GPIO_SPI_LCD_POCI_PIN                                     DL_GPIO_PIN_7
-#define GPIO_SPI_LCD_IOMUX_POCI                                 (IOMUX_PINCM24)
-#define GPIO_SPI_LCD_IOMUX_POCI_FUNC                 IOMUX_PINCM24_PF_SPI1_POCI
 /* GPIO configuration for SPI_LCD */
 #define GPIO_SPI_LCD_SCLK_PORT                                            GPIOB
 #define GPIO_SPI_LCD_SCLK_PIN                                     DL_GPIO_PIN_9
@@ -297,6 +298,24 @@ extern "C" {
 /* Defines for BLK: GPIOB.26 with pinCMx 57 on package pin 28 */
 #define LCD_BLK_PIN                                             (DL_GPIO_PIN_26)
 #define LCD_BLK_IOMUX                                            (IOMUX_PINCM57)
+/* Port definition for Pin Group GPIO_STEPPER_A */
+#define GPIO_STEPPER_A_PORT                                              (GPIOA)
+
+/* Defines for AIN1: GPIOA.31 with pinCMx 6 on package pin 39 */
+#define GPIO_STEPPER_A_AIN1_PIN                                 (DL_GPIO_PIN_31)
+#define GPIO_STEPPER_A_AIN1_IOMUX                                 (IOMUX_PINCM6)
+/* Defines for BIN2: GPIOA.2 with pinCMx 7 on package pin 42 */
+#define GPIO_STEPPER_A_BIN2_PIN                                  (DL_GPIO_PIN_2)
+#define GPIO_STEPPER_A_BIN2_IOMUX                                 (IOMUX_PINCM7)
+/* Port definition for Pin Group GPIO_STEPPER_B */
+#define GPIO_STEPPER_B_PORT                                              (GPIOB)
+
+/* Defines for AIN2: GPIOB.5 with pinCMx 18 on package pin 53 */
+#define GPIO_STEPPER_B_AIN2_PIN                                  (DL_GPIO_PIN_5)
+#define GPIO_STEPPER_B_AIN2_IOMUX                                (IOMUX_PINCM18)
+/* Defines for BIN1: GPIOB.7 with pinCMx 24 on package pin 59 */
+#define GPIO_STEPPER_B_BIN1_PIN                                  (DL_GPIO_PIN_7)
+#define GPIO_STEPPER_B_BIN1_IOMUX                                (IOMUX_PINCM24)
 
 /* clang-format on */
 
@@ -307,6 +326,7 @@ void SYSCFG_DL_SYSCTL_init(void);
 void SYSCFG_DL_motor_PWM_init(void);
 void SYSCFG_DL_TIM_delay_us_init(void);
 void SYSCFG_DL_TIM_delay_ms_init(void);
+void SYSCFG_DL_STEPPER_TIMER_init(void);
 void SYSCFG_DL_UART_DEBUG_init(void);
 void SYSCFG_DL_UART_JYIMU_init(void);
 void SYSCFG_DL_UART_MOTOR_init(void);

@@ -96,4 +96,5 @@
   USER\Module\Board_Driver\nudec_uart_protocol.h \
   USER\Module\Board_Driver\cam_link_state.h \
   USER\Module\Board_Driver\cam_command_manager.h \
-  USER\Module\Board_Driver\cam_ready_gate.h
+  USER\Module\Board_Driver\cam_ready_gate.h \
+  USER\Module\Board_Driver\cam_input_mapping.h

@@ -95,4 +95,5 @@
   USER\Module\Board_Driver\cam_link_state.h \
   USER\Module\Board_Driver\cam_command_manager.h \
   USER\Module\Board_Driver\cam_ready_gate.h \
+  USER\Module\Board_Driver\cam_input_mapping.h \
   USER\Math\..\..\..\ti_msp_dl_config.h

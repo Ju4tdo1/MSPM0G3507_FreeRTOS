@@ -633,6 +633,31 @@
               <FilePath>.\USER\Module\Board_Device\board.h</FilePath>
             </File>
             <File>
+              <FileName>stepper_motor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\stepper_motor.c</FilePath>
+            </File>
+            <File>
+              <FileName>stepper_motor.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\stepper_motor.h</FilePath>
+            </File>
+            <File>
+              <FileName>stepper_motor_config.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\stepper_motor_config.h</FilePath>
+            </File>
+            <File>
+              <FileName>stepper_motor_port.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Device\stepper_motor_port.h</FilePath>
+            </File>
+            <File>
+              <FileName>stepper_motor_port_mspm0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Device\stepper_motor_port_mspm0.c</FilePath>
+            </File>
+            <File>
               <FileName>pic.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\USER\Module\Board_Device\pic.c</FilePath>
@@ -716,6 +741,16 @@
               <FileName>cam_ball_safety.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\USER\Module\Board_Driver\cam_ball_safety.h</FilePath>
+            </File>
+            <File>
+              <FileName>cam_input_mapping.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\USER\Module\Board_Driver\cam_input_mapping.c</FilePath>
+            </File>
+            <File>
+              <FileName>cam_input_mapping.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\USER\Module\Board_Driver\cam_input_mapping.h</FilePath>
             </File>
           </Files>
         </Group>
