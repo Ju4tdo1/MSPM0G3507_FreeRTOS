@@ -5,6 +5,9 @@ void CamReadyGate_Init(CamReadyGate *gate) { *gate = (CamReadyGate){0}; }
 void CamReadyGate_Update(CamReadyGate *gate, const NudecObservation *obs,
                          bool observation_fresh, bool ping_healthy)
 {
+    if (gate->has_sequence && gate->last_sequence == obs->sequence) return;
+    gate->last_sequence = obs->sequence;
+    gate->has_sequence = true;
     bool base = observation_fresh && ping_healthy && obs->task >= 2u && obs->task <= 6u &&
         (obs->status & (NUDEC_FLAG_VISION_READY | NUDEC_FLAG_PI_LINK_ALIVE | NUDEC_FLAG_PI_ARMED)) ==
         (NUDEC_FLAG_VISION_READY | NUDEC_FLAG_PI_LINK_ALIVE | NUDEC_FLAG_PI_ARMED) &&

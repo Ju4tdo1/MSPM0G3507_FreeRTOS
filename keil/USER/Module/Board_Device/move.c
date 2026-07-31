@@ -35,7 +35,8 @@ void Balance_Angle(int16_t Ball_Position)
 
 	Balance_Angle_pid_obj.target = Ball_Position;
 	
-	Balance_Angle_pid_obj.measure =  g_cam.latest_obs.ball_x_tenth_mm * 10;       //通过摄像头返回参数，待定
+	/* CAM 已计算 target - measured；单位为 0.1 mm。 */
+	Balance_Angle_pid_obj.measure = g_cam.latest_obs.control_error_tenth_mm;
 	
 	
 	Angle = positional_PID(&Balance_Angle_pid_obj,&Balance_Angle_pid_param);

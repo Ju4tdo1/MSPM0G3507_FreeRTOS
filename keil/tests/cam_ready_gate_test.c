@@ -9,8 +9,14 @@ int main(void)
     CamReadyGate_Update(&gate, &obs, true, true);
     CamReadyGate_Update(&gate, &obs, true, true);
     CamReadyGate_Update(&gate, &obs, true, true);
+    assert(!CamReadyGate_IsReady(&gate));
+    obs.sequence = 2u;
+    CamReadyGate_Update(&gate, &obs, true, true);
+    obs.sequence = 3u;
+    CamReadyGate_Update(&gate, &obs, true, true);
     assert(CamReadyGate_IsReady(&gate));
     obs.task = 3u;
+    obs.sequence = 4u;
     obs.status |= NUDEC_FLAG_BALL_VALID;
     obs.ball_x_tenth_mm = 51;
     CamReadyGate_Update(&gate, &obs, true, true);

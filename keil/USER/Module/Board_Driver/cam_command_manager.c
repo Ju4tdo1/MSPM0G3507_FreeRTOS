@@ -41,6 +41,7 @@ bool CamCommandManager_ShouldRetry(const CamCommandManager *manager,
                                    uint32_t now_ms)
 {
     return manager->pending_valid &&
+           manager->pending.command != NUDEC_COMMAND_PING &&
            manager->pending.attempt_count < CAM_COMMAND_MAX_ATTEMPTS &&
            (now_ms - manager->last_send_ms >= CAM_COMMAND_RETRY_MS);
 }

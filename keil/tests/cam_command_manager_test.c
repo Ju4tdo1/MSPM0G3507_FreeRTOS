@@ -12,7 +12,7 @@ int main(void)
     assert(CamCommandManager_AllocateRequestId(&manager) == 1u);
     assert(CamCommandManager_AllocateRequestId(&manager) == 2u);
 
-    CamCommandManager_Begin(&manager, NUDEC_COMMAND_PING, 3u, 1000u);
+    CamCommandManager_Begin(&manager, NUDEC_COMMAND_START, 3u, 1000u);
     assert(CamCommandManager_GetPending(&manager, &request));
     assert(request.request_id == 3u);
     assert(request.sequence == 1u);
@@ -22,11 +22,17 @@ int main(void)
     assert(CamCommandManager_RecordRetry(&manager, 1020u));
     assert(request.request_id == 3u);
 
+    ack.command = NUDEC_COMMAND_START;
     ack.request_id = request.request_id;
     assert(CamCommandManager_ConsumeAck(&manager, &ack, 1025u));
     assert(!CamCommandManager_GetPending(&manager, &request));
-    assert(CamCommandManager_IsPingHealthy(&manager, 3025u));
-    assert(!CamCommandManager_IsPingHealthy(&manager, 3026u));
+    CamCommandManager_Begin(&manager, NUDEC_COMMAND_PING, 3u, 1026u);
+    assert(CamCommandManager_GetPending(&manager, &request));
+    ack.command = NUDEC_COMMAND_PING;
+    ack.request_id = request.request_id;
+    assert(CamCommandManager_ConsumeAck(&manager, &ack, 1026u));
+    assert(CamCommandManager_IsPingHealthy(&manager, 3026u));
+    assert(!CamCommandManager_IsPingHealthy(&manager, 3027u));
 
     CamCommandManager_Begin(&manager, NUDEC_COMMAND_START, 3u, 4000u);
     assert(CamCommandManager_GetPending(&manager, &request));
@@ -46,5 +52,8 @@ int main(void)
     assert(CamCommandManager_CancelPendingPing(&manager));
     assert(!CamCommandManager_GetPending(&manager, &request));
     assert(!CamCommandManager_CancelPendingPing(&manager));
+
+    CamCommandManager_Begin(&manager, NUDEC_COMMAND_PING, 3u, 7000u);
+    assert(!CamCommandManager_ShouldRetry(&manager, 7020u));
     return 0;
 }
