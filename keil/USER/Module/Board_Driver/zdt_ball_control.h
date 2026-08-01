@@ -28,11 +28,11 @@
 #endif
 /* 速度前馈增益；确认方向和响应后再调整。 */
 #ifndef ZDT_BALL_VELOCITY_FEEDFORWARD_K
-#define ZDT_BALL_VELOCITY_FEEDFORWARD_K  (0.0005f) /* 速度前馈增益 */
+#define ZDT_BALL_VELOCITY_FEEDFORWARD_K  (0.0017f) /* 速度前馈增益 */
 #endif
 /* 静摩擦补偿最大角度；用于克服原点附近的机械死区。 */
 #ifndef ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG
-#define ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG (0.0f)
+#define ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG (1.0f)
 #endif
 /* tanh 平滑过渡宽度：当前 PID 使用厘米量纲，5.0 对应 ±5 cm 死区。 */
 #ifndef ZDT_BALL_DEADZONE_TRANSITION_ERROR
