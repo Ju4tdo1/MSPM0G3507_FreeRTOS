@@ -140,7 +140,7 @@ void Balance_Angle(int16_t Ball_Position)
 				last_control_error_tenth_mm = control_error_tenth_mm;
 				has_last_control_error = true;
 			}
-			Balance_pid_obj.target = 0.0f;
+			Balance_pid_obj.target = 1.5f;
 
 		/* CAM 不直接发送目标位置：target = ball_x + control_error。 */
 			/* CAM error unit is 0.1 mm, so keep the fractional millimetres. */

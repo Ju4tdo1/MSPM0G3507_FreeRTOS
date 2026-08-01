@@ -43,7 +43,7 @@
 
 /* Static friction compensation activates only when abs(error) is within cm. */
 #ifndef ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM
-#define ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM (3.0f)
+#define ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM (5.0f)
 #endif
 /* 8 consecutive 50 ms CAM frames are required before activation (400 ms). */
 #ifndef ZDT_BALL_STATIC_FRICTION_HOLD_FRAMES
