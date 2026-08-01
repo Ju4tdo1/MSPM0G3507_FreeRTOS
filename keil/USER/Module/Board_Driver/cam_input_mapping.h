@@ -14,4 +14,7 @@ typedef struct {
 void CamInputMapping_FromObservation(const NudecObservation *observation,
                                      CamInputMapping *mapping);
 
+/* Convert the CAM target position from 0.1 mm to the Ball_Targat unit (cm). */
+float CamInputMapping_TargetPositionCm(const CamInputMapping *mapping);
+
 #endif

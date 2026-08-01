@@ -4,18 +4,26 @@ volatile	uint8_t work_0_mode =0;
 volatile	uint8_t test_0_flag=0;
 void work_0(void)
 {
-		if(work_0_mode == 0)   //从A点顺时针行驶一圈，总时间<=20s，停车偏差<=2cm
+		if(work_0_mode == 2)   //从A点顺614时针行驶一圈，总时间<=20s，停车偏差<=2cm
 		{
 				if(test_0_flag == 0)
 				{
+										motor_all.Cspeed = -40;
 					pid_mode_switch(is_Line);
-					motor_all.Cspeed = -10 ;
-					vTaskDelay(pdMS_TO_TICKS(1000));					
-					motor_all.Cspeed = -20;
-					test_0_flag = 1;
-					motor_all.Distance =0;
+					//line_pid_param.ki = 0;
+					
+					motor_all.Cincrement = 100;
+					if(fabs(motor_all.Distance)>400 && (Line_cal_get_led_count() >= 4))
+					{
+							motor_all.Cspeed = 0;
+							key[3].mode = 0;
+							motor_all.Distance=0;
+							motor_all.Cincrement = 100;
+						test_0_flag = 1;
+					}
+				
 				}
-//				else if(test_0_flag==1 && ((int)motor_all.Distance) == 614)
+//				else if(test_0_flag==1 && ((int)motor_all.Distance) == )
 //				{
 //					work_0_mode=1;
 //					printf("mode=1");
@@ -24,15 +32,31 @@ void work_0(void)
 //				}
 		}
 
-		if(work_0_mode == 1)  //小车静止，小球从0运动到+5cm，再运动到-5cm并稳定在此，总时间<=5s，误差<=1cm
+		if(work_0_mode == 3)  //小车静止，小球从0运动到+5cm，再运动到-5cm并稳定在此，总时间<=5s，误差<=1cm
 		{
-				
+			
+				ZDT_Control.angle = 8.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+				xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+			  vTaskDelay(pdMS_TO_TICKS(550));
+				ZDT_Control.angle = 16.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+				xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+			  vTaskDelay(pdMS_TO_TICKS(620));
+				ZDT_Control.angle = 13.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+				xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+			  vTaskDelay(pdMS_TO_TICKS(900));
+				ZDT_Control.angle = 14.3;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+				xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+			  vTaskDelay(pdMS_TO_TICKS(1000));
+				key[3].mode = 0;
 		}
 		 
 			
-		if(work_0_mode == 2 || work_0_mode == 3 || work_0_mode == 4)  //小车从A运动到B，小球保持在原点位置，总时间<=8s，误差<=1cm
+		if(work_0_mode == 4 || work_0_mode == 5 || work_0_mode == 6)  //小车从A运动到B，小球保持在原点位置，总时间<=8s，误差<=1cm
 		{
-					motor_all.Cspeed = -40;
+//			printf("456\r\n");
+			motor_all.Cincrement = 0.2;
+			vTaskDelay(pdMS_TO_TICKS(100));
+					motor_all.Cspeed = -30;
 					pid_mode_switch(is_Line);
 					line_pid_param.ki = 0;//不用ki
 //				if(fabs(motor_all.Distance)>150)

@@ -140,7 +140,7 @@ void Balance_Angle(int16_t Ball_Target)
 				last_control_error_tenth_mm = control_error_tenth_mm;
 				has_last_control_error = true;
 			}
-			Balance_pid_obj.target = 1.5f + Ball_Targat;
+			Balance_pid_obj.target = -1.5f + Ball_Targat;
 
 		/* CAM 不直接发送目标位置：target = ball_x + control_error。 */
 			/* CAM error unit is 0.1 mm, so keep the fractional millimetres. */
@@ -371,8 +371,17 @@ void Stop(void)
 
 void turn_angle(float angle)
 {
-	#define  ZDT_Speed   10
-	#define  ZDT_VVS     150
+	if(work_0_mode==3)
+	{
+		#define  ZDT_Speed   10
+		#define  ZDT_VVS     150	
+	}
+	else
+	{
+		#define  ZDT_Speed   10
+		#define  ZDT_VVS     150	
+	}
+
 	uint32_t Step = (fabs(angle))*(1850.0/90.0);
 	if(angle>=0)
 	{

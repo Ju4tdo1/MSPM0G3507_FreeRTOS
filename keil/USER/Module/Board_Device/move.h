@@ -19,6 +19,7 @@
 #include "pid.h"
 #include "Uart_CAM.h"
 #include "stepper_motor.h"
+#include "run_work.h"
 
 typedef struct
 {

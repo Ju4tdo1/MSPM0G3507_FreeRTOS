@@ -6,7 +6,7 @@
 
 /* ZDT 外环硬件参数：相机正方向误差默认使执行器角度减小。 */
 #ifndef ZDT_BALL_NEUTRAL_ANGLE_DEG
-#define ZDT_BALL_NEUTRAL_ANGLE_DEG       (17.0f) /* 机械中位绝对角度，单位：度 */
+#define ZDT_BALL_NEUTRAL_ANGLE_DEG       (12.3f) /* 机械中位绝对角度，单位：度  17*/ 
 #endif
 #ifndef ZDT_BALL_MIN_ANGLE_DEG
 #define ZDT_BALL_MIN_ANGLE_DEG           (0.0f)  /* 允许下发的最小角度，单位：度 */
@@ -27,9 +27,8 @@
 #define ZDT_BALL_VELOCITY_MAX            (4000.0f) /* 速度限幅，单位：0.1 mm/s */
 #endif
 
-/* 速度前馈增益；确认方向和响应后再调整。 */
-#ifndef ZDT_BALL_VELOCITY_FEEDFORWARD_K
-#define ZDT_BALL_VELOCITY_FEEDFORWARD_K  (0.003f) /* 速度前馈增益 */
+/* 速度前馈增益；确认方向和响应后再调整。 */#ifndef ZDT_BALL_VELOCITY_FEEDFORWARD_K
+#define ZDT_BALL_VELOCITY_FEEDFORWARD_K  (0.002f) /* 速度前馈增益 */
 #endif
 
 /* Velocity feedforward deadband, unit: 0.1 mm/s. */
@@ -38,12 +37,12 @@
 #endif
 /* 静摩擦补偿最大角度；用于克服原点附近的机械死区。 */
 #ifndef ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG
-#define ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG (4.0f)
+#define ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG (3.0f)
 #endif
 
 /* Static friction compensation activates only when abs(error) is within cm. */
 #ifndef ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM
-#define ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM (5.0f)
+#define ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM (4.0f)
 #endif
 /* 8 consecutive 50 ms CAM frames are required before activation (400 ms). */
 #ifndef ZDT_BALL_STATIC_FRICTION_HOLD_FRAMES
@@ -55,7 +54,7 @@
 #endif
 /* IMU Y 轴加速度补偿系数，单位：度/弧度；正负决定补偿方向，绝对值决定大小。 */
 #ifndef ZDT_BALL_ACCELERATION_COMPENSATION_K
-#define ZDT_BALL_ACCELERATION_COMPENSATION_K    (0.0f)
+#define ZDT_BALL_ACCELERATION_COMPENSATION_K    (30.0f)
 #endif
 
 typedef struct {

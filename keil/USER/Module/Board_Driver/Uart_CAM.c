@@ -25,6 +25,8 @@ volatile bool cam_start_accepted;
 volatile uint32_t cam_official_start_ms;
 extern int16_t TASK_Mode;
 extern int16_t Ball_Position;
+extern float Ball_Targat;
+extern volatile uint8_t work_0_mode;
 
 /*===========================================================================
  * 环形缓冲区（RX）
@@ -232,7 +234,14 @@ void Uart_CAM_Process(void)
                 CamInputMapping_FromObservation(&msg.data.observation,
                                                 &input_mapping);
                 TASK_Mode = input_mapping.task_mode;
+                if ((input_mapping.task_mode >= 2) &&
+                    (input_mapping.task_mode <= 6))
+                {
+                    work_0_mode = (uint8_t)input_mapping.task_mode;
+                }
                 Ball_Position = input_mapping.ball_position_tenth_mm;
+                /* Ball_Targat uses cm; CAM target_position_tenth_mm uses 0.1 mm. */
+                Ball_Targat = CamInputMapping_TargetPositionCm(&input_mapping);
                 CamReadyGate_Update(&ready_gate, &msg.data.observation,
                                     true, CamCommandManager_IsPingHealthy(&command_manager, local_ms));
 

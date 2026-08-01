@@ -135,7 +135,7 @@ void pid_init(void){
 	gyroT_pid_param.differential_filterK = 1;
 	
 	
-	Balance_pid_param.kp = 0.31;
+	Balance_pid_param.kp = 0.3;
 	Balance_pid_param.ki = 0;
 	Balance_pid_param.kd = 0;
 	Balance_pid_param.differential_filterK = 1;

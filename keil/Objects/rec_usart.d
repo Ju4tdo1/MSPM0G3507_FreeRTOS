@@ -91,11 +91,10 @@
   USER\Module\Board_Driver\cam_ready_gate.h \
   USER\Module\Board_Driver\cam_input_mapping.h \
   USER\Module\Board_Device\stepper_motor.h \
-  USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\sys.h \
-  USER\Module\Board_Driver\gyro.h \
+  USER\Module\Board_Driver\run_work.h USER\Module\Board_Driver\turn.h \
+  USER\Module\Board_Driver\sys.h USER\Module\Board_Driver\gyro.h \
   USER\Module\Board_Driver\..\..\Math\pid.h \
-  USER\Module\Board_Driver\encoder.h USER\Module\Board_Driver\run_work.h \
-  USER\Module\Board_Device\Key.h USER\Module\Board_Device\Jy62.h \
-  USER\Module\Board_Driver\UART1_JY62.h \
+  USER\Module\Board_Driver\encoder.h USER\Module\Board_Device\Key.h \
+  USER\Module\Board_Device\Jy62.h USER\Module\Board_Driver\UART1_JY62.h \
   FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\Line_cal.h \
   USER\Module\Board_Driver\speed_ctrl.h

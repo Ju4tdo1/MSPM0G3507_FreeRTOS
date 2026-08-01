@@ -97,16 +97,18 @@
   USER\Module\Board_Driver\cam_ready_gate.h \
   USER\Module\Board_Driver\cam_input_mapping.h \
   USER\Module\Board_Device\stepper_motor.h \
+  USER\Module\Board_Driver\run_work.h USER\Module\Board_Driver\encoder.h \
+  USER\Module\Board_Device\Key.h USER\Module\Board_Device\Jy62.h \
+  USER\Module\Board_Driver\UART1_JY62.h \
+  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\gyro.h \
+  USER\Module\Board_Driver\Line_cal.h \
   ..\keil\USER\Module\Board_Driver\..\..\Math\..\..\..\ti_msp_dl_config.h \
   ..\keil\USER\Module\Board_Driver\motor.h \
   ..\keil\USER\Module\Board_Driver\encoder.h \
   ..\keil\USER\Module\Board_Driver\run_work.h \
   ..\keil\USER\Module\Board_Driver\Rec_usart.h \
-  USER\Module\Board_Device\Key.h USER\Module\Board_Driver\encoder.h \
-  USER\Module\Board_Device\Jy62.h USER\Module\Board_Driver\UART1_JY62.h \
-  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\gyro.h \
-  ..\keil\USER\Module\Board_Driver\UART1_JY62.h \
+  ..\keil\USER\Module\Board_Device\Key.h \
   ..\keil\USER\Module\Board_Driver\Line_cal.h \
-  ..\keil\USER\Module\Board_Device\Key.h USER\Module\Board_Device\lcd.h \
-  USER\Module\Board_Device\lcd_init.h USER\Module\Board_Device\pic.h \
+  USER\Module\Board_Device\lcd.h USER\Module\Board_Device\lcd_init.h \
+  USER\Module\Board_Device\pic.h \
   USER\Module\Board_Device\stepper_motor_config.h

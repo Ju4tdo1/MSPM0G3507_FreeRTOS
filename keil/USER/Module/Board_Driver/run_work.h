@@ -16,6 +16,7 @@
 
 extern volatile	uint8_t test_flag;
 extern volatile	uint8_t work_2_mode;
+extern volatile	uint8_t work_0_mode;
 
 void work_0(void);
 void work_1(void);

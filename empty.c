@@ -81,7 +81,7 @@
 #define GANV_TASK_PRIORITY       0
 #define TASK_TASK_PRIORITY       3
 #define LCD_TASK_PRIORITY        0
-#define ZDT_TASK_PRIORITY        2
+#define ZDT_TASK_PRIORITY        3
 #define CAM_LINK_TASK_PRIORITY   1
 #define STEPPER_TASK_PRIORITY    1
 
@@ -330,7 +330,7 @@ static void vLedBlinkTask(void *pvParameters)
 //        vTaskDelay(pdMS_TO_TICKS(1000));
 					
 //					printf("%.2f,%.2f,%.2f\n",(float)Balance_pid_obj.measure,(float)Balance_pid_obj.target,(float)Balance_pid_obj.output);
-printf("10,0,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f\n",Balance_pid_obj.measure,Balance_pid_obj.output,Balance_pid_obj.measure,Balance_pid_param.kp,Balance_pid_param.ki,Balance_pid_param.kd);
+//printf("10,0,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f\n",Balance_pid_obj.measure,Balance_pid_obj.output,Balance_pid_obj.measure,Balance_pid_param.kp,Balance_pid_param.ki,Balance_pid_param.kd);
 
 //			printf("Left:%d  Right:%d\n",(int32_t)motor_L0.measure,(int32_t)motor_R0.measure);
 //			pid_mode_switch(is_Line);
@@ -572,6 +572,7 @@ static void vTASKTask(void *pvParameters)
 	(void)pvParameters;
 	vTaskDelay(pdMS_TO_TICKS(1000));
 	bais_yaw = getAngleZ();
+	uint8_t key3_timer_start_sent = 0U;
 
 
     for (;;)
@@ -610,27 +611,25 @@ static void vTASKTask(void *pvParameters)
 			if(key[3].mode == 1)
 			{
 				/* 在按键事件被清零前通知LCD任务，避免LCD任务漏检。 */
-				lcd_timer_start_request = 1U;
+				if (key3_timer_start_sent == 0U)
+				{
+					lcd_timer_start_request = 1U;
+					key3_timer_start_sent = 1U;
+				}
 				/* START 必须等待 CAM READY，不能绕过协议状态门槛。 */
-				if (Uart_CAM_IsReady()) {
+				if (!cam_start_accepted && Uart_CAM_IsReady()) {
 					if (Uart_CAM_RequestStart(Uart_CAM_GetTask())) {
 						cam_start_accepted = true;
 						cam_official_start_ms = Uart_CAM_GetTickMs();
 					}
 				}
-				key[3].mode = 0;
 				/* Vehicle start remains intentionally disabled until the next stage. */
 
-					motor_all.Cspeed = -40;
-					pid_mode_switch(is_Line);
-					line_pid_param.ki = 0;
-					if(fabs(motor_all.Distance)>150)
-					{
-							motor_all.Cspeed = 0;
-							key[3].mode = 0;
-							motor_all.Distance=0;
-					}
-				
+				work_0();
+			}
+			else
+			{
+				key3_timer_start_sent = 0U;
 			}
 			if (cam_start_accepted && Uart_CAM_GetTask() == 3U &&
 				(Uart_CAM_IsTaskDone() ||
@@ -705,13 +704,27 @@ static void vZDTTask(void *pvParameters)
 //		ZDT_Control.Speed = 5;
 //		ZDT_Control.angle = 17 ;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 //		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
+//		if(work_0_mode == 3)
+//		{
+		ZDT_Control.angle = 12.3 ;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	
-	/* 无限循环 */
+//		}
+		/* 无限循环 */
     for (;;)
     {
-			  Balance_Angle(Ball_Targat);
-				xQueueReceive(ZDT_queue, &ZDT_Control_Copy, portMAX_DELAY);  
-				ZDT(&ZDT_Control_Copy);
+				if((work_0_mode == 4) || (work_0_mode == 5) ||(work_0_mode == 6))
+				{
+					Balance_Angle(Ball_Targat);
+//					printf("666");
+				}
+						
+				/* Use a finite wait so the task can re-check work_0_mode without a queued command. */
+				if (xQueueReceive(ZDT_queue, &ZDT_Control_Copy,
+					pdMS_TO_TICKS(10U)) == pdPASS)
+				{
+					ZDT(&ZDT_Control_Copy);
+				}
 				vTaskDelay(pdMS_TO_TICKS(50));     
     }
 }

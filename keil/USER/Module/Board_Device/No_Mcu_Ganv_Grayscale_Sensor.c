@@ -25,6 +25,7 @@ void Grayscale_Init(void)
 
 void GANV_Init(void)
 {
+	Grayscale_Init();
 	//根据黑白校准值初始化传感器
 		No_MCU_Ganv_Sensor_Init(&sensor,white,black);
 
@@ -36,7 +37,6 @@ void GANV_Init(void)
     DL_DMA_enableChannel(DMA, DMA_CH0_CHAN_ID);
     //开启ADC转换
     DL_ADC12_startConversion(ADC_VOLTAGE_INST);	
-		Grayscale_Init();
 }
 
 
