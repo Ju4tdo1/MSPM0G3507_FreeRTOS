@@ -3,7 +3,7 @@
 #include "../Math/pid.h"
 #include "Line_cal.h"
 
-#define need_gradual_cal 0
+#define need_gradual_cal 1
 volatile struct Motors motor_all = {
 	.Lspeed = 0,
 	.Rspeed = 0,
@@ -11,14 +11,14 @@ volatile struct Motors motor_all = {
 	.GyroG_speedMax = 400,
 	.GyroT_speedMax = 800,
 	
-	.Cincrement = 150,	//Ñ­¼£¼ÓËÙ¶È
-	.Gincrement = 150,		//·ÇÑ­¼£¼ÓËÙ¶È
+	.Cincrement = 0.3,	//å¾ªè¿¹åŠ é€Ÿåº¦
+	.Gincrement = 150,		//éå¾ªè¿¹åŠ é€Ÿåº¦
 	
 	
 //	.is_UP = false,
 //	.is_DOWM = false,
 };
-//						TC_speed:Ñ²ÏßËÙ¶È  	TG_speed : ×ÔÆ½ºâËÙ¶È              		CAL_speed:³µ¶ÔÆëËÙ¶È
+//						TC_speed:å·¡çº¿é€Ÿåº¦  	TG_speed : è‡ªå¹³è¡¡é€Ÿåº¦              		CAL_speed:è½¦å¯¹é½é€Ÿåº¦
 struct Gradual TC_speed = {0,0,0},TG_speed = {0,0,0},CG_speed = {0,0,0},CAL_speed = {0,0,0};
 
 
@@ -33,17 +33,17 @@ void CarBrake(void)
 
 }
 
-//ÒÔÒ»´Îº¯Êı»ºÂı¼ÓËÙ»òÕß»ºÂıÍ£Ö¹
-//ĞÎ²Î £ºËÙ¶È¾ä±ú  Ä¿±êËÙ¶È  ¼ÓËÙ¶È
+//ä»¥ä¸€æ¬¡å‡½æ•°ç¼“æ…¢åŠ é€Ÿæˆ–è€…ç¼“æ…¢åœæ­¢
+//å½¢å‚ ï¼šé€Ÿåº¦å¥æŸ„  ç›®æ ‡é€Ÿåº¦  åŠ é€Ÿåº¦
 void gradual_cal(struct Gradual *gradual, float target, float increment)  
 {
 	#if need_gradual_cal
 	uint8_t direction = 0;
 	
 	if(target - gradual->Now < 0) 
-		direction = 0;			//·´Ïò¼ÓËÙ 
+		direction = 0;			//åå‘åŠ é€Ÿ 
 	else
-		direction = 1;			//ÕıÏò¼ÓËÙ
+		direction = 1;			//æ­£å‘åŠ é€Ÿ
 		
 	if(gradual->Now != target)	
 	{
@@ -54,10 +54,10 @@ void gradual_cal(struct Gradual *gradual, float target, float increment)
 	}
 	else 
 	{	
-		return;				//´ïµ½Ä¿±êËÙ¶È
+		return;				//è¾¾åˆ°ç›®æ ‡é€Ÿåº¦
 	}
 	
-	//³¬ËÙ´¦Àí
+	//è¶…é€Ÿå¤„ç†
 	if(direction == 1)
 	{
 		if(gradual->Now > target) 		
@@ -86,15 +86,15 @@ float track_line_weight_R =0;
 void Track_line(float speed)
 {
 
-	float Fspeed;				//¾­¹ıPIDÔËËãºóµÄ½á¹û
+	float Fspeed;				//ç»è¿‡PIDè¿ç®—åçš„ç»“æœ
 //	float weight;
 
 	line_pid_obj.target = 0;
 	
 
-	line_pid_obj.measure = Line_cal_get_error();//Ñ­¼£¼ÆËã
+	line_pid_obj.measure = Line_cal_get_error();//å¾ªè¿¹è®¡ç®—
 //		printf("%d\n",(int)Line_cal_get_error());
-//	line_pid_obj.measure = 0;//Ñ­¼£¼ÆËã
+//	line_pid_obj.measure = 0;//å¾ªè¿¹è®¡ç®—
 	
 	
 //	printf("mode:%d bitmap:0x%02X lines:%d pos:%.2f err:%.2f\r\n",
@@ -112,7 +112,7 @@ void Track_line(float speed)
 	else if (Fspeed<=-LINE_SPEED_MAX) 
 		Fspeed = -LINE_SPEED_MAX;
 
-	// bool sharp_right = (Fspeed <= -LINE_SPEED_MAX);   // -25 ÒâÎ¶×Å PID ´òÂúÁË
+	// bool sharp_right = (Fspeed <= -LINE_SPEED_MAX);   // -25 æ„å‘³ç€ PID æ‰“æ»¡äº†
 
 //	Fspeed *= fabsf(speed)/weight;
 	Fspeed *= fabsf(speed)/10;

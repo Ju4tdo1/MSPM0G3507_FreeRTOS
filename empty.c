@@ -618,15 +618,15 @@ static void vTASKTask(void *pvParameters)
 				key[3].mode = 0;
 				/* Vehicle start remains intentionally disabled until the next stage. */
 
-//					motor_all.Cspeed = -40;
-//					pid_mode_switch(is_Line);
-//					line_pid_param.ki = 0;
-//					if(fabs(motor_all.Distance)>150)
-//					{
-//							motor_all.Cspeed = 0;
-//							key[3].mode = 0;
-//							motor_all.Distance=0;
-//					}
+					motor_all.Cspeed = -40;
+					pid_mode_switch(is_Line);
+					line_pid_param.ki = 0;
+					if(fabs(motor_all.Distance)>150)
+					{
+							motor_all.Cspeed = 0;
+							key[3].mode = 0;
+							motor_all.Distance=0;
+					}
 				
 			}
 			if (cam_start_accepted && Uart_CAM_GetTask() == 3U &&
@@ -677,7 +677,7 @@ static void vLCDTask(void *pvParameters)
 //				LCD_ShowPicture(160,95,40,40,gImage_1);
 				vTaskDelay(pdMS_TO_TICKS(10));
 			}
-	
+
 }
 
 static void vZDTTask(void *pvParameters)
@@ -686,7 +686,7 @@ static void vZDTTask(void *pvParameters)
 		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
 		
 //		ZDT_Control.Speed = 5;
-//		ZDT_Control.angle = 18.3 ;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+//		ZDT_Control.angle = 17 ;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 //		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	
 	/* 无限循环 */
@@ -695,7 +695,7 @@ static void vZDTTask(void *pvParameters)
 			  Balance_Angle(Ball_Position);
 				xQueueReceive(ZDT_queue, &ZDT_Control_Copy, portMAX_DELAY);  
 				ZDT(&ZDT_Control_Copy);
-				vTaskDelay(pdMS_TO_TICKS(10));     
+				vTaskDelay(pdMS_TO_TICKS(50));     
     }
 }
 

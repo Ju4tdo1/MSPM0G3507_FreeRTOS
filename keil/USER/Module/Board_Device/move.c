@@ -102,6 +102,8 @@ void Balance_Angle(int16_t Ball_Position)
 {
 	(void)Ball_Position;
 //	CamBallSafetyAction safety_action;
+		bool new_camera_sequence;
+		float acceleration_compensation;
 
 //	if (g_cam.latest_obs.task >= 3U && g_cam.latest_obs.task <= 6U)
 //	{
@@ -123,9 +125,10 @@ void Balance_Angle(int16_t Ball_Position)
 	
 	
 		
-		/* New camera frames arrive every 50 ms; do not integrate duplicates. */
-		if (ZdtBallControl_IsNewSequence(&zdt_ball_control,
-			g_cam.latest_obs.sequence)) {
+		/* Camera PID updates on new frames; IMU compensation updates every cycle. */
+		new_camera_sequence = ZdtBallControl_IsNewSequence(&zdt_ball_control,
+			g_cam.latest_obs.sequence);
+		if (new_camera_sequence) {
 			int16_t control_error_tenth_mm =
 				g_cam.latest_obs.control_error_tenth_mm;
 			struct PID_param zdt_pid_param = Balance_pid_param;
@@ -147,16 +150,28 @@ void Balance_Angle(int16_t Ball_Position)
 			zdt_pid_param.ki = 0.0f;
 			zdt_ball_pid_correction_deg = positional_PID(
 				&Balance_pid_obj, &zdt_pid_param);
-			/* No Ki is used: add only smooth, non-accumulating stiction bias. */
-			zdt_ball_pid_correction_deg +=
-				ZdtBallControl_SmoothDeadzoneCompensation(
-					Balance_pid_obj.bias);
+			/* Static friction bias is allowed only after consecutive in-range CAM frames. */
+			if (ZdtBallControl_UpdateStaticFrictionWindow(
+				&zdt_ball_control, Balance_pid_obj.bias)) {
+				zdt_ball_pid_correction_deg +=
+					ZdtBallControl_SmoothDeadzoneCompensation(
+						Balance_pid_obj.bias);
+			}
 		}
+		acceleration_compensation =
+			ZdtBallControl_AccelerationCompensation(g_imu_accel.ay);
 
 		/* ball_x provides velocity; positive camera motion lowers angle by default. */
-		Angle = ZdtBallControl_Update(&zdt_ball_control,
-			g_cam.latest_obs.sequence, g_cam.latest_obs.ball_x_tenth_mm,
-			zdt_ball_pid_correction_deg, ZDT_BALL_VELOCITY_FEEDFORWARD_K);
+		if (new_camera_sequence) {
+			Angle = ZdtBallControl_Update(&zdt_ball_control,
+				g_cam.latest_obs.sequence, g_cam.latest_obs.ball_x_tenth_mm,
+				zdt_ball_pid_correction_deg + acceleration_compensation,
+				ZDT_BALL_VELOCITY_FEEDFORWARD_K);
+		} else {
+			Angle = ZdtBallControl_UpdateCorrection(&zdt_ball_control,
+				zdt_ball_pid_correction_deg + acceleration_compensation,
+				ZDT_BALL_VELOCITY_FEEDFORWARD_K);
+		}
 
 		ZDT_Control.Speed = 0;
 		ZDT_Control.stop = 0;
@@ -357,7 +372,7 @@ void Stop(void)
 void turn_angle(float angle)
 {
 	#define  ZDT_Speed   10
-	#define  ZDT_VVS     200
+	#define  ZDT_VVS     150
 	uint32_t Step = (fabs(angle))*(1850.0/90.0);
 	if(angle>=0)
 	{
@@ -368,9 +383,9 @@ void turn_angle(float angle)
 //			Emm_V5_Pos_Control(1,1,80,200,Step,1,1);   //绝对角度
 //					Cmd_delay;
 		Cmd_delay;
-			Emm_V5_Pos_Control(2,1,ZDT_Speed,ZDT_VVS,Step,1,1);
-					Cmd_delay;
-			Emm_V5_Synchronous_motion(0);
+			Emm_V5_Pos_Control(2,1,ZDT_Speed,ZDT_VVS,Step,1,0);
+//					Cmd_delay;
+//			Emm_V5_Synchronous_motion(0);
 	}
 	else
 	{
@@ -381,9 +396,9 @@ void turn_angle(float angle)
 //			Emm_V5_Pos_Control(1,0,80,200,Step,0,1);   
 //					Cmd_delay;
 		Cmd_delay;
-			Emm_V5_Pos_Control(2,0,ZDT_Speed,ZDT_VVS,Step,1,1);  //绝对角度
-					Cmd_delay;
-			Emm_V5_Synchronous_motion(0);
+			Emm_V5_Pos_Control(2,0,ZDT_Speed,ZDT_VVS,Step,1,0);  //绝对角度
+//					Cmd_delay;
+//			Emm_V5_Synchronous_motion(0);
 	}
 }
 

@@ -6,7 +6,7 @@
 
 /* ZDT 外环硬件参数：相机正方向误差默认使执行器角度减小。 */
 #ifndef ZDT_BALL_NEUTRAL_ANGLE_DEG
-#define ZDT_BALL_NEUTRAL_ANGLE_DEG       (18.2f) /* 机械中位绝对角度，单位：度 */
+#define ZDT_BALL_NEUTRAL_ANGLE_DEG       (17.0f) /* 机械中位绝对角度，单位：度 */
 #endif
 #ifndef ZDT_BALL_MIN_ANGLE_DEG
 #define ZDT_BALL_MIN_ANGLE_DEG           (0.0f)  /* 允许下发的最小角度，单位：度 */
@@ -26,17 +26,36 @@
 #ifndef ZDT_BALL_VELOCITY_MAX
 #define ZDT_BALL_VELOCITY_MAX            (4000.0f) /* 速度限幅，单位：0.1 mm/s */
 #endif
+
 /* 速度前馈增益；确认方向和响应后再调整。 */
 #ifndef ZDT_BALL_VELOCITY_FEEDFORWARD_K
-#define ZDT_BALL_VELOCITY_FEEDFORWARD_K  (0.0017f) /* 速度前馈增益 */
+#define ZDT_BALL_VELOCITY_FEEDFORWARD_K  (0.003f) /* 速度前馈增益 */
+#endif
+
+/* Velocity feedforward deadband, unit: 0.1 mm/s. */
+#ifndef ZDT_BALL_VELOCITY_FEEDFORWARD_DEADBAND
+#define ZDT_BALL_VELOCITY_FEEDFORWARD_DEADBAND (50.0f)    //速度前馈死区
 #endif
 /* 静摩擦补偿最大角度；用于克服原点附近的机械死区。 */
 #ifndef ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG
-#define ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG (1.0f)
+#define ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG (4.0f)
+#endif
+
+/* Static friction compensation activates only when abs(error) is within cm. */
+#ifndef ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM
+#define ZDT_BALL_STATIC_FRICTION_ACTIVE_ERROR_CM (3.0f)
+#endif
+/* 8 consecutive 50 ms CAM frames are required before activation (400 ms). */
+#ifndef ZDT_BALL_STATIC_FRICTION_HOLD_FRAMES
+#define ZDT_BALL_STATIC_FRICTION_HOLD_FRAMES (8U)
 #endif
 /* tanh 平滑过渡宽度：当前 PID 使用厘米量纲，5.0 对应 ±5 cm 死区。 */
 #ifndef ZDT_BALL_DEADZONE_TRANSITION_ERROR
 #define ZDT_BALL_DEADZONE_TRANSITION_ERROR     (5.0f)
+#endif
+/* IMU Y 轴加速度补偿系数，单位：度/弧度；正负决定补偿方向，绝对值决定大小。 */
+#ifndef ZDT_BALL_ACCELERATION_COMPENSATION_K
+#define ZDT_BALL_ACCELERATION_COMPENSATION_K    (0.0f)
 #endif
 
 typedef struct {
@@ -45,6 +64,7 @@ typedef struct {
     int16_t last_position_tenth_mm; /* 上一帧球位置，单位：0.1 mm */
     float velocity_tenth_mm_s;      /* 当前估算球速度，单位：0.1 mm/s */
     float last_angle_deg;            /* 最近一次输出的绝对角度，单位：度 */
+    uint16_t static_friction_in_window_frames; /* Consecutive in-range CAM frames. */
 } ZdtBallControl;
 
 /* 初始化 ZDT 外环状态，并将最近输出角度设为中位角。 */
@@ -56,6 +76,18 @@ bool ZdtBallControl_IsNewSequence(const ZdtBallControl *state,
 
 /* 将残余误差转换为连续、限幅的静摩擦补偿角度，单位：度。 */
 float ZdtBallControl_SmoothDeadzoneCompensation(float error);
+
+/* Returns true only after the error has stayed within range long enough. */
+bool ZdtBallControl_UpdateStaticFrictionWindow(ZdtBallControl *state,
+                                               float error_cm);
+
+/* 根据 IMU Y 轴加速度计算重力倾角补偿，输入单位：m/s^2，输出单位：度。 */
+float ZdtBallControl_AccelerationCompensation(float acceleration_y);
+
+/* Re-apply a changing correction while keeping the cached camera velocity. */
+float ZdtBallControl_UpdateCorrection(ZdtBallControl *state,
+                                      float correction_deg,
+                                      float velocity_feedforward_k);
 
 /* 根据球位置、PID 修正量和速度前馈计算限幅后的绝对角度。 */
 float ZdtBallControl_Update(ZdtBallControl *state, uint16_t sequence,
