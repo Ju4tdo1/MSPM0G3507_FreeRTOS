@@ -21,6 +21,15 @@ bool ZdtBallControl_IsNewSequence(const ZdtBallControl *state,
     return !state->initialized || (state->last_sequence != sequence);
 }
 
+float ZdtBallControl_SmoothDeadzoneCompensation(float error)
+{
+    if (!isfinite(error)) {
+        return 0.0f;
+    }
+    return ZDT_BALL_DEADZONE_COMPENSATION_MAX_DEG *
+        tanhf(error / ZDT_BALL_DEADZONE_TRANSITION_ERROR);
+}
+
 float ZdtBallControl_Update(ZdtBallControl *state, uint16_t sequence,
                             int16_t position_tenth_mm,
                             float correction_deg,

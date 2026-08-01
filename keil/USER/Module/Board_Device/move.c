@@ -30,6 +30,8 @@ struct PID_param Screw_PID_param;
 static CamBallSafety cam_ball_safety;
 static ZdtBallControl zdt_ball_control;
 static float zdt_ball_pid_correction_deg;
+static int16_t last_control_error_tenth_mm;
+static bool has_last_control_error;
 
 #define Balance_SPEED_MAX     30
 
@@ -124,15 +126,31 @@ void Balance_Angle(int16_t Ball_Position)
 		/* New camera frames arrive every 50 ms; do not integrate duplicates. */
 		if (ZdtBallControl_IsNewSequence(&zdt_ball_control,
 			g_cam.latest_obs.sequence)) {
+			int16_t control_error_tenth_mm =
+				g_cam.latest_obs.control_error_tenth_mm;
+			struct PID_param zdt_pid_param = Balance_pid_param;
+
+			/* A zero error frame keeps the most recent nonzero command. */
+			if (control_error_tenth_mm == 0 && has_last_control_error) {
+				control_error_tenth_mm = last_control_error_tenth_mm;
+			} else if (control_error_tenth_mm != 0) {
+				last_control_error_tenth_mm = control_error_tenth_mm;
+				has_last_control_error = true;
+			}
 			Balance_pid_obj.target = 0.0f;
 
 		/* CAM 不直接发送目标位置：target = ball_x + control_error。 */
 			/* CAM error unit is 0.1 mm, so keep the fractional millimetres. */
 			Balance_pid_obj.measure =
-				(float)g_cam.latest_obs.control_error_tenth_mm / 100.0f;
+				(float)control_error_tenth_mm / 100.0f;
 		
+			zdt_pid_param.ki = 0.0f;
 			zdt_ball_pid_correction_deg = positional_PID(
-				&Balance_pid_obj, &Balance_pid_param);
+				&Balance_pid_obj, &zdt_pid_param);
+			/* No Ki is used: add only smooth, non-accumulating stiction bias. */
+			zdt_ball_pid_correction_deg +=
+				ZdtBallControl_SmoothDeadzoneCompensation(
+					Balance_pid_obj.bias);
 		}
 
 		/* ball_x provides velocity; positive camera motion lowers angle by default. */
@@ -338,8 +356,8 @@ void Stop(void)
 
 void turn_angle(float angle)
 {
-	#define  ZDT_Speed   20
-	#define  ZDT_VVS     120
+	#define  ZDT_Speed   10
+	#define  ZDT_VVS     200
 	uint32_t Step = (fabs(angle))*(1850.0/90.0);
 	if(angle>=0)
 	{
@@ -360,10 +378,10 @@ void turn_angle(float angle)
 //					Cmd_delay;
 //			Emm_V5_Pos_Control(2,0,80,200,Step,0,1);
 //					Cmd_delay;
-//			Emm_V5_Pos_Control(1,0,80,200,Step,0,1);   //角度角度
+//			Emm_V5_Pos_Control(1,0,80,200,Step,0,1);   
 //					Cmd_delay;
 		Cmd_delay;
-			Emm_V5_Pos_Control(2,0,ZDT_Speed,ZDT_VVS,Step,0,1);
+			Emm_V5_Pos_Control(2,0,ZDT_Speed,ZDT_VVS,Step,1,1);  //绝对角度
 					Cmd_delay;
 			Emm_V5_Synchronous_motion(0);
 	}

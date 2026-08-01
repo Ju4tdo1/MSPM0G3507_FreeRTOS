@@ -521,7 +521,7 @@ static void JY62_QueueReceiveTask(void *pvParameters)
     {
 				xQueueReceive(JY62_queue, &JY62_uart1_COPY, portMAX_DELAY);
 				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);  
-//				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n",imu.roll, imu.pitch,imu.yaw);
+				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n",imu.roll, imu.pitch,imu.yaw);
 //				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);
 //			printf("%.2f,%.2f,%.2f\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);  //vofa+格式
 				vTaskDelay(pdMS_TO_TICKS(10));     
@@ -686,7 +686,7 @@ static void vZDTTask(void *pvParameters)
 		ZDT_Control_define ZDT_Control_Copy = {0};  //放外面，别一直创建
 		
 //		ZDT_Control.Speed = 5;
-//		ZDT_Control.angle = 15;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
+//		ZDT_Control.angle = 18.3 ;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 //		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	
 	/* 无限循环 */
