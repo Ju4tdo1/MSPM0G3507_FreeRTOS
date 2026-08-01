@@ -4,14 +4,24 @@
 No_MCU_Sensor sensor;
 unsigned char Digtal;
 unsigned short Anolog[8]={0};
-unsigned short white[8]={3200,3200,3200,3200,3200,3200,3200,3200};
-unsigned short black[8]={2300,2300,2300,2300,2300,2300,2300,2300};
 //unsigned short white[8]={1800,1800,1800,1800,1800,1800,1800,1800};
 //unsigned short black[8]={300,300,300,300,300,300,300,300};
 //unsigned short white[8]={700,700,700,700,700,700,700,700};         //黑白阈值参数需要根据实际优化,直接测响应的白底，黑线的adc值，然后写入就行，可以每一路做对应的优化
 //unsigned short black[8]={500,500,500,500,500,500,500,500};
 unsigned short Normal[8];
 unsigned char rx_buff[256]={0};
+
+unsigned short white[8];
+unsigned short black[8];
+
+void Grayscale_Init(void)
+{
+    for (uint8_t i = 0; i < 8; i++)
+    {
+        white[i] = While;   /* 检查是否应为 White */
+        black[i] = Black;
+    }
+}
 
 void GANV_Init(void)
 {
@@ -26,6 +36,7 @@ void GANV_Init(void)
     DL_DMA_enableChannel(DMA, DMA_CH0_CHAN_ID);
     //开启ADC转换
     DL_ADC12_startConversion(ADC_VOLTAGE_INST);	
+		Grayscale_Init();
 }
 
 

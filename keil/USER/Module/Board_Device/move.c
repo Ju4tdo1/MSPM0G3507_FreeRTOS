@@ -98,9 +98,9 @@ void Screw_PID_Control(void)
 }
 
 //小球位置pid转化为电机角度
-void Balance_Angle(int16_t Ball_Position)
+void Balance_Angle(int16_t Ball_Target)
 {
-	(void)Ball_Position;
+	(void)Ball_Target;
 //	CamBallSafetyAction safety_action;
 		bool new_camera_sequence;
 		float acceleration_compensation;
@@ -140,7 +140,7 @@ void Balance_Angle(int16_t Ball_Position)
 				last_control_error_tenth_mm = control_error_tenth_mm;
 				has_last_control_error = true;
 			}
-			Balance_pid_obj.target = 1.5f;
+			Balance_pid_obj.target = 1.5f + Ball_Targat;
 
 		/* CAM 不直接发送目标位置：target = ball_x + control_error。 */
 			/* CAM error unit is 0.1 mm, so keep the fractional millimetres. */

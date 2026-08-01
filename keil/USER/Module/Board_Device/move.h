@@ -41,7 +41,7 @@ extern struct PID_param Screw_PID_param;
 
 #define Cmd_delay 		vTaskDelay(pdMS_TO_TICKS(3))
 
-void Balance_Angle(int16_t Ball_Position);
+void Balance_Angle(int16_t Ball_Target);
 void Balance(int16_t Ball_Position);
 void Screw_PID_Init(void);    /* 初始化并使能丝杆步进电机 PID。 */
 void Screw_PID_Control(void); /* 根据 CAM 控制误差驱动丝杆步进电机。 */

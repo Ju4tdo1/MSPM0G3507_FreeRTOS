@@ -88,15 +88,15 @@
   USER\Module\Board_Device\Emm_V5.h \
   ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h ..\..\MSPM0G3507_FreeRTOS\empty.h \
-  USER\Math\pid.h USER\Module\Board_Device\stepper_motor.h \
+  USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
+  USER\Module\Board_Driver\ADC.h USER\Math\pid.h \
+  USER\Module\Board_Device\stepper_motor.h \
   USER\Module\Board_Driver\turn.h USER\Module\Board_Driver\sys.h \
   USER\Module\Board_Driver\gyro.h \
   USER\Module\Board_Driver\..\..\Math\pid.h \
   USER\Module\Board_Driver\encoder.h USER\Module\Board_Driver\run_work.h \
   USER\Module\Board_Device\Key.h USER\Module\Board_Device\Jy62.h \
   USER\Module\Board_Driver\UART1_JY62.h \
-  FreeRTOS\include\..\..\..\empty.h \
-  USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
-  USER\Module\Board_Driver\ADC.h USER\Module\Board_Driver\Line_cal.h \
+  FreeRTOS\include\..\..\..\empty.h USER\Module\Board_Driver\Line_cal.h \
   USER\Module\Board_Driver\speed_ctrl.h \
   USER\Module\Board_Driver\nudec_uart_protocol.c

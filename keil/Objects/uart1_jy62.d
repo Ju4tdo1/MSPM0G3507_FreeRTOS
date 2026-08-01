@@ -77,4 +77,8 @@
   FreeRTOS\portable\GCC\ARM_CM0\portmacro.h \
   FreeRTOS\include\mpu_wrappers.h FreeRTOS\include\semphr.h \
   FreeRTOS\include\queue.h FreeRTOS\include\task.h \
-  FreeRTOS\include\list.h
+  FreeRTOS\include\list.h \
+  USER\Module\Board_Device\No_Mcu_Ganv_Grayscale_Sensor_Config.h \
+  USER\Module\Board_Driver\ADC.h \
+  ..\..\MSPM0G3507_FreeRTOS\ti_msp_dl_config.h \
+  ..\..\MSPM0G3507_FreeRTOS\empty.h

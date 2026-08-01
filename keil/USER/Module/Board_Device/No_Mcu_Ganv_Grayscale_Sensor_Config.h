@@ -3,7 +3,7 @@
 #include <string.h>
 #include "../../../ti_msp_dl_config.h"
 #include "ADC.h"
-
+#include "empty.h"
 /* FreeRTOS 内核核心头文件 */
 #include "FreeRTOS.h"
 #include "semphr.h"   /* 信号量相关头文件（本示例未直接使用，为通用包含） */
@@ -73,6 +73,7 @@ extern unsigned short Normal[8];
 extern unsigned char rx_buff[256];
 
 
+
 /*************************** 函数声明区域 *****************************/
 // 初始化函数
 void No_MCU_Ganv_Sensor_Init_Frist(No_MCU_Sensor* sensor); // 首次初始化
@@ -82,6 +83,7 @@ void No_MCU_Ganv_Sensor_Init(No_MCU_Sensor* sensor,unsigned short* Calibrated_wh
 void No_Mcu_Ganv_Sensor_Task_Without_tick(No_MCU_Sensor* sensor); // 无时基版本
 
 // 用户接口函数
+void Grayscale_Init(void);
 void GANV_Init(void);
 unsigned char Get_Digtal_For_User(No_MCU_Sensor* sensor);          									// 获取数字量
 unsigned char Get_Normalize_For_User(No_MCU_Sensor* sensor,unsigned short* result); // 获取归一化值

@@ -136,7 +136,11 @@ static void vLCDTask(void *pvParameters);
 int16_t TASK_Mode = 0;
 int16_t Threshold = 0;
 int16_t Ball_Position = 0;
-
+float Ball_Targat = 0;
+/* vTASKTask消费启动按键后，通知vLCDTask开始计时。 */
+volatile uint8_t lcd_timer_start_request = 0U;
+unsigned short While = 3200;
+unsigned short Black = 2200;
 
 int main(void)
 {
@@ -521,7 +525,7 @@ static void JY62_QueueReceiveTask(void *pvParameters)
     {
 				xQueueReceive(JY62_queue, &JY62_uart1_COPY, portMAX_DELAY);
 				JY62_deal(&JY62_uart1_COPY, &g_imu_angle, &g_imu_accel);  
-				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n",imu.roll, imu.pitch,imu.yaw);
+//				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n",imu.roll, imu.pitch,imu.yaw);
 //				printf("roll:%.2f pitch:%.2f yaw:%.2f\r\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);
 //			printf("%.2f,%.2f,%.2f\n", g_imu_angle.roll, g_imu_angle.pitch, g_imu_angle.yaw);  //vofa+格式
 				vTaskDelay(pdMS_TO_TICKS(10));     
@@ -572,24 +576,21 @@ static void vTASKTask(void *pvParameters)
 
     for (;;)
     {
-			//KEY1 : 切换模式 1 ~ 3 +循环
+			//KEY1 : 
 			if(key[0].mode == 1)
 			{
-				ZDT_Control.angle = 26.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
-		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
-	
-//				if((TASK_Mode += 1) == 5)  //一共5个模式
-//				{
-//					TASK_Mode = 0;
-//				}
+				if((While += 100) == 3800)  
+				{
+					While = 2800;
+				}
 				key[0].mode =0;
 			}
 			//KEY2 ; 切换阈值  
 			if(key[1].mode == 1)
 			{
-				if((Threshold += 1) == 5)  //阈值待修改
+				if((Black += 100) == 2800)  //阈值待修改
 				{
-					Threshold = 0;
+					Black = 1800;
 				}
 				key[1].mode =0;
 			}
@@ -599,15 +600,17 @@ static void vTASKTask(void *pvParameters)
 				ZDT_Control.angle = -26.5;   //正数顺时针转  10点钟方向 -10    9点钟方向  -22      极限 8点钟方向  -26.5
 		xQueueSend(ZDT_queue,&ZDT_Control,portMAX_DELAY);     //采用队列控制，通过ZDT_Control输入参数，传入队列，task接收队列信息并处理
 	
-//				if((Ball_Position += 1) == 14)
-//				{
-//					Ball_Position = -13;
-//				}
+				if((Ball_Targat += 1) == 14)
+				{
+					Ball_Targat = -13;
+				}
 				key[2].mode =0;
 			}
 			//KEY4: 启动按键
 			if(key[3].mode == 1)
 			{
+				/* 在按键事件被清零前通知LCD任务，避免LCD任务漏检。 */
+				lcd_timer_start_request = 1U;
 				/* START 必须等待 CAM READY，不能绕过协议状态门槛。 */
 				if (Uart_CAM_IsReady()) {
 					if (Uart_CAM_RequestStart(Uart_CAM_GetTask())) {
@@ -648,12 +651,27 @@ static void vTASKTask(void *pvParameters)
 static void vLCDTask(void *pvParameters)
 {
 		LCD_Task_Init();
-		float t = 0;
+		TickType_t timer_start_tick = 0U;
+		uint8_t timer_running = 0U;
 		for (;;)
 			{
+				if (lcd_timer_start_request != 0U)
+				{
+					lcd_timer_start_request = 0U;
+					timer_start_tick = xTaskGetTickCount();
+					timer_running = 1U;
+				}
+
 				int16_t task_mode = TASK_Mode;
 				int16_t threshold = Threshold;
-				int16_t ball_position = Ball_Position;
+				int16_t ball_position = Ball_Targat;
+				float t = 0.0f;
+				if (timer_running != 0U)
+				{
+					/* 以FreeRTOS系统节拍计算真实经过时间，不依赖LCD刷新周期。 */
+					TickType_t elapsed_ticks = xTaskGetTickCount() - timer_start_tick;
+					t = (float)elapsed_ticks * (float)portTICK_PERIOD_MS / 1000.0f;
+				}
 
 				//显示当前模式
 				LCD_ShowString(10,33,"Mode:",RED,WHITE,32,0);
@@ -663,9 +681,9 @@ static void vLCDTask(void *pvParameters)
 				LCD_ShowString(10,66,"Threshold:",RED,WHITE,32,0);
 				LCD_ShowIntNum(170,66,(u16)threshold,3,RED,WHITE,32);
 				
-				//显示小球平衡位置
+				//设置小球平衡位置
 				LCD_ShowString(10,99,"Ball_Pos:",RED,WHITE,32,0);
-				LCD_ShowSignedIntNum(154,99,ball_position,3,RED,WHITE,32);
+				LCD_ShowFloatNum1(154,99,Ball_Targat,3,RED,WHITE,32);
 				
 //				LCD_ShowChinese(40,0,(const char *)"中景园电子",RED,WHITE,32,0);
 //				LCD_ShowString(10,33,"LCD_W:",RED,WHITE,32,0);
@@ -673,7 +691,6 @@ static void vLCDTask(void *pvParameters)
 //				LCD_ShowIntNum(106,33,LCD_W,3,RED,WHITE,32);
 //				LCD_ShowIntNum(106,66,LCD_H,3,RED,WHITE,32);
 				LCD_ShowFloatNum1(10,165,t,4,RED,WHITE,32);
-				t+=0.11;
 //				LCD_ShowPicture(160,95,40,40,gImage_1);
 				vTaskDelay(pdMS_TO_TICKS(10));
 			}
@@ -692,7 +709,7 @@ static void vZDTTask(void *pvParameters)
 	/* 无限循环 */
     for (;;)
     {
-			  Balance_Angle(Ball_Position);
+			  Balance_Angle(Ball_Targat);
 				xQueueReceive(ZDT_queue, &ZDT_Control_Copy, portMAX_DELAY);  
 				ZDT(&ZDT_Control_Copy);
 				vTaskDelay(pdMS_TO_TICKS(50));     
